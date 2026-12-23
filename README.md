@@ -1,10 +1,6 @@
 <div align="center">
 
-<a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz" target="_blank" rel="noopener noreferrer">
-  <img src="assets/vellium-banner.svg" alt="Vellium - Intelligent · Reliable · Enduring" width="100%" />
-</a>
-
-<br /><br />
+<br />
 
 <img src="assets/vellium-tasks-logo.svg" alt="Vellium Tasks Logo" width="104" height="104" />
 
@@ -15,23 +11,24 @@ Switch between List, Kanban, and Calendar views with no account required.
 
 <br />
 
-[![Get on Microsoft Store](https://img.shields.io/badge/Microsoft_Store-Download_Free-000000?style=for-the-badge&logo=microsoftstore&logoColor=white)](https://apps.microsoft.com/detail/9mt5x1ngzjxz)
+<a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz" target="_blank" rel="noopener noreferrer">
+  <img src="assets/badges/download-microsoft-store.svg" alt="Download from the Microsoft Store" height="62" />
+</a>
 &nbsp;&nbsp;
-[![English](https://img.shields.io/badge/Language-English-111318?style=for-the-badge)](#english-version)
-&nbsp;&nbsp;
-[![Türkçe](https://img.shields.io/badge/Dil-T%C3%BCrk%C3%A7e-111318?style=for-the-badge)](#turkish-version)
+<a href="https://github.com/emirtdede/vellium-tasks/releases/latest/download/VelliumTasks-Setup-2.0.0-win-x64.exe">
+  <img src="assets/badges/download-github-windows.svg" alt="Download for Windows from GitHub" height="62" />
+</a>
 
-<br />
+<br /><br />
 
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10_%2F_11-000000?style=flat-square&logo=windows11&logoColor=white)
 ![100% Local](https://img.shields.io/badge/Privacy-100%25_Local-000000?style=flat-square&logo=letsencrypt&logoColor=white)
 ![Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-000000?style=flat-square&logo=opensourceinitiative&logoColor=white)
-[![Microsoft Store](https://img.shields.io/badge/Store-Vellium_Tasks-000000?style=flat-square&logo=microsoftstore&logoColor=white)](https://apps.microsoft.com/detail/9mt5x1ngzjxz)
 
 <p>
   <a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz">Microsoft Store</a>
   &nbsp;&middot;&nbsp;
-  <a href="https://github.com/emirtdede/vellium-tasks/releases/latest">Direct Downloads</a>
+  <a href="https://github.com/emirtdede/vellium-tasks/releases/latest">All Downloads &amp; Portable</a>
   &nbsp;&middot;&nbsp;
   <a href="https://vellium.dev">vellium.dev</a>
   &nbsp;&middot;&nbsp;
@@ -42,8 +39,6 @@ Switch between List, Kanban, and Calendar views with no account required.
 
 ---
 
-<a id="english-version"></a>
-
 ## <img src="assets/icons/overview.svg" width="20" height="20" align="absmiddle" alt="" /> Meet Vellium Tasks
 
 Every day, tasks scatter across sticky notes, browser tabs, and cloud apps that ask for a login or subscription just to jot down a reminder. Keeping track of what matters should not feel like another chore.
@@ -52,12 +47,7 @@ Every day, tasks scatter across sticky notes, browser tabs, and cloud apps that 
 
 <div align="center">
   <br />
-  <a href="https://github.com/emirtdede/vellium-tasks/releases/download/v2.0.0/VelliumTasks_Trailer_1080p60.mp4">
-    <img src="assets/screenshots/trailer-preview.png" alt="Watch the official Vellium Tasks 1080p60 trailer" width="96%" />
-  </a>
-  <p>
-    <em>Watch the official 1080p60 trailer: <a href="https://github.com/emirtdede/vellium-tasks/releases/download/v2.0.0/VelliumTasks_Trailer_1080p60.mp4">Play MP4</a> &middot; <a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz">View on Microsoft Store</a></em>
-  </p>
+  <img src="assets/screenshots/vellium-tasks-trailer.gif" alt="Vellium Tasks interactive walkthrough" width="96%" />
 </div>
 
 ---
@@ -145,131 +135,30 @@ Personalize accent colors, multi-stop gradients, button text contrast, list dens
 
 Install **Vellium Tasks**, add what is on your mind today, and see how much calmer your workday can feel.
 
-- **Recommended (Automatic Updates):** [Get Vellium Tasks on Microsoft Store](https://apps.microsoft.com/detail/9mt5x1ngzjxz)
-- **Direct Windows Installer & Portable Archive:** [Download from GitHub Releases](https://github.com/emirtdede/vellium-tasks/releases/latest)
+<div align="center">
+  <br />
+  <a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz" target="_blank" rel="noopener noreferrer">
+    <img src="assets/badges/download-microsoft-store.svg" alt="Download from the Microsoft Store" height="62" />
+  </a>
+  &nbsp;&nbsp;
+  <a href="https://github.com/emirtdede/vellium-tasks/releases/latest/download/VelliumTasks-Setup-2.0.0-win-x64.exe">
+    <img src="assets/badges/download-github-windows.svg" alt="Download for Windows from GitHub" height="62" />
+  </a>
+  <p><sub>Looking for the portable archive or SHA-256 checksums? See <a href="https://github.com/emirtdede/vellium-tasks/releases/latest">GitHub Releases</a>.</sub></p>
+</div>
 
 ---
 
-## <img src="assets/icons/scale.svg" width="20" height="20" align="absmiddle" alt="" /> License & Technical Docs
+## <img src="assets/icons/scale.svg" width="20" height="20" align="absmiddle" alt="" /> License
 
 - **License:** [Apache License 2.0](LICENSE) &middot; [NOTICE](NOTICE) &middot; Published by **Vellium Teknoloji Anonim Şirketi** ([vellium.dev](https://vellium.dev))
 - **Legal & Support:** `support@vellium.dev` &middot; [Privacy Policy](https://vellium.dev/en/legal/privacy) &middot; [Terms of Service](https://vellium.dev/en/legal/terms)
 - **For Developers:** [Technical Architecture](docs/architecture/ARCHITECTURE.md) &middot; [Contributing](CONTRIBUTING.md) &middot; [Changelog](CHANGELOG.md)
 
----
-
-<a id="turkish-version"></a>
-
-# Türkçe Sürüm
-
-## <img src="assets/icons/overview.svg" width="20" height="20" align="absmiddle" alt="" /> Vellium Tasks ile Tanışın
-
-Her gün yapacağınız işler yapışkan notlara, tarayıcı sekmelerine ve yalnızca bir hatırlatıcı yazmak için hesap ya da abonelik isteyen uygulamalara dağılıyor. Önemli işleri takip etmek başlı başına bir yüke dönüşmemeli.
-
-**Vellium Tasks** gününüzü tek bir sakin pencerede toplar. Bir görevi tarihi, saati, önceliği veya etiketiyle yazın; programınız doğrudan bilgisayarınızda düzene girsin. Öğrenciler, yazarlar, yazılımcılar, serbest çalışanlar ve karmaşadan uzak, güvenilir bir günlük planlayıcı arayan herkes için.
+<br />
 
 <div align="center">
-  <br />
-  <a href="https://github.com/emirtdede/vellium-tasks/releases/download/v2.0.0/VelliumTasks_Trailer_1080p60.mp4">
-    <img src="assets/screenshots/trailer-preview.png" alt="Vellium Tasks resmi 1080p60 tanıtım videosunu izle" width="96%" />
+  <a href="https://vellium.dev" target="_blank" rel="noopener noreferrer">
+    <img src="assets/vellium-banner.svg" alt="Vellium - Intelligent · Reliable · Enduring" width="100%" />
   </a>
-  <p>
-    <em>Resmi 1080p60 tanıtım videosunu izleyin: <a href="https://github.com/emirtdede/vellium-tasks/releases/download/v2.0.0/VelliumTasks_Trailer_1080p60.mp4">MP4 İzle</a> &middot; <a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz">Microsoft Store'da Gör</a></em>
-  </p>
 </div>
-
----
-
-## <img src="assets/icons/bolt.svg" width="20" height="20" align="absmiddle" alt="" /> Zahmetsizce Ekleyin ve Planlayın
-
-Görev eklerken tarih, saat, öncelik, `#etiket` ve `@kategori` bilgilerini doğal biçimde yazın; siz yazarken anında algılansın ve tek tıkla düzenlenebilir sade etiketler olarak görünsün.
-
-- Büyük işleri alt görevlere bölün, ayrıntılı notlar ekleyin, önemli işleri sabitleyin ve kategori ya da tarihe göre süzün.
-- Masaüstü hatırlatıcıları, sessiz saatler, günlük özet ve geri alma destekli Çöp Kutusu ile düzeninizi koruyun.
-
-<div align="center">
-  <br />
-  <img src="assets/screenshots/smart-capture.png" alt="Tarih, saat, öncelik ve etiketleri anında algılayan hızlı görev girişi" width="96%" />
-  <p><em>Doğal biçimde yazın; tarih, saat, öncelik ve etiketler bilgisayarınızda anında algılansın.</em></p>
-</div>
-
----
-
-## <img src="assets/icons/templates.svg" width="20" height="20" align="absmiddle" alt="" /> Tek Çalışma Alanı, Üç Sade Görünüm
-
-Vellium Tasks'ı farklı kılan, çalışma alanının sizin düşünme biçiminize uyum sağlaması. Aynı görevleri tek tıkla sade bir **Liste**, öncelik veya duruma göre gruplanmış bir **Kanban panosu** ya da etkileşimli aylık **Takvim** olarak görün; sürükleyip bırakarak sıralayın veya yeniden planlayın.
-
-<div align="center">
-  <br />
-  <img src="assets/screenshots/kanban-board.png" alt="Öncelik veya duruma göre gruplanan Kanban panosu görünümü" width="96%" />
-  <p><em>İşlerinizi öncelik veya duruma göre görsel olarak düzenleyin ve sürükleyip bırakın.</em></p>
-</div>
-
-<br />
-
-Tüm ayı tek bakışta görmek istediğinizde hızlı ay ve yıl geçişli etkileşimli **Takvim** görünümüne geçin. Elleriniz klavyedeyken **`Ctrl+K`** tuşlarıyla **Komut Paletini** açarak saniyeler içinde görev arayın, görünümler arasında geçin veya hızlı işlemler çalıştırın.
-
-<div align="center">
-  <br />
-  <img src="assets/screenshots/calendar-planner.png" alt="Planlı tarihler için etkileşimli aylık takvim planlayıcı" width="96%" />
-  <p><em>Ay boyunca tüm planlı tarihlerinizi ve görevlerinizi tek ekranda takip edin.</em></p>
-</div>
-
----
-
-## <img src="assets/icons/palette.svg" width="20" height="20" align="absmiddle" alt="" /> Windows Masaüstünüze Uyum Sağlayan Tasarım
-
-Açık veya koyu modda yarı saydam **Windows camı**, **Mica** ya da düz yüzeyler arasından seçin. Her tema aydınlık veya karanlık masaüstlerinde metinleri net ve göz yormadan okunabilir tutar.
-
-<div align="center">
-  <br />
-  <img src="assets/screenshots/light-glass.png" alt="Aydınlık masaüstleri için otomatik kontrastlı açık cam modu" width="96%" />
-  <p><em>Aydınlık Windows masaüstlerine kendiliğinden uyum sağlayan açık cam modu.</em></p>
-</div>
-
-<br />
-
-Çalışma alanınızı dilediğiniz kadar sadeleştirin. Akıllı görünümleri veya kategorileri yan menüde tutun ya da doğrudan **üst çubuğa** taşıyın, kullanmadığınız öğeleri gizleyin ve tam odak için **saf siyah** yüzeye geçin.
-
-<div align="center">
-  <br />
-  <img src="assets/screenshots/pure-black-topbar.png" alt="Saf siyah yüzey ve esnek üst çubuk gezinme sekmeleri" width="96%" />
-  <p><em>Saf siyah yüzey ve sade üst çubuk gezinme sekmeleriyle tam odak.</em></p>
-</div>
-
-<br />
-
-Vurgu renklerini, çok duraklı gradyanları, düğme yazı kontrastını, liste yoğunluğunu ve uygulama simgenizi canlı olarak özelleştirin. Dahili yakınlaştırma düzeyleri, yüksek karşıtlık modu, azaltılmış hareket ve özelleştirilebilir klavye kısayolları her an elinizin altındadır.
-
-<div align="center">
-  <br />
-  <img src="assets/screenshots/settings-appearance.png" alt="Canlı tema, yüzey ve çok duraklı gradyan özelleştirme stüdyosu" width="96%" />
-  <p><em>Yüzey, renk, gradyan ve düzen ayarlarını tek stüdyodan canlı olarak şekillendirin.</em></p>
-</div>
-
----
-
-## <img src="assets/icons/shield.svg" width="20" height="20" align="absmiddle" alt="" /> Gizlilik Öncelikli
-
-**Hesap yok. Reklam yok. İzleme yok. Arka planda çalışan sunucu yok.** Tüm görevleriniz, notlarınız, kategorileriniz ve ayarlarınız yalnızca bilgisayarınızda saklanır.
-
-- **Tek Tıkla Yedekleme:** İstediğiniz zaman yedek dosyasını dışa aktarabilir veya geri yükleyebilirsiniz.
-- **İsteğe Bağlı Bulut Klasörü Eşitleme:** Açmayı seçerseniz Vellium Tasks yedek dosyasını yalnızca sizin seçtiğiniz yerel klasöre (**OneDrive**, **Google Drive**, **iCloud Drive** veya **Dropbox** gibi) kaydeder; eşitlemeyi kendi depolama hizmetiniz yürütür.
-- **İsteğe Bağlı Yerel Uygulama Kilidi:** Ortak kullanılan bilgisayarlarda PIN veya parola kilidi ve yerel kurtarma koduyla çalışma alanınızı koruyabilirsiniz.
-
----
-
-## <img src="assets/icons/package.svg" width="20" height="20" align="absmiddle" alt="" /> Vellium Tasks'ı Edinin
-
-**Vellium Tasks**'ı yükleyin, bugün aklınızda olanları ekleyin ve gününüzün ne kadar sakinleşebileceğini görün.
-
-- **Önerilen (Otomatik Güncelleme):** [Microsoft Store'dan İndir](https://apps.microsoft.com/detail/9mt5x1ngzjxz)
-- **Doğrudan Windows Kurulum ve Taşınabilir Paket:** [GitHub Releases Sayfasından İndir](https://github.com/emirtdede/vellium-tasks/releases/latest)
-
----
-
-## <img src="assets/icons/scale.svg" width="20" height="20" align="absmiddle" alt="" /> Lisans ve Teknik Belgeler
-
-- **Lisans:** [Apache 2.0 Lisansı](LICENSE) &middot; [NOTICE](NOTICE) &middot; Yayıncı: **Vellium Teknoloji Anonim Şirketi** ([vellium.dev](https://vellium.dev))
-- **Yasal ve Destek:** `support@vellium.dev` &middot; [Gizlilik Politikası](https://vellium.dev/tr/yasal/gizlilik-politikasi) &middot; [Hizmet Koşulları](https://vellium.dev/tr/yasal/hizmet-kosullari)
-- **Geliştiriciler İçin:** [Teknik Mimari](docs/architecture/ARCHITECTURE.md) &middot; [Katkı Rehberi](CONTRIBUTING.md) &middot; [Değişiklik Kaydı](CHANGELOG.md)
