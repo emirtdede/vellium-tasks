@@ -5,11 +5,7 @@ export type NotificationProfileId = 'balanced' | 'all' | 'focus' | 'silent_inapp
 export type NotificationChannelMode = 'both' | 'inApp' | 'desktop' | 'off';
 
 export type NotificationEventType =
-  | 'taskUpcoming'
-  | 'taskDue'
-  | 'taskCompleted'
-  | 'cloudSync'
-  | 'appUpdates';
+  'taskUpcoming' | 'taskDue' | 'taskCompleted' | 'cloudSync' | 'appUpdates';
 
 export type NotificationChannelsMap = Record<NotificationEventType, NotificationChannelMode>;
 
