@@ -469,6 +469,7 @@ export const TR_DICTIONARY: UiDictionary = {
   ctxMoveCategory: 'Kategoriye Taşı',
   ctxCopyTitle: 'Başlığı Kopyala',
   ctxAddTaskHere: 'Bu Güne Görev Ekle',
+  ctxEdit: 'Düzenle',
   ctxRename: 'Yeniden Adlandır',
   ctxDeleteSubtask: 'Alt Görevi Sil',
   ctxCopiedToast: 'Panoya kopyalandı.',

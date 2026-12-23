@@ -419,6 +419,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "ወደ ምድብ ውሰድ",
   "ctxCopyTitle": "ርዕስ ቅዳ",
   "ctxAddTaskHere": "በዚህ ቀን ተግባር አክል",
+  "ctxEdit": "አርትዕ",
   "ctxRename": "ስም ቀይር",
   "ctxDeleteSubtask": "ንዑስ ተግባር ሰርዝ",
   "ctxCopiedToast": "ወደ ቅንጥብ ሰሌዳ ተቀድቷል።",

@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Turkumga ko'chirish",
   "ctxCopyTitle": "Sarlavhani nusxalash",
   "ctxAddTaskHere": "Shu kunga vazifa qo'shish",
+  "ctxEdit": "Tahrirlash",
   "ctxRename": "Nomini o'zgartirish",
   "ctxDeleteSubtask": "Quyi vazifani o'chirish",
   "ctxCopiedToast": "Buferga nusxalandi.",

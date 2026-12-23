@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Mover a categoría",
   "ctxCopyTitle": "Copiar título",
   "ctxAddTaskHere": "Engadir tarefa neste día",
+  "ctxEdit": "Editar",
   "ctxRename": "Renomear",
   "ctxDeleteSubtask": "Eliminar subtarefa",
   "ctxCopiedToast": "Copiado no portapapeis.",

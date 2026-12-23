@@ -214,7 +214,8 @@
 
   button:focus-visible,
   a:focus-visible {
-    box-shadow: 0 0 0 2px var(--app-accent-ring);
+    outline: none;
+    box-shadow: none;
   }
 }
 
@@ -319,19 +320,17 @@ textarea::-webkit-resizer {
 }
 
 /* ============================================================================
-   ZERO-BOX, HIGH-CLARITY HOVER SYSTEM
-   No background fill boxes, no blurry glows, no logo hover.
-   Crisp unmistakable high-contrast foreground shift + subtle tactile emphasis.
+   ZERO-BOX, ZERO-GLOW, HIGH-CLARITY HOVER SYSTEM
+   No background fill boxes, no text-shadow/drop-shadow glows, no logo hover.
+   Pure crisp high-contrast foreground shift only.
    ============================================================================ */
 
-/* Icon & single-line text controls (NO hover background box, NO hover scale/zoom, unmistakable crisp foreground clarity) */
+/* Icon & single-line text controls (NO hover background box, NO glow, NO hover scale) */
 .ag-hover-glow,
 .ag-hover-crisp {
   transition:
-    color 130ms ease,
-    opacity 130ms ease,
-    text-shadow 130ms ease,
-    filter 130ms ease;
+    color 120ms ease,
+    opacity 120ms ease;
 }
 
 .ag-hover-glow:hover:not(:disabled),
@@ -343,19 +342,16 @@ textarea::-webkit-resizer {
 .dark .ag-hover-glow:hover:not(:disabled),
 .dark .ag-hover-crisp:hover:not(:disabled) {
   color: #ffffff;
-  text-shadow: 0 0 11px rgba(255, 255, 255, 0.28);
-  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.22));
+  opacity: 1;
 }
 
 /* Primary-text clickable controls (Calendar "Bugün", Month/Year headers, DatePicker headers):
-   Calm resting opacity -> unmistakable crisp full-contrast foreground on hover with ZERO box */
+   Calm muted resting ink -> razor-sharp pure-contrast foreground on hover (ZERO box, ZERO glow) */
 .ag-hover-crisp-strong {
-  opacity: 0.78;
+  color: var(--app-text-muted);
   transition:
-    color 130ms ease,
-    opacity 130ms ease,
-    text-shadow 130ms ease,
-    filter 130ms ease;
+    color 120ms ease,
+    opacity 120ms ease;
 }
 
 .ag-hover-crisp-strong:hover:not(:disabled) {
@@ -366,16 +362,13 @@ textarea::-webkit-resizer {
 .dark .ag-hover-crisp-strong:hover:not(:disabled) {
   color: #ffffff;
   opacity: 1;
-  text-shadow: 0 0 13px rgba(255, 255, 255, 0.42);
-  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.26));
 }
 
-/* Text-heavy rows / nav links / interactive cells: NO background box, NO vertical bar, crisp foreground shift */
+/* Text-heavy rows / nav links / interactive cells: NO background box, NO glow, crisp foreground shift */
 .ag-hover-surface {
   transition:
-    color 130ms ease,
-    opacity 130ms ease,
-    text-shadow 130ms ease;
+    color 120ms ease,
+    opacity 120ms ease;
 }
 
 .ag-hover-surface:hover:not(:disabled) {
@@ -385,15 +378,14 @@ textarea::-webkit-resizer {
 
 .dark .ag-hover-surface:hover:not(:disabled) {
   color: #ffffff;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.24);
+  opacity: 1;
 }
 
 .ag-nav-item {
   position: relative;
   transition:
-    color 130ms ease,
-    opacity 130ms ease,
-    text-shadow 130ms ease;
+    color 120ms ease,
+    opacity 120ms ease;
 }
 
 .ag-nav-item:hover:not(:disabled) {
@@ -403,16 +395,15 @@ textarea::-webkit-resizer {
 
 .dark .ag-nav-item:hover:not(:disabled) {
   color: #ffffff;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.22);
+  opacity: 1;
 }
 
 /* Hairline underline subtabs */
 .ag-subtab-btn {
   border-radius: 0.375rem 0.375rem 0 0;
   transition:
-    color 130ms ease,
-    opacity 130ms ease,
-    text-shadow 130ms ease;
+    color 120ms ease,
+    opacity 120ms ease;
 }
 
 .ag-subtab-btn:hover:not(:disabled) {
@@ -422,7 +413,7 @@ textarea::-webkit-resizer {
 
 .dark .ag-subtab-btn:hover:not(:disabled) {
   color: #ffffff;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.24);
+  opacity: 1;
 }
 
 .ag-subtab-btn:focus {
@@ -432,15 +423,14 @@ textarea::-webkit-resizer {
 
 .ag-subtab-btn:focus-visible {
   outline: none;
-  box-shadow: inset 0 -2px 0 var(--app-accent);
+  box-shadow: none;
 }
 
-/* Bordered tiles & secondary buttons: crisp foreground emphasis only (NO hover box fill, NO hover border highlight) */
+/* Bordered tiles & secondary buttons: crisp foreground emphasis only (NO hover box fill, NO glow, NO hover border highlight) */
 .ag-hover-card-glow {
   transition:
-    color 130ms ease,
-    opacity 130ms ease,
-    text-shadow 130ms ease;
+    color 120ms ease,
+    opacity 120ms ease;
 }
 
 .ag-hover-card-glow:hover:not(:disabled) {
@@ -450,7 +440,7 @@ textarea::-webkit-resizer {
 
 .dark .ag-hover-card-glow:hover:not(:disabled) {
   color: #ffffff;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.24);
+  opacity: 1;
 }
 
 /* Primary accent CTA buttons */
@@ -596,9 +586,23 @@ textarea::-webkit-resizer {
   color: #ffffff;
 }
 
-/* Active keyboard highlight inside Command Palette uses subtle translucent accent glass */
+/* Command Palette highlight uses crisp pure foreground emphasis (ZERO background box) */
 [data-testid="command-palette"] .ag-menu-item[data-highlighted="true"]:not(:disabled) {
-  background-color: var(--app-accent-soft);
+  color: #000000;
+  font-weight: 600;
+}
+
+.dark [data-testid="command-palette"] .ag-menu-item[data-highlighted="true"]:not(:disabled) {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Pure Black Dark Theme: completely borderless buttons & segmented button wrappers
+   (preserves circular completion checkboxes, color swatches, switches, and high-contrast mode) */
+html.dark[data-theme-black="true"]:not(.high-contrast)
+  button:not(.rounded-full):not([role="switch"]):not([data-keep-border="true"]),
+html.dark[data-theme-black="true"]:not(.high-contrast) [data-btn-group="true"] {
+  border-color: transparent !important;
 }
 
 .ag-menu-item[data-selected="true"] {

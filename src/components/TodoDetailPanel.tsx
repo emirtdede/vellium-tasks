@@ -396,6 +396,7 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
         <div className="space-y-2">
           <textarea
             ref={titleTextareaRef}
+            data-testid="todo-detail-title-input"
             rows={1}
             value={title}
             onChange={(e) => {

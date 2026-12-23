@@ -222,10 +222,13 @@ describe('Navigation layout modes, overdue view, custom color width & calendar p
     await user.click(screen.getByTestId('topbar-search-btn'));
     expect(onOpenCommandPalette).toHaveBeenCalledTimes(1);
 
-    // Smart tabs live flush-left in TopBar (with neutral overdue color and important hidden); Categories stay in Sidebar
+    // Smart tabs live flush-left in TopBar with underline active bar (NO pill box, neutral overdue color)
     const topBarTabs = screen.getByTestId('topbar-smart-tabs');
     expect(topBarTabs).toBeInTheDocument();
     expect(topBarTabs.parentElement?.className).toContain('justify-start');
+    const topBarAll = screen.getByTestId('topbar-smart-all');
+    expect(topBarAll.className).not.toContain('bg-[var(--app-accent-soft)]');
+    expect(screen.getByTestId('topbar-smart-indicator-all')).toBeInTheDocument();
     const topBarOverdue = screen.getByTestId('topbar-smart-overdue');
     expect(topBarOverdue).toBeInTheDocument();
     expect(topBarOverdue.innerHTML).not.toContain('text-red-');
@@ -234,8 +237,20 @@ describe('Navigation layout modes, overdue view, custom color width & calendar p
     expect(screen.queryByTestId('sidebar-smart-all')).toBeNull();
     expect(screen.getByTestId('sidebar-clear-category-scope-btn')).toBeInTheDocument();
 
-    // Switch to categories-topbar: Categories move flush-left to TopBar with inline '+' button, Smart tabs stay in Sidebar
+    // Right-clicking a sidebar category includes Edit (ctx-item-edit)
+    const sidebarCatItem = screen.getAllByTestId('category-item')[0];
+    expect(sidebarCatItem).toBeDefined();
+    if (sidebarCatItem) {
+      fireEvent.contextMenu(sidebarCatItem);
+      expect(screen.getByTestId('ctx-item-edit')).toBeInTheDocument();
+      fireEvent.keyDown(window, { key: 'Escape' });
+    }
+
+    // Switch to categories-topbar: Categories move flush-left to TopBar with inline '+' & right-click Edit
     const onCreateCategory = vi.fn().mockResolvedValue(undefined);
+    const onUpdateCategory = vi.fn().mockResolvedValue(undefined);
+    const onTogglePinCategory = vi.fn().mockResolvedValue(undefined);
+    const onDeleteCategory = vi.fn().mockResolvedValue(undefined);
     act(() => {
       preferencesStore.patchState({
         navLayoutMode: 'categories-topbar',
@@ -254,6 +269,9 @@ describe('Navigation layout modes, overdue view, custom color width & calendar p
           onSelectView={onSelectView}
           onClearCategoryScope={onClearCategoryScope}
           onCreateCategory={onCreateCategory}
+          onUpdateCategory={onUpdateCategory}
+          onTogglePinCategory={onTogglePinCategory}
+          onDeleteCategory={onDeleteCategory}
           onOpenCommandPalette={onOpenCommandPalette}
           onToggleSidebar={vi.fn()}
           onOpenSettings={vi.fn()}
@@ -275,9 +293,9 @@ describe('Navigation layout modes, overdue view, custom color width & calendar p
           searchInputRef={React.createRef<HTMLInputElement>()}
           onOpenCommandPalette={onOpenCommandPalette}
           onCreateCategory={onCreateCategory}
-          onUpdateCategory={vi.fn().mockResolvedValue(undefined)}
-          onTogglePinCategory={vi.fn().mockResolvedValue(undefined)}
-          onDeleteCategory={vi.fn().mockResolvedValue(undefined)}
+          onUpdateCategory={onUpdateCategory}
+          onTogglePinCategory={onTogglePinCategory}
+          onDeleteCategory={onDeleteCategory}
           onReorderCategories={vi.fn()}
           isOpenMobile={false}
           onCloseMobile={vi.fn()}
@@ -288,9 +306,25 @@ describe('Navigation layout modes, overdue view, custom color width & calendar p
     const topBarCategories = screen.getByTestId('topbar-categories-strip');
     expect(topBarCategories).toBeInTheDocument();
     expect(topBarCategories.parentElement?.className).toContain('justify-start');
+    const topBarWorkCat = screen.getByTestId('topbar-category-cat-work');
+    expect(topBarWorkCat.className).not.toContain('bg-[var(--app-accent-soft)]');
     const sidebarOverdue = screen.getByTestId('sidebar-smart-overdue');
     expect(sidebarOverdue).toBeInTheDocument();
     expect(sidebarOverdue.innerHTML).not.toContain('text-red-');
+
+    // Right-clicking a TopBar category opens context menu with Edit and saves updated name
+    fireEvent.contextMenu(topBarWorkCat);
+    await user.click(screen.getByTestId('ctx-item-edit'));
+    expect(screen.getByTestId('topbar-edit-category-popover')).toBeInTheDocument();
+    const editInput = screen.getByTestId('topbar-edit-category-input');
+    await user.clear(editInput);
+    await user.type(editInput, 'Work Updated');
+    await user.click(screen.getByTestId('topbar-edit-category-submit'));
+    expect(onUpdateCategory).toHaveBeenCalledWith('cat-work', {
+      name: 'Work Updated',
+      color: '#2563eb',
+    });
+
     await user.click(screen.getByTestId('topbar-category-all'));
     expect(onClearCategoryScope).toHaveBeenCalledTimes(1);
 

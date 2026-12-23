@@ -419,6 +419,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "カテゴリーを移動",
   "ctxCopyTitle": "タイトルをコピー",
   "ctxAddTaskHere": "この日にタスクを追加",
+  "ctxEdit": "編集",
   "ctxRename": "名前を変更",
   "ctxDeleteSubtask": "サブタスクを削除",
   "ctxCopiedToast": "クリップボードにコピーしました。",

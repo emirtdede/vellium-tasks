@@ -53,6 +53,13 @@
           const effectiveDark = mode === 'dark' || isSystemDark;
           root.classList.toggle('dark', effectiveDark);
           root.setAttribute('data-theme-mode', effectiveDark ? 'dark' : 'light');
+          const savedThemeId = localStorage.getItem('agendamea-theme-id') || '';
+          const isPrepaintBlack =
+            effectiveDark &&
+            (localStorage.getItem('agendamea-theme-black') === 'true' ||
+              savedThemeId === 'palette-black' ||
+              savedThemeId === 'auto');
+          root.setAttribute('data-theme-black', isPrepaintBlack ? 'true' : 'false');
 
           if (localStorage.getItem('agendamea-theme-gradient-active') === 'true') {
             root.setAttribute('data-theme-gradient', 'true');

@@ -126,6 +126,7 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
         <div
           role="tablist"
           aria-label={t.viewKanban}
+          data-btn-group="true"
           className="inline-flex items-center gap-1 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] p-1"
         >
           <button

@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "კატეგორიაში გადატანა",
   "ctxCopyTitle": "სათაურის კოპირება",
   "ctxAddTaskHere": "დავალების დამატება ამ დღეზე",
+  "ctxEdit": "რედაქტირება",
   "ctxRename": "სახელის გადარქმევა",
   "ctxDeleteSubtask": "ქვედავალების წაშლა",
   "ctxCopiedToast": "დაკოპირდა ბუფერში.",

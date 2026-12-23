@@ -7,6 +7,7 @@ import {
   CopyPlus,
   Eye,
   Flag,
+  Pencil,
   Pin,
   Scissors,
   Star,
@@ -90,6 +91,20 @@ export function useWorkspaceContextMenus({
     return [
       ...(!isMultiTarget
         ? [
+            {
+              id: 'edit-todo',
+              label: t.ctxEdit,
+              icon: <Pencil className="h-3.5 w-3.5" />,
+              onSelect: () => {
+                onSelectTodoId(targetTodo.id);
+                window.requestAnimationFrame(() => {
+                  const titleInput = document.querySelector<HTMLTextAreaElement>(
+                    '[data-testid="todo-detail-title-input"]',
+                  );
+                  titleInput?.focus();
+                });
+              },
+            },
             {
               id: 'open-details',
               label: t.ctxOpenDetails,

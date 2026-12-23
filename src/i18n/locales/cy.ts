@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Symud i Gategori",
   "ctxCopyTitle": "Copïo Teitl",
   "ctxAddTaskHere": "Ychwanegu Tasg ar y Diwrnod Hwn",
+  "ctxEdit": "Golygu",
   "ctxRename": "Ailenwi",
   "ctxDeleteSubtask": "Dileu Is-dasg",
   "ctxCopiedToast": "Copïwyd i'r clipfwrdd.",

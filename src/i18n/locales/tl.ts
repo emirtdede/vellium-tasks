@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Ilipat sa Kategorya",
   "ctxCopyTitle": "Kopyahin ang Pamagat",
   "ctxAddTaskHere": "Magdagdag ng Gawain sa Araw na Ito",
+  "ctxEdit": "Baguhin",
   "ctxRename": "Palitan ang Pangalan",
   "ctxDeleteSubtask": "Tanggalin ang Sub-gawain",
   "ctxCopiedToast": "Nakopya sa clipboard.",

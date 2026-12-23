@@ -290,7 +290,6 @@ export const DatePickerField = React.memo(function DatePickerField({
   const handleSelectIso = (iso: string) => {
     onChange(iso);
     setOpen(false);
-    window.requestAnimationFrame(() => triggerRef.current?.focus());
   };
 
   const currentYearNow = new Date().getFullYear();
@@ -389,14 +388,14 @@ export const DatePickerField = React.memo(function DatePickerField({
                 <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" />
               </button>
 
-              <div className="flex min-w-0 items-center gap-1">
+              <div className="flex min-w-0 items-center gap-0.5">
                 {viewMode === 'days' && (
                   <>
                     <button
                       type="button"
                       data-testid="datepicker-month-btn"
                       onClick={() => setViewMode('months')}
-                      className="inline-flex h-7 max-w-[110px] cursor-pointer items-center rounded-lg border border-transparent px-2 text-xs font-semibold capitalize text-[var(--app-text-secondary)] ag-hover-crisp-strong"
+                      className="inline-flex h-7 max-w-[116px] cursor-pointer items-center rounded-lg border border-transparent px-1 text-xs font-semibold capitalize ag-hover-crisp-strong"
                     >
                       <span className="truncate">{monthNamesLong[cursor.month]}</span>
                     </button>
@@ -404,7 +403,7 @@ export const DatePickerField = React.memo(function DatePickerField({
                       type="button"
                       data-testid="datepicker-year-btn"
                       onClick={() => setViewMode('years')}
-                      className="inline-flex h-7 shrink-0 cursor-pointer items-center rounded-lg border border-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text-secondary)] ag-hover-crisp-strong"
+                      className="inline-flex h-7 shrink-0 cursor-pointer items-center rounded-lg border border-transparent px-1 font-mono-tabular text-xs font-semibold ag-hover-crisp-strong"
                     >
                       <span>{cursor.year}</span>
                     </button>
@@ -416,7 +415,7 @@ export const DatePickerField = React.memo(function DatePickerField({
                     type="button"
                     data-testid="datepicker-year-btn"
                     onClick={() => setViewMode('years')}
-                    className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-transparent bg-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text-secondary)] ag-hover-crisp-strong"
+                    className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-transparent bg-transparent px-1.5 font-mono-tabular text-xs font-semibold ag-hover-crisp-strong"
                   >
                     <span>{cursor.year}</span>
                   </button>
@@ -427,7 +426,7 @@ export const DatePickerField = React.memo(function DatePickerField({
                     type="button"
                     data-testid="datepicker-decade-btn"
                     onClick={() => setViewMode('days')}
-                    className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-transparent bg-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text-secondary)] ag-hover-crisp-strong"
+                    className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-transparent bg-transparent px-1.5 font-mono-tabular text-xs font-semibold ag-hover-crisp-strong"
                   >
                     <span>
                       {yearBlockStart} - {yearBlockStart + 11}
@@ -564,7 +563,7 @@ export const DatePickerField = React.memo(function DatePickerField({
                 type="button"
                 data-testid="datepicker-today-btn"
                 onClick={() => handleSelectIso(todayStr)}
-                className="cursor-pointer rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--app-text-secondary)] ag-hover-crisp-strong"
+                className="cursor-pointer rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-[11px] font-medium ag-hover-crisp-strong"
               >
                 {t.today}
               </button>

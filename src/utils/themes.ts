@@ -1488,8 +1488,17 @@ export function applyThemeToDocument(
   root.style.colorScheme = resolved.mode;
   root.dataset.themeMode = resolved.mode;
   root.dataset.themeId = resolved.id;
+  const isDarkBlackTheme =
+    nextDark &&
+    (resolved.id === 'palette-black' ||
+      resolved.id === 'auto' ||
+      (resolved.id === 'match-icon' && resolved.displayHex === '#000000'));
+  root.dataset.themeBlack = isDarkBlackTheme ? 'true' : 'false';
   root.dataset.themeGradient = resolved.isGradient ? 'true' : 'false';
   root.dataset.themeBackdrop = resolved.backdrop ?? 'none';
+  if (!options?.skipStorage) {
+    safeSetLocalStorage('agendamea-theme-black', isDarkBlackTheme ? 'true' : 'false');
+  }
 
   const vars: Record<string, string> = {
     // Canonical Spec Tokens (--app-*)

@@ -419,6 +419,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "카테고리로 이동",
   "ctxCopyTitle": "제목 복사",
   "ctxAddTaskHere": "이 날짜에 할 일 추가",
+  "ctxEdit": "편집",
   "ctxRename": "이름 바꾸기",
   "ctxDeleteSubtask": "하위 할 일 삭제",
   "ctxCopiedToast": "클립보드에 복사되었습니다.",

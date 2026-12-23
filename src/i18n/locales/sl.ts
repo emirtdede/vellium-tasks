@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Premakni v kategorijo",
   "ctxCopyTitle": "Kopiraj naslov",
   "ctxAddTaskHere": "Dodaj opravilo za ta dan",
+  "ctxEdit": "Uredi",
   "ctxRename": "Preimenuj",
   "ctxDeleteSubtask": "Izbriši podopravilo",
   "ctxCopiedToast": "Kopirano v odložišče.",

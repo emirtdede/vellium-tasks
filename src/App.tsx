@@ -1054,6 +1054,9 @@ export default function App() {
             onSelectView={workspaceUiStore.selectView}
             onClearCategoryScope={workspaceUiStore.clearCategoryScope}
             onCreateCategory={workspace.handleCreateCategory}
+            onUpdateCategory={workspace.handleUpdateCategory}
+            onTogglePinCategory={workspace.handleTogglePinCategory}
+            onDeleteCategory={workspace.handleDeleteCategory}
             onOpenCommandPalette={handleOpenCommandPaletteModal}
             onToggleSidebar={handleToggleSidebarFromTopBar}
             onOpenSettings={handleOpenSettings}

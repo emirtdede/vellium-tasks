@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Færa í flokk",
   "ctxCopyTitle": "Afrita titil",
   "ctxAddTaskHere": "Bæta verkefni á þennan dag",
+  "ctxEdit": "Breyta",
   "ctxRename": "Endurnefna",
   "ctxDeleteSubtask": "Eyða undirverkefni",
   "ctxCopiedToast": "Afritað á klippiborð.",

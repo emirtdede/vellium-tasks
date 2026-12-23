@@ -180,7 +180,10 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
               {t.appearanceDensityLabel}
             </h3>
           </div>
-          <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] p-1">
+          <div
+            data-btn-group="true"
+            className="grid grid-cols-3 gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] p-1"
+          >
             {(
               [
                 { id: 'compact' as ListDensity, label: t.appearanceDensityCompact },
@@ -618,6 +621,7 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
                   <div className="col-start-2 row-start-1 flex shrink-0 items-center justify-self-end gap-2 @[600px]:order-3">
                     <button
                       type="button"
+                      data-keep-border="true"
                       data-testid={`priority-spectrum-toggle-${level}`}
                       aria-expanded={isSpectrumOpen}
                       aria-label={`${label} - ${t.customColorTitle}`}

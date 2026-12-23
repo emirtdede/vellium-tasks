@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Alih ke Kategori",
   "ctxCopyTitle": "Salin Tajuk",
   "ctxAddTaskHere": "Tambah Tugasan pada Hari Ini",
+  "ctxEdit": "Sunting",
   "ctxRename": "Namakan Semula",
   "ctxDeleteSubtask": "Padam Subtugasan",
   "ctxCopiedToast": "Disalin ke papan keratan.",

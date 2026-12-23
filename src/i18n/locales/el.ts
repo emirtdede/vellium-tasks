@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Μετακίνηση σε κατηγορία",
   "ctxCopyTitle": "Αντιγραφή τίτλου",
   "ctxAddTaskHere": "Προσθήκη εργασίας αυτή την ημέρα",
+  "ctxEdit": "Επεξεργασία",
   "ctxRename": "Μετονομασία",
   "ctxDeleteSubtask": "Διαγραφή υποεργασίας",
   "ctxCopiedToast": "Αντιγράφηκε στο πρόχειρο.",

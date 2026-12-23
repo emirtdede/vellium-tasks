@@ -489,8 +489,8 @@ export const Sidebar = React.memo(function Sidebar({
           onClose={() => setCatContextMenu(null)}
           items={[
             {
-              id: 'rename',
-              label: t.ctxRename,
+              id: 'edit',
+              label: t.ctxEdit,
               icon: <Pencil className="h-3.5 w-3.5" />,
               onSelect: () => {
                 if (isCollapsed) onToggleCollapse();

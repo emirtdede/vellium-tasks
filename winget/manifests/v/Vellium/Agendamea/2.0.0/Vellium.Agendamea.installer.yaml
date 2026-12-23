@@ -19,7 +19,7 @@ ReleaseDate: 2026-12-17
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/emirtdede/vellium-tasks/releases/download/v2.0.0/VelliumTasks-Setup-2.0.0-win-x64.exe
-    InstallerSha256: 938517575DA6C231560FF2C8BDF0EBD3DB245DD17C2CAE12C00C0C9B9036AA84
+    InstallerSha256: 172167317838C898C4217EB041AB4EDE6BE39A37667BCCDB71A2794328C84F59
     AppsAndFeaturesEntries:
       - DisplayName: Vellium Tasks
         Publisher: Vellium Teknoloji A.S.

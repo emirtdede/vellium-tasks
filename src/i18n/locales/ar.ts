@@ -419,6 +419,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "نقل إلى تصنيف",
   "ctxCopyTitle": "نسخ العنوان",
   "ctxAddTaskHere": "إضافة مهمة في هذا اليوم",
+  "ctxEdit": "تعديل",
   "ctxRename": "إعادة التسمية",
   "ctxDeleteSubtask": "حذف المهمة الفرعية",
   "ctxCopiedToast": "تم النسخ إلى الحافظة.",

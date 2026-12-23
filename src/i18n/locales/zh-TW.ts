@@ -419,6 +419,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "移至分類",
   "ctxCopyTitle": "複製標題",
   "ctxAddTaskHere": "在此日期新增任務",
+  "ctxEdit": "編輯",
   "ctxRename": "重新命名",
   "ctxDeleteSubtask": "刪除子任務",
   "ctxCopiedToast": "已複製到剪貼簿。",

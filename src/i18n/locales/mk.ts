@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Премести во категорија",
   "ctxCopyTitle": "Копирај наслов",
   "ctxAddTaskHere": "Додај задача за овој ден",
+  "ctxEdit": "Уреди",
   "ctxRename": "Преименувај",
   "ctxDeleteSubtask": "Избриши подзадача",
   "ctxCopiedToast": "Копирано во привремената меморија.",

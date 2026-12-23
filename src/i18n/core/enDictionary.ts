@@ -465,6 +465,7 @@ export const EN_DICTIONARY: UiDictionary = {
   ctxMoveCategory: 'Move to Category',
   ctxCopyTitle: 'Copy Title',
   ctxAddTaskHere: 'Add Task on This Day',
+  ctxEdit: 'Edit',
   ctxRename: 'Rename',
   ctxDeleteSubtask: 'Delete Subtask',
   ctxCopiedToast: 'Copied to clipboard.',

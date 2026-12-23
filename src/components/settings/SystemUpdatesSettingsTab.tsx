@@ -66,7 +66,10 @@ export const SystemUpdatesSettingsTab = React.memo(function SystemUpdatesSetting
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] p-1">
+            <div
+              data-btn-group="true"
+              className="grid grid-cols-3 gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] p-1"
+            >
               {(
                 [
                   ['ask', t.closeBehaviorAsk],

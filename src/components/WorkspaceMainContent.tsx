@@ -224,7 +224,10 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
               {activeCategory ? activeCategory.name : viewTitle}
             </h1>
             {activeCategory && smartViewLabel && (
-              <span className="inline-flex items-center rounded-md border border-[var(--app-border)] bg-[var(--app-surface)] px-2 py-0.5 text-xs font-medium text-[var(--app-text-muted)]">
+              <span
+                data-btn-group="true"
+                className="inline-flex items-center rounded-md border border-[var(--app-border)] bg-[var(--app-surface)] px-2 py-0.5 text-xs font-medium text-[var(--app-text-muted)]"
+              >
                 {smartViewLabel}
               </span>
             )}

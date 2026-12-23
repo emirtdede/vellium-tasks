@@ -343,7 +343,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
               setIsJumpOpen(true);
             }
           }}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-transparent px-2 py-1 -ms-2 text-[var(--app-text-secondary)] ag-hover-crisp-strong focus:outline-none"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-transparent px-2 py-1 -ms-2 ag-hover-crisp-strong focus:outline-none"
         >
           <CalendarIcon className="h-4 w-4 text-[var(--app-accent-text)] shrink-0" />
           <h2 className="font-display text-sm font-bold capitalize">{monthHeading}</h2>
@@ -386,7 +386,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                   type="button"
                   data-testid="calendar-jump-mode-toggle"
                   onClick={() => setJumpMode((m) => (m === 'months' ? 'years' : 'months'))}
-                  className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-transparent bg-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text-secondary)] ag-hover-crisp-strong"
+                  className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-transparent bg-transparent px-2 font-mono-tabular text-xs font-semibold ag-hover-crisp-strong"
                 >
                   <span>
                     {jumpMode === 'years'
@@ -467,7 +467,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                     jumpToToday();
                     setIsJumpOpen(false);
                   }}
-                  className="cursor-pointer rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--app-text-secondary)] ag-hover-crisp-strong"
+                  className="cursor-pointer rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-[11px] font-medium ag-hover-crisp-strong"
                 >
                   {t.today}
                 </button>
@@ -494,13 +494,16 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
             </span>
           </button>
 
-          <div className="inline-flex items-center gap-0.5 rounded-lg border border-[var(--border)] bg-[var(--canvas)] p-0.5">
+          <div
+            data-btn-group="true"
+            className="inline-flex items-center gap-0.5 rounded-lg border border-[var(--border)] bg-[var(--canvas)] p-0.5"
+          >
             <button
               type="button"
               data-testid="calendar-prev-month-btn"
               onClick={() => stepMonth(-1)}
               aria-label={t.calendarPrevMonth}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--app-text-muted)] ag-hover-crisp-strong"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md ag-hover-crisp-strong"
             >
               <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
             </button>
@@ -508,7 +511,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
               type="button"
               data-testid="calendar-today-btn"
               onClick={jumpToToday}
-              className="cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-[var(--app-text-secondary)] ag-hover-crisp-strong"
+              className="cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium ag-hover-crisp-strong"
             >
               {t.today}
             </button>
@@ -517,7 +520,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
               data-testid="calendar-next-month-btn"
               onClick={() => stepMonth(1)}
               aria-label={t.calendarNextMonth}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--app-text-muted)] ag-hover-crisp-strong"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md ag-hover-crisp-strong"
             >
               <ChevronRight className="h-4 w-4 rtl:rotate-180" />
             </button>

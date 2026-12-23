@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Pārvietot uz kategoriju",
   "ctxCopyTitle": "Kopēt nosaukumu",
   "ctxAddTaskHere": "Pievienot uzdevumu šai dienai",
+  "ctxEdit": "Rediģēt",
   "ctxRename": "Pārdēvēt",
   "ctxDeleteSubtask": "Dzēst apakšuzdevumu",
   "ctxCopiedToast": "Nokopēts starpliktuvē.",

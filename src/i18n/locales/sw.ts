@@ -419,6 +419,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Hamisha kwa Kategoria",
   "ctxCopyTitle": "Nakili Kichwa",
   "ctxAddTaskHere": "Ongeza Kazi Siku Hii",
+  "ctxEdit": "Hariri",
   "ctxRename": "Badili Jina",
   "ctxDeleteSubtask": "Futa Kazi Ndogo",
   "ctxCopiedToast": "Imenakiliwa kwenye ubao wa kunakili.",

@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Áthelyezés kategóriába",
   "ctxCopyTitle": "Cím másolása",
   "ctxAddTaskHere": "Feladat hozzáadása erre a napra",
+  "ctxEdit": "Szerkesztés",
   "ctxRename": "Átnevezés",
   "ctxDeleteSubtask": "Részfeladat törlése",
   "ctxCopiedToast": "Vágólapra másolva.",

@@ -120,13 +120,6 @@ export function SidebarCategoryList({
                     ? 'ring-2 ring-[var(--app-accent)] ring-offset-1 ring-offset-[var(--app-bg)]'
                     : 'opacity-85 group-hover:opacity-100'
                 }`}
-                style={
-                  isActive
-                    ? {
-                        boxShadow: `0 0 12px 2px ${cat.color}`,
-                      }
-                    : undefined
-                }
               >
                 <ColorDot color={cat.color} size="md" />
               </span>
@@ -308,6 +301,9 @@ export function SidebarCategoryList({
             )}
             <button
               type="button"
+              onMouseDown={(e) => {
+                if (e.button === 2) e.preventDefault();
+              }}
               onClick={() => onSelectCategory(cat.id)}
               onKeyDown={(e) => {
                 if (!canDragCat || !e.altKey) return;

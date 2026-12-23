@@ -887,4 +887,19 @@ test('Zero-box hover policy: no hover:bg- or active:bg- classes exist anywhere i
     [],
     `Found forbidden hover/active background boxes in: ${offenders.join(', ')}`,
   );
+
+  // Zero glow (text-shadow / drop-shadow) on hover classes & zero Command Palette hover box in src/index.css
+  const css = fs.readFileSync(path.join(process.cwd(), 'src/index.css'), 'utf8');
+  assert.doesNotMatch(css, /text-shadow\s*:/, 'Hover rules must not apply text-shadow glow');
+  assert.doesNotMatch(css, /drop-shadow\s*\(/, 'Hover rules must not apply drop-shadow glow');
+  assert.doesNotMatch(
+    css,
+    /\[data-testid="command-palette"\]\s+\.ag-menu-item[^}]*background-color/,
+    'Command Palette highlight must not draw a background hover box',
+  );
+  assert.match(
+    css,
+    /html\.dark\[data-theme-black="true"\]:not\(\.high-contrast\)[\s\S]*border-color:\s*transparent\s*!important;/,
+    'Dark Black theme must strip rectangular button borders outside high-contrast mode',
+  );
 });

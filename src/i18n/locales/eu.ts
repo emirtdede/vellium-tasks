@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Mugitu kategoriara",
   "ctxCopyTitle": "Kopiatu izenburua",
   "ctxAddTaskHere": "Gehitu zeregina egun honetan",
+  "ctxEdit": "Editatu",
   "ctxRename": "Aldatu izena",
   "ctxDeleteSubtask": "Ezabatu azpizeregina",
   "ctxCopiedToast": "Arbelean kopiatuta.",

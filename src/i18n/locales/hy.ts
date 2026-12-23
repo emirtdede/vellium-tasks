@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Տեղափոխել կատեգորիա",
   "ctxCopyTitle": "Պատճենել վերնագիրը",
   "ctxAddTaskHere": "Ավելացնել առաջադրանք այս օրը",
+  "ctxEdit": "Խմբագրել",
   "ctxRename": "Վերանվանել",
   "ctxDeleteSubtask": "Ջնջել ենթաառաջադրանքը",
   "ctxCopiedToast": "Պատճենվեց փոխանակման բուֆեր:",

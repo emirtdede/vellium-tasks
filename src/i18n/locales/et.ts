@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Teisalda kategooriasse",
   "ctxCopyTitle": "Kopeeri pealkiri",
   "ctxAddTaskHere": "Lisa ülesanne sellele päevale",
+  "ctxEdit": "Muuda",
   "ctxRename": "Nimeta ümber",
   "ctxDeleteSubtask": "Kustuta alamülesanne",
   "ctxCopiedToast": "Kopeeritud lõikelauale.",

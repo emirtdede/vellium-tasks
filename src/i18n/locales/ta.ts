@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "வகைக்கு நகர்த்து",
   "ctxCopyTitle": "தலைப்பை நகலெடு",
   "ctxAddTaskHere": "இந்த நாளில் பணியைச் சேர்",
+  "ctxEdit": "திருத்து",
   "ctxRename": "மறுபெயரிடு",
   "ctxDeleteSubtask": "துணைப்பணியை நீக்கு",
   "ctxCopiedToast": "கிளிப்போர்டில் நகலெடுக்கப்பட்டது.",

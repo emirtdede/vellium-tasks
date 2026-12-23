@@ -411,6 +411,7 @@ export const dict: UiDictionary = {
   "ctxMoveCategory": "Přesunout do kategorie",
   "ctxCopyTitle": "Kopírovat název",
   "ctxAddTaskHere": "Přidat úkol na tento den",
+  "ctxEdit": "Upravit",
   "ctxRename": "Přejmenovat",
   "ctxDeleteSubtask": "Smazat podúkol",
   "ctxCopiedToast": "Zkopírováno do schránky.",

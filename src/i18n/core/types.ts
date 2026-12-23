@@ -451,6 +451,7 @@ export interface UiDictionary {
   ctxMoveCategory: string;
   ctxCopyTitle: string;
   ctxAddTaskHere: string;
+  ctxEdit: string;
   ctxRename: string;
   ctxDeleteSubtask: string;
   ctxCopiedToast: string;

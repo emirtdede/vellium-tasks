@@ -159,6 +159,7 @@ export const GradientStudio = React.memo(function GradientStudio({
             <button
               key={preset.id}
               type="button"
+              data-keep-border="true"
               data-testid={`${testIdPrefix}-gradient-preset-${preset.id}`}
               aria-label={presetAriaLabel}
               aria-pressed={isMatch}
@@ -200,6 +201,7 @@ export const GradientStudio = React.memo(function GradientStudio({
             >
               <button
                 type="button"
+                data-keep-border="true"
                 data-testid={`${testIdPrefix}-stop-swatch-${index}`}
                 aria-label={stopLabel}
                 aria-expanded={isPickerOpen}
