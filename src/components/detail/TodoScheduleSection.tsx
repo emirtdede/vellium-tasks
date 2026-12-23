@@ -124,7 +124,7 @@ export function TodoScheduleSection({
             onClick={() => void onUpdate(todo.id, { startDate: null, dueDate: todayStr })}
             className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
               todo.dueDate === todayStr && !todo.startDate
-                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                ? 'border-[var(--app-accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                 : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-secondary)] ag-hover-card-glow'
             }`}
           >
@@ -135,7 +135,7 @@ export function TodoScheduleSection({
             onClick={() => void onUpdate(todo.id, { startDate: null, dueDate: tomorrowStr })}
             className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
               todo.dueDate === tomorrowStr && !todo.startDate
-                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                ? 'border-[var(--app-accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                 : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-secondary)] ag-hover-card-glow'
             }`}
           >

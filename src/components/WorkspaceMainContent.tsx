@@ -235,7 +235,7 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
                 onClick={onClearCategoryScope}
                 title={t.clearCategoryScopeTooltip}
                 aria-label={t.clearCategoryScopeTooltip}
-                className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-[var(--app-border)] bg-[var(--app-surface)] px-2 text-[11px] font-medium text-[var(--app-text-muted)] transition-colors hover:bg-[var(--app-surface-hover)] hover:text-[var(--app-text)]"
+                className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-[var(--app-border)] bg-[var(--app-surface)] px-2 text-[11px] font-medium text-[var(--app-text-muted)] ag-hover-crisp"
               >
                 <X className="h-3 w-3 shrink-0" />
                 <span>{t.clearCategoryScope}</span>

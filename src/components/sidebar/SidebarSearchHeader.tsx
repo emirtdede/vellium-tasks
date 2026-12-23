@@ -142,7 +142,6 @@ export function SidebarSmartViewsNav({
       {smartItems.map(({ id, label, Icon }) => {
         const isActive = !isSettingsOpen && activeView.type === 'smart' && activeView.id === id;
         const count = smartCounts[id] ?? 0;
-        const isOverdueAlert = id === 'overdue' && count > 0;
 
         if (compact) {
           return (
@@ -161,11 +160,7 @@ export function SidebarSmartViewsNav({
               aria-current={isActive ? 'page' : undefined}
               title={showMenuCounts ? `${label} (${count})` : label}
               className={`relative mx-auto flex h-9 w-9 cursor-pointer items-center justify-center ag-hover-crisp ${
-                isActive
-                  ? 'text-[var(--app-accent-text)]'
-                  : isOverdueAlert
-                    ? 'text-red-500 dark:text-red-400'
-                    : 'text-[var(--app-text-muted)]'
+                isActive ? 'text-[var(--app-accent-text)]' : 'text-[var(--app-text-muted)]'
               }`}
             >
               <Icon className="h-[18px] w-[18px] shrink-0" />
@@ -186,10 +181,10 @@ export function SidebarSmartViewsNav({
               onSmartViewContextMenu(e, id);
             }}
             aria-current={isActive ? 'page' : undefined}
-            className={`group flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-120 ${
+            className={`group flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-1.5 text-[13.5px] transition-colors duration-120 ${
               isActive
-                ? 'bg-[var(--app-accent-soft)] text-[var(--app-text)]'
-                : 'ag-nav-item text-[var(--app-text-muted)]'
+                ? 'bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
+                : 'ag-nav-item font-medium text-[var(--app-text-muted)]'
             }`}
           >
             <span className="flex min-w-0 items-center gap-2.5">
@@ -197,9 +192,7 @@ export function SidebarSmartViewsNav({
                 className={`h-4 w-4 shrink-0 ${
                   isActive
                     ? 'text-[var(--app-accent-text)]'
-                    : isOverdueAlert
-                      ? 'text-red-500 dark:text-red-400'
-                      : 'text-[var(--app-text-muted)] group-hover:text-[var(--app-text)]'
+                    : 'text-[var(--app-text-muted)] group-hover:text-current'
                 }`}
               />
               <span className="truncate whitespace-nowrap">{label}</span>
@@ -208,11 +201,9 @@ export function SidebarSmartViewsNav({
               <span
                 data-testid={`sidebar-smart-count-${id}`}
                 className={`shrink-0 font-mono-tabular text-xs transition-opacity duration-150 ${
-                  isOverdueAlert && !isActive
-                    ? 'font-semibold text-red-500 dark:text-red-400'
-                    : isActive
-                      ? 'font-semibold text-[var(--app-accent-text)]'
-                      : 'text-[var(--app-text-muted)]'
+                  isActive
+                    ? 'font-semibold text-[var(--app-accent-text)]'
+                    : 'text-[var(--app-text-muted)]'
                 }`}
               >
                 {count}

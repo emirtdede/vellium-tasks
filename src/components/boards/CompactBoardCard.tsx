@@ -124,9 +124,9 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
       }}
       className={`ag-kanban-card group relative flex flex-col gap-2 rounded-xl border p-3 transition-colors duration-150 ${
         isMultiSelected
-          ? 'border-[var(--accent)] bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]/40'
+          ? 'border-[var(--app-accent-border)] bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]/35'
           : isSelected
-            ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+            ? 'border-[var(--app-accent-border)] bg-[var(--accent-soft)]'
             : 'border-[var(--border)] bg-[var(--surface)] ag-hover-surface'
       } ${isCut ? 'opacity-50 border-dashed' : ''}`}
     >
@@ -268,7 +268,7 @@ export const CompactBoardCard = React.memo(function CompactBoardCard({
                 e.stopPropagation();
                 onTagClick?.(tag);
               }}
-              className="inline-flex max-w-[128px] cursor-pointer items-center truncate rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--app-accent-text)] transition-colors"
+              className="inline-flex max-w-[128px] cursor-pointer items-center truncate rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-medium text-[var(--text-secondary)] ag-hover-crisp"
             >
               <span className="truncate">#{tag}</span>
             </button>

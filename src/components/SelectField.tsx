@@ -584,8 +584,8 @@ export const SelectField = React.forwardRef<HTMLButtonElement, SelectFieldProps>
           onKeyDown={handleTriggerKeyDown}
           className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-[var(--app-bg)] py-1.5 ps-3 pe-8 text-start text-xs text-[var(--app-text)] outline-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
             open
-              ? 'border-[var(--app-accent)]'
-              : 'border-[var(--app-border-strong)] focus:border-[var(--app-accent)]'
+              ? 'border-[var(--app-accent-border)]'
+              : 'border-[var(--app-border-strong)] focus:border-[var(--app-accent-border)] ag-hover-card-glow'
           } ${selectClassName} ${className}`}
         >
           <span className="flex min-w-0 items-center gap-2">

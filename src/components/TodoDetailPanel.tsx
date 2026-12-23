@@ -351,8 +351,8 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
             title={todo.pinned ? t.unpinLabel : t.pinLabel}
             className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
               todo.pinned
-                ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]'
-                : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]'
+                : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-muted)] ag-hover-card-glow'
             }`}
           >
             <Pin className={`h-3.5 w-3.5 ${todo.pinned ? 'fill-current' : ''}`} />

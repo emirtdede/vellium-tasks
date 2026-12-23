@@ -462,8 +462,8 @@ export function AppLockModal({
                           }}
                           className={`rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors ${
                             active
-                              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)] font-semibold'
-                              : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                              ? 'border-[var(--app-accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)] font-semibold'
+                              : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-muted)] ag-hover-card-glow'
                           }`}
                         >
                           {item.label}

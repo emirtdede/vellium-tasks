@@ -273,7 +273,7 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
                   onClick={() => onApplyProfile(card.id)}
                   className={`flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-start transition ${
                     active
-                      ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                      ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
                       : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] ag-hover-card-glow'
                   }`}
                 >
@@ -503,7 +503,7 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
                         onClick={() => setSelectedEvent(eventKey)}
                         className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-start transition-colors @[560px]:px-3 ${
                           isSelected
-                            ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                            ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
                             : 'border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)] ag-hover-card-glow'
                         }`}
                       >
@@ -559,7 +559,7 @@ export const NotificationsSettingsTab = React.memo(function NotificationsSetting
                         onClick={() => onChangeChannel(selectedEvent, mode)}
                         className={`flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 text-xs font-medium transition-colors ${
                           checked
-                            ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                            ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
                             : 'border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text-muted)] ag-hover-card-glow'
                         }`}
                       >

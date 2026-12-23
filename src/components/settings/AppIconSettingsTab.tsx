@@ -46,7 +46,7 @@ interface AppIconSettingsTabProps {
 }
 
 const ACTIVE_BTN_CLS =
-  'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]';
+  'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)]';
 const PASSIVE_BTN_CLS =
   'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow';
 const STD_TILE_CLS =

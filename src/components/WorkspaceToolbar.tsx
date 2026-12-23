@@ -268,7 +268,7 @@ export const WorkspaceToolbar = React.memo(function WorkspaceToolbar({
               type="button"
               onClick={onClearTagFilter}
               title={`#${tagFilter}`}
-              className="inline-flex h-7 max-w-[116px] items-center gap-1 rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] px-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
+              className="inline-flex h-7 max-w-[116px] cursor-pointer items-center gap-1 rounded-lg border border-[var(--app-accent-border)] bg-[var(--accent-soft)] px-2 text-xs font-medium text-[var(--text-primary)] transition-colors"
             >
               <Hash className="h-3 w-3 shrink-0 text-[var(--app-accent-text)]" />
               <span className="truncate">{tagFilter}</span>

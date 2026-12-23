@@ -465,6 +465,7 @@ fn seed_reset_settings_in_tx(tx: &Connection, current_lang: &str) -> AppResult<(
         ("onedriveAutoSync", "0"),
         ("onedriveCustomPath", ""),
         ("onboardingCompleted", "1"),
+        ("trashAutoPurgeDays", "30"),
     ];
     for (k, v) in defaults {
         tx.execute(
@@ -522,6 +523,7 @@ fn seed_default_settings(conn: &Connection, initial_locale: &str) -> AppResult<(
     if !has_existing_theme {
         stmt.execute(params!["windowBackdrop", "acrylic"])?;
         stmt.execute(params!["themeGradient", DEFAULT_OCEAN_GRADIENT_JSON])?;
+        stmt.execute(params!["trashAutoPurgeDays", "30"])?;
     }
     Ok(())
 }

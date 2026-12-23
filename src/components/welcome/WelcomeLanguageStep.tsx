@@ -116,7 +116,7 @@ export function WelcomeLanguageStep({ title, desc }: WelcomeLanguageStepProps) {
               onClick={() => onChangeLanguage(item.code as LanguageCode)}
               className={`flex h-10 min-w-0 items-center justify-between gap-2 overflow-hidden rounded-lg border px-3 text-start transition-colors ${
                 selected
-                  ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                  ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
                   : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] ag-hover-card-glow'
               }`}
             >

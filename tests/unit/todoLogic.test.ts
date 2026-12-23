@@ -863,3 +863,28 @@ test('Active Windows Glass/Mica CSS overrides inline documentElement tokens with
     );
   }
 });
+
+test('Zero-box hover policy: no hover:bg- or active:bg- classes exist anywhere in src/components', () => {
+  const walk = (dir: string): string[] => {
+    const out: string[] = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walk(full));
+      else if (entry.name.endsWith('.tsx') || entry.name.endsWith('.ts')) out.push(full);
+    }
+    return out;
+  };
+  const files = walk(path.join(process.cwd(), 'src/components'));
+  const offenders: string[] = [];
+  for (const file of files) {
+    const content = fs.readFileSync(file, 'utf8');
+    if (/\b(?:hover|active):bg-/.test(content)) {
+      offenders.push(path.relative(process.cwd(), file));
+    }
+  }
+  assert.deepEqual(
+    offenders,
+    [],
+    `Found forbidden hover/active background boxes in: ${offenders.join(', ')}`,
+  );
+});

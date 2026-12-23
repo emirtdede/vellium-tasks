@@ -311,8 +311,8 @@ export const DatePickerField = React.memo(function DatePickerField({
         onClick={() => (open ? setOpen(false) : openPicker())}
         className={`flex cursor-pointer items-center justify-between gap-1.5 rounded-lg border transition-colors focus:outline-none ${
           open
-            ? 'border-[var(--app-accent)] bg-[var(--app-bg)] text-[var(--app-text)]'
-            : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] hover:border-[var(--app-border-strong)]'
+            ? 'border-[var(--app-accent-border)] bg-[var(--app-bg)] text-[var(--app-text)]'
+            : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow'
         } ${
           compact
             ? `h-7 min-w-[126px] ps-2 text-[11px] ${showClearBtn ? 'pe-6' : 'pe-2'}`
@@ -396,19 +396,17 @@ export const DatePickerField = React.memo(function DatePickerField({
                       type="button"
                       data-testid="datepicker-month-btn"
                       onClick={() => setViewMode('months')}
-                      className="inline-flex h-7 max-w-[110px] cursor-pointer items-center gap-1 rounded-lg border border-transparent px-2 text-xs font-semibold capitalize text-[var(--app-text)] transition-colors hover:bg-[var(--app-surface-hover)]"
+                      className="inline-flex h-7 max-w-[110px] cursor-pointer items-center rounded-lg border border-transparent px-2 text-xs font-semibold capitalize text-[var(--app-text-secondary)] ag-hover-crisp-strong"
                     >
                       <span className="truncate">{monthNamesLong[cursor.month]}</span>
-                      <ChevronDown className="h-3 w-3 shrink-0 text-[var(--app-text-muted)]" />
                     </button>
                     <button
                       type="button"
                       data-testid="datepicker-year-btn"
                       onClick={() => setViewMode('years')}
-                      className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text)] transition-colors hover:bg-[var(--app-surface-hover)]"
+                      className="inline-flex h-7 shrink-0 cursor-pointer items-center rounded-lg border border-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text-secondary)] ag-hover-crisp-strong"
                     >
                       <span>{cursor.year}</span>
-                      <ChevronDown className="h-3 w-3 shrink-0 text-[var(--app-text-muted)]" />
                     </button>
                   </>
                 )}
@@ -418,10 +416,9 @@ export const DatePickerField = React.memo(function DatePickerField({
                     type="button"
                     data-testid="datepicker-year-btn"
                     onClick={() => setViewMode('years')}
-                    className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-transparent bg-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text)] transition-colors hover:bg-[var(--app-surface-hover)]"
+                    className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-transparent bg-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text-secondary)] ag-hover-crisp-strong"
                   >
                     <span>{cursor.year}</span>
-                    <ChevronDown className="h-3 w-3 shrink-0 text-[var(--app-text-muted)]" />
                   </button>
                 )}
 
@@ -430,7 +427,7 @@ export const DatePickerField = React.memo(function DatePickerField({
                     type="button"
                     data-testid="datepicker-decade-btn"
                     onClick={() => setViewMode('days')}
-                    className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-transparent bg-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text)] transition-colors hover:bg-[var(--app-surface-hover)]"
+                    className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-transparent bg-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text-secondary)] ag-hover-crisp-strong"
                   >
                     <span>
                       {yearBlockStart} - {yearBlockStart + 11}
@@ -478,7 +475,7 @@ export const DatePickerField = React.memo(function DatePickerField({
                           isSelected
                             ? 'app-accent-bg font-semibold'
                             : cell.isToday
-                              ? 'border border-[var(--app-accent)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-accent-text)]'
+                              ? 'border border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-accent-text)]'
                               : cell.inMonth
                                 ? 'text-[var(--app-text)] ag-hover-surface'
                                 : 'text-[var(--app-text-muted)]/50 ag-hover-surface'
@@ -518,9 +515,9 @@ export const DatePickerField = React.memo(function DatePickerField({
                       }}
                       className={`h-9 cursor-pointer rounded-lg border px-2 text-xs font-medium capitalize transition-colors ${
                         isActive
-                          ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
+                          ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
                           : isCurrent
-                            ? 'border-[var(--app-accent)]/45 bg-[var(--app-bg)] font-semibold text-[var(--app-accent-text)] ag-hover-card-glow'
+                            ? 'border-[var(--app-accent-border)] bg-[var(--app-bg)] font-semibold text-[var(--app-accent-text)] ag-hover-card-glow'
                             : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow'
                       }`}
                     >
@@ -548,9 +545,9 @@ export const DatePickerField = React.memo(function DatePickerField({
                       }}
                       className={`h-9 cursor-pointer rounded-lg border px-2 font-mono-tabular text-xs font-medium transition-colors ${
                         isActive
-                          ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
+                          ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
                           : isCurrent
-                            ? 'border-[var(--app-accent)]/45 bg-[var(--app-bg)] font-semibold text-[var(--app-accent-text)] ag-hover-card-glow'
+                            ? 'border-[var(--app-accent-border)] bg-[var(--app-bg)] font-semibold text-[var(--app-accent-text)] ag-hover-card-glow'
                             : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow'
                       }`}
                     >
@@ -567,7 +564,7 @@ export const DatePickerField = React.memo(function DatePickerField({
                 type="button"
                 data-testid="datepicker-today-btn"
                 onClick={() => handleSelectIso(todayStr)}
-                className="cursor-pointer rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--app-text)] ag-hover-card-glow transition-colors"
+                className="cursor-pointer rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--app-text-secondary)] ag-hover-crisp-strong"
               >
                 {t.today}
               </button>

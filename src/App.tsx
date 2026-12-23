@@ -1053,6 +1053,7 @@ export default function App() {
             counts={counts}
             onSelectView={workspaceUiStore.selectView}
             onClearCategoryScope={workspaceUiStore.clearCategoryScope}
+            onCreateCategory={workspace.handleCreateCategory}
             onOpenCommandPalette={handleOpenCommandPaletteModal}
             onToggleSidebar={handleToggleSidebarFromTopBar}
             onOpenSettings={handleOpenSettings}

@@ -1,10 +1,4 @@
-import {
-  Calendar as CalendarIcon,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Inbox,
-} from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
@@ -349,17 +343,10 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
               setIsJumpOpen(true);
             }
           }}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-transparent px-2 py-1 -ms-2 transition-colors ag-hover-surface focus:outline-none"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-transparent px-2 py-1 -ms-2 text-[var(--app-text-secondary)] ag-hover-crisp-strong focus:outline-none"
         >
           <CalendarIcon className="h-4 w-4 text-[var(--app-accent-text)] shrink-0" />
-          <h2 className="font-display text-sm font-bold capitalize text-[var(--text-primary)]">
-            {monthHeading}
-          </h2>
-          <ChevronDown
-            className={`h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform duration-150 ${
-              isJumpOpen ? 'rotate-180' : ''
-            }`}
-          />
+          <h2 className="font-display text-sm font-bold capitalize">{monthHeading}</h2>
         </button>
 
         {jumpPresence.shouldRender &&
@@ -399,18 +386,13 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                   type="button"
                   data-testid="calendar-jump-mode-toggle"
                   onClick={() => setJumpMode((m) => (m === 'months' ? 'years' : 'months'))}
-                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-transparent bg-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text)] transition-colors hover:bg-[var(--app-surface-hover)]"
+                  className="inline-flex h-7 cursor-pointer items-center rounded-lg border border-transparent bg-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text-secondary)] ag-hover-crisp-strong"
                 >
                   <span>
                     {jumpMode === 'years'
                       ? `${jumpDecadeStart} - ${jumpDecadeStart + 11}`
                       : jumpYear}
                   </span>
-                  <ChevronDown
-                    className={`h-3 w-3 text-[var(--app-text-muted)] transition-transform duration-150 ${
-                      jumpMode === 'years' ? 'rotate-180' : ''
-                    }`}
-                  />
                 </button>
                 <button
                   type="button"
@@ -442,7 +424,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                         }}
                         className={`h-8.5 cursor-pointer rounded-lg border px-2 text-xs font-medium capitalize transition-colors ${
                           active
-                            ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
+                            ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
                             : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow'
                         }`}
                       >
@@ -467,7 +449,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                         }}
                         className={`h-8.5 cursor-pointer rounded-lg border px-2 font-mono-tabular text-xs font-medium transition-colors ${
                           active
-                            ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
+                            ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
                             : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow'
                         }`}
                       >
@@ -485,7 +467,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                     jumpToToday();
                     setIsJumpOpen(false);
                   }}
-                  className="cursor-pointer rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--app-text)] ag-hover-card-glow"
+                  className="cursor-pointer rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--app-text-secondary)] ag-hover-crisp-strong"
                 >
                   {t.today}
                 </button>
@@ -499,10 +481,10 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
             type="button"
             onClick={() => setShowUnscheduled((prev) => !prev)}
             aria-pressed={showUnscheduled}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
               showUnscheduled
-                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                ? 'border-[var(--app-accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-secondary)] ag-hover-card-glow'
             }`}
           >
             <Inbox className="h-3.5 w-3.5 shrink-0" />
@@ -518,7 +500,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
               data-testid="calendar-prev-month-btn"
               onClick={() => stepMonth(-1)}
               aria-label={t.calendarPrevMonth}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--app-surface-hover)] hover:text-[var(--text-primary)] active:bg-[var(--app-accent-soft)]"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--app-text-muted)] ag-hover-crisp-strong"
             >
               <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
             </button>
@@ -526,7 +508,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
               type="button"
               data-testid="calendar-today-btn"
               onClick={jumpToToday}
-              className="cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--app-surface-hover)] hover:text-[var(--app-accent-text)] active:bg-[var(--app-accent-soft)]"
+              className="cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-[var(--app-text-secondary)] ag-hover-crisp-strong"
             >
               {t.today}
             </button>
@@ -535,7 +517,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
               data-testid="calendar-next-month-btn"
               onClick={() => stepMonth(1)}
               aria-label={t.calendarNextMonth}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--app-surface-hover)] hover:text-[var(--text-primary)] active:bg-[var(--app-accent-soft)]"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--app-text-muted)] ag-hover-crisp-strong"
             >
               <ChevronRight className="h-4 w-4 rtl:rotate-180" />
             </button>
@@ -575,7 +557,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                   }}
                   className={`inline-flex max-w-[240px] cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-colors ${
                     selected
-                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                      ? 'border-[var(--app-accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                       : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] ag-hover-surface'
                   } ${isCut ? 'opacity-55 border-dashed' : ''}`}
                 >
@@ -682,7 +664,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                           title={formattedTime ? `${formattedTime} ${todo.title}` : todo.title}
                           className={`ag-calendar-pill group flex min-w-0 items-center gap-1 rounded-md border px-1 py-0.5 text-[10.5px] transition-colors @[560px]:px-1.5 @[560px]:text-[11px] ${
                             selected
-                              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                              ? 'border-[var(--app-accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                               : 'border-[var(--border)] bg-[var(--canvas)] text-[var(--text-primary)] ag-hover-surface'
                           } ${isCut ? 'opacity-55 border-dashed' : ''}`}
                         >

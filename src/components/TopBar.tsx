@@ -10,6 +10,7 @@ import {
   Mail,
   MailOpen,
   PanelLeft,
+  Plus,
   Search,
   Settings,
   Star,
@@ -17,6 +18,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import type React from 'react';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
@@ -25,8 +27,11 @@ import { notificationStore, useNotificationSelector } from '../store/notificatio
 import { usePreferencesSelector } from '../store/preferencesStore';
 import { useWorkspaceUiSelector, workspaceUiStore } from '../store/workspaceUiStore';
 import type { ActiveView, Category, SidebarHideableItem, SmartView } from '../types';
+import { createClientId } from '../utils/id';
 import { getCachedDateTimeFormatter } from '../utils/intlCache';
+import { CATEGORY_COLORS } from '../utils/themes';
 import { BrandMark } from './BrandMark';
+import { CategoryColorPicker } from './CategoryColorPicker';
 import { ColorDot } from './ColorDot';
 import { ConfirmDialog } from './ConfirmDialog';
 
@@ -51,6 +56,7 @@ interface TopBarProps {
   };
   onSelectView?: (view: ActiveView) => void;
   onClearCategoryScope?: () => void;
+  onCreateCategory?: (payload: { id: string; name: string; color: string }) => Promise<void>;
   onOpenCommandPalette?: () => void;
   onToggleSidebar: () => void;
   onOpenSettings: () => void;
@@ -73,6 +79,7 @@ export const TopBar = memo(function TopBar({
   counts,
   onSelectView,
   onClearCategoryScope,
+  onCreateCategory,
   onOpenCommandPalette,
   onToggleSidebar,
   onOpenSettings,
@@ -104,6 +111,92 @@ export const TopBar = memo(function TopBar({
   const bellBtnRef = useRef<HTMLButtonElement | null>(null);
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const addCatBtnRef = useRef<HTMLButtonElement | null>(null);
+  const addCatPopoverRef = useRef<HTMLDivElement | null>(null);
+  const addCatInputRef = useRef<HTMLInputElement | null>(null);
+  const defaultCatHex = CATEGORY_COLORS[1]?.hex ?? '#3b82f6';
+  const [isAddCatOpen, setIsAddCatOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+  const [newCatColor, setNewCatColor] = useState(defaultCatHex);
+  const [isCreatingCat, setIsCreatingCat] = useState(false);
+  const [addCatPos, setAddCatPos] = useState<{
+    left: number;
+    top: number;
+    origin: 'top-left' | 'top-right';
+  }>({ left: 0, top: 44, origin: 'top-left' });
+  const addCatPresence = useAnimatedPresence(isAddCatOpen, 140);
+
+  const updateAddCatPosition = useCallback(() => {
+    const trigger = addCatBtnRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const pad = 8;
+    const width = Math.min(264, window.innerWidth - pad * 2);
+    const isRtl = document.documentElement.dir === 'rtl';
+    let left = isRtl ? rect.right - width : rect.left;
+    left = Math.min(Math.max(pad, left), Math.max(pad, window.innerWidth - width - pad));
+    const top = Math.min(window.innerHeight - 240, rect.bottom + 6);
+    setAddCatPos({ left, top, origin: isRtl ? 'top-right' : 'top-left' });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isAddCatOpen) return;
+    updateAddCatPosition();
+    const raf = window.requestAnimationFrame(() => {
+      updateAddCatPosition();
+      addCatInputRef.current?.focus();
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [isAddCatOpen, updateAddCatPosition]);
+
+  useEffect(() => {
+    if (!isAddCatOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      if (
+        target &&
+        !addCatBtnRef.current?.contains(target) &&
+        !addCatPopoverRef.current?.contains(target)
+      ) {
+        setIsAddCatOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsAddCatOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', handleOutside, true);
+    window.addEventListener('keydown', handleKey, true);
+    window.addEventListener('resize', updateAddCatPosition);
+    return () => {
+      window.removeEventListener('mousedown', handleOutside, true);
+      window.removeEventListener('keydown', handleKey, true);
+      window.removeEventListener('resize', updateAddCatPosition);
+    };
+  }, [isAddCatOpen, updateAddCatPosition]);
+
+  const handleCreateTopBarCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newCatName.trim();
+    if (!trimmed || !onCreateCategory || isCreatingCat) return;
+    setIsCreatingCat(true);
+    try {
+      await onCreateCategory({ id: createClientId('cat'), name: trimmed, color: newCatColor });
+      setNewCatName('');
+      setNewCatColor(
+        CATEGORY_COLORS[((categories?.length ?? 0) + 1) % CATEGORY_COLORS.length]?.hex ??
+          defaultCatHex,
+      );
+      setIsAddCatOpen(false);
+    } catch {
+      // Error feedback handled by workspace toast
+    } finally {
+      setIsCreatingCat(false);
+    }
+  };
 
   const navState = useWorkspaceUiSelector((s) => ({
     canGoBack: s.navIndex > 0,
@@ -531,8 +624,8 @@ export const TopBar = memo(function TopBar({
       data-testid="app-top-bar"
       className="app-drag-region flex h-10 w-full shrink-0 items-center justify-between gap-2 border-b border-[var(--app-border)] bg-[var(--app-surface)] px-2.5 select-none"
     >
-      {/* Left: Bare Logo (no box, no hover) + Sidebar Toggle + Back / Forward + Context View Title */}
-      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 min-w-0">
+      {/* Left: Bare Logo (no box, no hover) + Sidebar Toggle + Back / Forward + Browser-Style Tabs/Categories OR View Title */}
+      <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-1.5 overflow-hidden">
         <div
           className="app-no-drag flex shrink-0 items-center pe-1.5 text-[var(--app-text)]"
           title="Vellium Tasks"
@@ -578,122 +671,138 @@ export const TopBar = memo(function TopBar({
           <ArrowRight className="h-[15px] w-[15px] rtl:rotate-180" />
         </button>
 
-        {viewTitle && !showCenterStrip && (
-          <div className="ms-1.5 hidden min-w-0 max-w-[240px] items-center text-xs text-[var(--app-text-muted)] sm:flex">
-            <span className="truncate font-medium text-[var(--app-text-muted)]">{viewTitle}</span>
-          </div>
-        )}
-      </div>
-
-      {/* Center: Optional TopBar Navigation Strip (Smart View Tabs OR Categories) */}
-      {showCenterStrip && (
-        <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden px-1">
-          {showTopBarTabs && activeView && onSelectView && counts && (
-            <nav
-              aria-label={t.allTasks}
-              data-testid="topbar-smart-tabs"
-              className="app-no-drag no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto py-0.5"
-            >
-              {topBarSmartItems.map(({ id, label, Icon }) => {
-                const isActive =
-                  !navState.isSettingsOpen && activeView.type === 'smart' && activeView.id === id;
-                const count = counts.smart[id] ?? 0;
-                const isOverdueAlert = id === 'overdue' && count > 0;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    data-testid={`topbar-smart-${id}`}
-                    aria-current={isActive ? 'page' : undefined}
-                    title={showMenuCounts ? `${label} (${count})` : label}
-                    onClick={() => onSelectView({ type: 'smart', id })}
-                    className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap transition-colors ${
-                      isActive
-                        ? 'bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
-                        : 'text-[var(--app-text-muted)] hover:bg-[var(--app-surface-hover)] hover:text-[var(--app-text)]'
-                    }`}
-                  >
-                    <Icon
-                      className={`h-3.5 w-3.5 shrink-0 ${
-                        isActive
-                          ? 'text-[var(--app-accent-text)]'
-                          : isOverdueAlert
-                            ? 'text-red-500 dark:text-red-400'
-                            : ''
-                      }`}
-                    />
-                    <span className="hidden md:inline">{label}</span>
-                    {showMenuCounts && (
-                      <span
-                        data-testid={`topbar-smart-count-${id}`}
-                        className={`font-mono-tabular text-[11px] ${
-                          isOverdueAlert && !isActive
-                            ? 'font-semibold text-red-500 dark:text-red-400'
-                            : isActive
-                              ? 'text-[var(--app-accent-text)]'
-                              : 'text-[var(--app-text-muted)]'
+        {showCenterStrip ? (
+          <>
+            <span
+              aria-hidden="true"
+              className="mx-1 h-3.5 w-px shrink-0 bg-[var(--app-border-strong)]/80"
+            />
+            <div className="flex min-w-0 flex-1 items-center justify-start overflow-hidden">
+              {showTopBarTabs && activeView && onSelectView && counts && (
+                <nav
+                  aria-label={t.allTasks}
+                  data-testid="topbar-smart-tabs"
+                  className="app-no-drag no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto py-0.5"
+                >
+                  {topBarSmartItems.map(({ id, label, Icon }) => {
+                    const isActive =
+                      !navState.isSettingsOpen &&
+                      activeView.type === 'smart' &&
+                      activeView.id === id;
+                    const count = counts.smart[id] ?? 0;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        data-testid={`topbar-smart-${id}`}
+                        aria-current={isActive ? 'page' : undefined}
+                        title={showMenuCounts ? `${label} (${count})` : label}
+                        onClick={() => onSelectView({ type: 'smart', id })}
+                        className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs whitespace-nowrap transition-colors ${
+                          isActive
+                            ? 'bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
+                            : 'font-medium text-[var(--app-text-muted)] ag-hover-crisp'
                         }`}
                       >
-                        {count}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          )}
+                        <Icon
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            isActive ? 'text-[var(--app-accent-text)]' : ''
+                          }`}
+                        />
+                        <span className="hidden md:inline">{label}</span>
+                        {showMenuCounts && (
+                          <span
+                            data-testid={`topbar-smart-count-${id}`}
+                            className={`font-mono-tabular text-[11px] ${
+                              isActive
+                                ? 'text-[var(--app-accent-text)]'
+                                : 'text-[var(--app-text-muted)]'
+                            }`}
+                          >
+                            {count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
+              )}
 
-          {showTopBarCategories && categories && onSelectView && counts && (
-            <nav
-              aria-label={t.categories}
-              data-testid="topbar-categories-strip"
-              className="app-no-drag no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto py-0.5"
-            >
-              <button
-                type="button"
-                data-testid="topbar-category-all"
-                aria-pressed={scopedCategoryId === null}
-                onClick={() => onClearCategoryScope?.()}
-                className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap transition-colors ${
-                  scopedCategoryId === null
-                    ? 'bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
-                    : 'text-[var(--app-text-muted)] hover:bg-[var(--app-surface-hover)] hover:text-[var(--app-text)]'
-                }`}
-              >
-                <span>{t.clearCategoryScope}</span>
-              </button>
-              {categories.map((cat) => {
-                const isActive = !navState.isSettingsOpen && scopedCategoryId === cat.id;
-                const count = counts.categories[cat.id] ?? 0;
-                return (
+              {showTopBarCategories && categories && onSelectView && counts && (
+                <nav
+                  aria-label={t.categories}
+                  data-testid="topbar-categories-strip"
+                  className="app-no-drag no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto py-0.5"
+                >
                   <button
-                    key={cat.id}
                     type="button"
-                    data-testid={`topbar-category-${cat.id}`}
-                    aria-pressed={isActive}
-                    title={showMenuCounts ? `${cat.name} (${count})` : cat.name}
-                    onClick={() => onSelectView({ type: 'category', id: cat.id })}
-                    className={`inline-flex h-7 max-w-[160px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap transition-colors ${
-                      isActive
-                        ? 'bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
-                        : 'text-[var(--app-text-muted)] hover:bg-[var(--app-surface-hover)] hover:text-[var(--app-text)]'
+                    data-testid="topbar-category-all"
+                    aria-pressed={scopedCategoryId === null}
+                    onClick={() => onClearCategoryScope?.()}
+                    className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs whitespace-nowrap transition-colors ${
+                      scopedCategoryId === null
+                        ? 'bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
+                        : 'font-medium text-[var(--app-text-muted)] ag-hover-crisp'
                     }`}
                   >
-                    <ColorDot color={cat.color} size="xs" />
-                    <span className="truncate">{cat.name}</span>
-                    {showMenuCounts && (
-                      <span className="shrink-0 font-mono-tabular text-[11px] text-[var(--app-text-muted)]">
-                        {count}
-                      </span>
-                    )}
-                    {isActive && <X className="h-3 w-3 shrink-0 text-[var(--app-accent-text)]" />}
+                    <span>{t.clearCategoryScope}</span>
                   </button>
-                );
-              })}
-            </nav>
-          )}
-        </div>
-      )}
+                  {categories.map((cat) => {
+                    const isActive = !navState.isSettingsOpen && scopedCategoryId === cat.id;
+                    const count = counts.categories[cat.id] ?? 0;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        data-testid={`topbar-category-${cat.id}`}
+                        aria-pressed={isActive}
+                        title={showMenuCounts ? `${cat.name} (${count})` : cat.name}
+                        onClick={() => onSelectView({ type: 'category', id: cat.id })}
+                        className={`inline-flex h-7 max-w-[160px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs whitespace-nowrap transition-colors ${
+                          isActive
+                            ? 'bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
+                            : 'font-medium text-[var(--app-text-muted)] ag-hover-crisp'
+                        }`}
+                      >
+                        <ColorDot color={cat.color} size="xs" />
+                        <span className="truncate">{cat.name}</span>
+                        {showMenuCounts && (
+                          <span className="shrink-0 font-mono-tabular text-[11px] text-[var(--app-text-muted)]">
+                            {count}
+                          </span>
+                        )}
+                        {isActive && (
+                          <X className="h-3 w-3 shrink-0 text-[var(--app-accent-text)]" />
+                        )}
+                      </button>
+                    );
+                  })}
+                  {onCreateCategory && (
+                    <button
+                      ref={addCatBtnRef}
+                      type="button"
+                      data-testid="topbar-add-category-btn"
+                      aria-label={t.newCategory}
+                      title={t.newCategory}
+                      aria-expanded={isAddCatOpen}
+                      onClick={() => setIsAddCatOpen((prev) => !prev)}
+                      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center text-[var(--app-text-muted)] ag-hover-crisp"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </nav>
+              )}
+            </div>
+          </>
+        ) : (
+          viewTitle && (
+            <div className="ms-1.5 hidden min-w-0 max-w-[260px] items-center text-xs text-[var(--app-text-muted)] sm:flex">
+              <span className="truncate font-medium text-[var(--app-text-muted)]">{viewTitle}</span>
+            </div>
+          )
+        )}
+      </div>
 
       {/* Right: [Search] [Lock] Notifications, Settings | GitHub, Sponsor | 3 Windows Controls */}
       <div className="app-no-drag flex shrink-0 items-center gap-1">
@@ -873,6 +982,80 @@ export const TopBar = memo(function TopBar({
       </div>
 
       {notifPopover}
+
+      {addCatPresence.shouldRender &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={addCatPopoverRef}
+            role="dialog"
+            aria-label={t.newCategory}
+            data-testid="topbar-add-category-popover"
+            data-menu-origin={addCatPos.origin}
+            style={{
+              position: 'fixed',
+              left: `${addCatPos.left}px`,
+              top: `${addCatPos.top}px`,
+              width: 'min(264px, calc(100vw - 16px))',
+              zIndex: 112,
+            }}
+            className={`app-menu-surface ag-menu-panel p-3 ${
+              addCatPresence.isClosing
+                ? 'animate-context-menu-out pointer-events-none'
+                : 'animate-context-menu'
+            }`}
+          >
+            <form onSubmit={(e) => void handleCreateTopBarCategory(e)} className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-display text-xs font-semibold text-[var(--app-text)]">
+                  {t.newCategory}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsAddCatOpen(false)}
+                  aria-label={t.closeMenu}
+                  className="cursor-pointer text-[var(--app-text-muted)] ag-hover-crisp"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <input
+                ref={addCatInputRef}
+                type="text"
+                data-testid="topbar-add-category-input"
+                value={newCatName}
+                onChange={(e) => setNewCatName(e.target.value)}
+                aria-label={t.categoryNamePlaceholder}
+                placeholder={t.categoryNamePlaceholder}
+                className="w-full rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1.5 text-xs text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] focus:border-[var(--app-border-strong)] focus:outline-none"
+              />
+              <CategoryColorPicker
+                value={newCatColor}
+                onChange={setNewCatColor}
+                ariaLabel={t.colorThemeTitle}
+              />
+              <div className="flex items-center justify-end gap-1.5 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => setIsAddCatOpen(false)}
+                  className="cursor-pointer px-2.5 py-1 text-xs font-medium text-[var(--app-text-muted)] ag-hover-crisp"
+                >
+                  {t.cancelButton}
+                </button>
+                <button
+                  type="submit"
+                  data-testid="topbar-add-category-submit"
+                  disabled={!newCatName.trim() || isCreatingCat}
+                  className="app-accent-bg cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-opacity disabled:opacity-40"
+                  style={{ backgroundColor: 'var(--app-accent)', color: 'var(--app-accent-fg)' }}
+                >
+                  {t.addButton}
+                </button>
+              </div>
+            </form>
+          </div>,
+          document.body,
+        )}
 
       <ConfirmDialog
         open={confirmClearInbox}

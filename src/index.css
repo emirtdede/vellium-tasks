@@ -24,6 +24,7 @@
   --app-accent-hover: #09090b;
   --app-accent-fg: #ffffff;
   --app-accent-soft: #f4f4f5;
+  --app-accent-border: color-mix(in srgb, var(--app-accent) 44%, var(--app-border));
   --app-accent-ring: rgba(24, 24, 27, 0.24);
   --app-accent-text: #18181b;
   --app-accent-gradient: linear-gradient(135deg, #18181b, #09090b);
@@ -81,6 +82,7 @@
   --app-accent-hover: #e4e4ec;
   --app-accent-fg: #09090b;
   --app-accent-soft: #1f1f26;
+  --app-accent-border: color-mix(in srgb, var(--app-accent) 44%, var(--app-border));
   --app-accent-ring: rgba(212, 212, 220, 0.28);
   --app-accent-text: #e4e4ec;
   --app-accent-gradient: linear-gradient(135deg, #d4d4dc, #e4e4ec);
@@ -322,68 +324,105 @@ textarea::-webkit-resizer {
    Crisp unmistakable high-contrast foreground shift + subtle tactile emphasis.
    ============================================================================ */
 
-/* Icon & single-line text controls (NO hover scale/zoom, crisp foreground clarity only) */
+/* Icon & single-line text controls (NO hover background box, NO hover scale/zoom, unmistakable crisp foreground clarity) */
 .ag-hover-glow,
 .ag-hover-crisp {
   transition:
-    color 120ms ease,
-    opacity 120ms ease;
+    color 130ms ease,
+    opacity 130ms ease,
+    text-shadow 130ms ease,
+    filter 130ms ease;
 }
 
 .ag-hover-glow:hover:not(:disabled),
 .ag-hover-crisp:hover:not(:disabled) {
-  color: var(--app-text);
+  color: #000000;
   opacity: 1;
 }
 
 .dark .ag-hover-glow:hover:not(:disabled),
 .dark .ag-hover-crisp:hover:not(:disabled) {
   color: #ffffff;
+  text-shadow: 0 0 11px rgba(255, 255, 255, 0.28);
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.22));
+}
+
+/* Primary-text clickable controls (Calendar "Bugün", Month/Year headers, DatePicker headers):
+   Calm resting opacity -> unmistakable crisp full-contrast foreground on hover with ZERO box */
+.ag-hover-crisp-strong {
+  opacity: 0.78;
+  transition:
+    color 130ms ease,
+    opacity 130ms ease,
+    text-shadow 130ms ease,
+    filter 130ms ease;
+}
+
+.ag-hover-crisp-strong:hover:not(:disabled) {
+  color: #000000;
+  opacity: 1;
+}
+
+.dark .ag-hover-crisp-strong:hover:not(:disabled) {
+  color: #ffffff;
+  opacity: 1;
+  text-shadow: 0 0 13px rgba(255, 255, 255, 0.42);
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.26));
 }
 
 /* Text-heavy rows / nav links / interactive cells: NO background box, NO vertical bar, crisp foreground shift */
 .ag-hover-surface {
   transition:
-    color 120ms ease,
-    opacity 120ms ease;
+    color 130ms ease,
+    opacity 130ms ease,
+    text-shadow 130ms ease;
 }
 
 .ag-hover-surface:hover:not(:disabled) {
-  color: var(--app-text);
+  color: #000000;
   opacity: 1;
 }
 
 .dark .ag-hover-surface:hover:not(:disabled) {
   color: #ffffff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.24);
 }
 
 .ag-nav-item {
   position: relative;
   transition:
-    color 120ms ease,
-    opacity 120ms ease;
+    color 130ms ease,
+    opacity 130ms ease,
+    text-shadow 130ms ease;
 }
 
 .ag-nav-item:hover:not(:disabled) {
-  color: var(--app-text);
+  color: #000000;
   opacity: 1;
 }
 
 .dark .ag-nav-item:hover:not(:disabled) {
   color: #ffffff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.22);
 }
 
 /* Hairline underline subtabs */
 .ag-subtab-btn {
   border-radius: 0.375rem 0.375rem 0 0;
   transition:
-    color 120ms ease,
-    opacity 120ms ease;
+    color 130ms ease,
+    opacity 130ms ease,
+    text-shadow 130ms ease;
 }
 
 .ag-subtab-btn:hover:not(:disabled) {
-  color: var(--app-text);
+  color: #000000;
   opacity: 1;
+}
+
+.dark .ag-subtab-btn:hover:not(:disabled) {
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.24);
 }
 
 .ag-subtab-btn:focus {
@@ -399,17 +438,19 @@ textarea::-webkit-resizer {
 /* Bordered tiles & secondary buttons: crisp foreground emphasis only (NO hover box fill, NO hover border highlight) */
 .ag-hover-card-glow {
   transition:
-    color 120ms ease,
-    opacity 120ms ease;
+    color 130ms ease,
+    opacity 130ms ease,
+    text-shadow 130ms ease;
 }
 
 .ag-hover-card-glow:hover:not(:disabled) {
-  color: var(--app-text);
+  color: #000000;
   opacity: 1;
 }
 
 .dark .ag-hover-card-glow:hover:not(:disabled) {
   color: #ffffff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.24);
 }
 
 /* Primary accent CTA buttons */
@@ -1721,6 +1762,7 @@ html.reduce-motion *::after {
 html.high-contrast {
   --app-border: #52525b !important;
   --app-border-strong: #18181b !important;
+  --app-accent-border: var(--app-accent) !important;
   --app-text: #000000 !important;
   --app-text-secondary: #18181b !important;
   --app-text-muted: #27272a !important;
@@ -1734,6 +1776,7 @@ html.high-contrast {
 html.dark.high-contrast {
   --app-border: #a1a1aa !important;
   --app-border-strong: #f4f4f5 !important;
+  --app-accent-border: var(--app-accent) !important;
   --app-text: #ffffff !important;
   --app-text-secondary: #f4f4f5 !important;
   --app-text-muted: #d4d4d8 !important;

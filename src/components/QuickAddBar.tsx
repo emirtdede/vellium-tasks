@@ -1019,7 +1019,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
                     }}
                     className={`cursor-pointer rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
                       !startDate && effectiveDueDate === todayStr
-                        ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                        ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
                         : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] ag-hover-card-glow'
                     }`}
                   >
@@ -1033,7 +1033,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
                     }}
                     className={`cursor-pointer rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
                       !startDate && effectiveDueDate === tomorrowStr
-                        ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                        ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
                         : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] ag-hover-card-glow'
                     }`}
                   >

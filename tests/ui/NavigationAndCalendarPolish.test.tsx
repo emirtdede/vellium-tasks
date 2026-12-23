@@ -95,7 +95,7 @@ describe('Navigation layout modes, overdue view, custom color width & calendar p
     expect(screen.getByTestId('custom-theme-hex-input')).toBeInTheDocument();
   });
 
-  it('removes border box around year button in Calendar month-jump and DatePicker, and gives Calendar Today button visible hover feedback', async () => {
+  it('uses boxless crisp hover, removes down-arrow chevrons in Calendar & DatePicker popovers, and removes year button border box', async () => {
     const user = userEvent.setup();
     const { unmount } = render(
       <I18nProvider lang="tr" onChangeLanguage={vi.fn()}>
@@ -115,13 +115,22 @@ describe('Navigation layout modes, overdue view, custom color width & calendar p
     );
 
     const todayBtn = screen.getByTestId('calendar-today-btn');
-    expect(todayBtn.className).toContain('hover:bg-[var(--app-surface-hover)]');
+    expect(todayBtn.className).toContain('ag-hover-crisp-strong');
+    expect(todayBtn.className).not.toContain('hover:bg-');
+    expect(todayBtn.className).not.toContain('active:bg-');
     expect(todayBtn.className).toContain('cursor-pointer');
 
-    await user.click(screen.getByTestId('calendar-month-year-trigger'));
+    const monthTrigger = screen.getByTestId('calendar-month-year-trigger');
+    expect(monthTrigger.className).toContain('ag-hover-crisp-strong');
+    expect(monthTrigger.querySelectorAll('svg')).toHaveLength(1);
+
+    await user.click(monthTrigger);
     const yearToggle = screen.getByTestId('calendar-jump-mode-toggle');
     expect(yearToggle.className).toContain('border-transparent');
+    expect(yearToggle.className).toContain('ag-hover-crisp-strong');
+    expect(yearToggle.className).not.toContain('hover:bg-');
     expect(yearToggle.className).not.toContain('bg-[var(--app-accent-soft)]');
+    expect(yearToggle.querySelectorAll('svg')).toHaveLength(0);
     unmount();
 
     render(
@@ -131,10 +140,22 @@ describe('Navigation layout modes, overdue view, custom color width & calendar p
     );
 
     await user.click(screen.getByTestId('test-dp'));
-    await user.click(screen.getByTestId('datepicker-month-btn'));
+    const dpMonthBtn = screen.getByTestId('datepicker-month-btn');
+    const dpDaysYearBtn = screen.getByTestId('datepicker-year-btn');
+    expect(dpMonthBtn.className).toContain('ag-hover-crisp-strong');
+    expect(dpMonthBtn.className).not.toContain('hover:bg-');
+    expect(dpMonthBtn.querySelectorAll('svg')).toHaveLength(0);
+    expect(dpDaysYearBtn.className).toContain('ag-hover-crisp-strong');
+    expect(dpDaysYearBtn.className).not.toContain('hover:bg-');
+    expect(dpDaysYearBtn.querySelectorAll('svg')).toHaveLength(0);
+
+    await user.click(dpMonthBtn);
     const dpYearBtn = screen.getByTestId('datepicker-year-btn');
     expect(dpYearBtn.className).toContain('border-transparent');
+    expect(dpYearBtn.className).toContain('ag-hover-crisp-strong');
+    expect(dpYearBtn.className).not.toContain('hover:bg-');
     expect(dpYearBtn.className).not.toContain('bg-[var(--app-accent-soft)]');
+    expect(dpYearBtn.querySelectorAll('svg')).toHaveLength(0);
   });
 
   it('supports TopBar search icon (Ctrl+K), tabs-topbar mode, categories-topbar mode, and sidebar visibility toggles', async () => {
@@ -201,14 +222,20 @@ describe('Navigation layout modes, overdue view, custom color width & calendar p
     await user.click(screen.getByTestId('topbar-search-btn'));
     expect(onOpenCommandPalette).toHaveBeenCalledTimes(1);
 
-    // Smart tabs live in TopBar (with overdue visible and important hidden); Categories stay in Sidebar
-    expect(screen.getByTestId('topbar-smart-tabs')).toBeInTheDocument();
-    expect(screen.getByTestId('topbar-smart-overdue')).toBeInTheDocument();
+    // Smart tabs live flush-left in TopBar (with neutral overdue color and important hidden); Categories stay in Sidebar
+    const topBarTabs = screen.getByTestId('topbar-smart-tabs');
+    expect(topBarTabs).toBeInTheDocument();
+    expect(topBarTabs.parentElement?.className).toContain('justify-start');
+    const topBarOverdue = screen.getByTestId('topbar-smart-overdue');
+    expect(topBarOverdue).toBeInTheDocument();
+    expect(topBarOverdue.innerHTML).not.toContain('text-red-');
+    expect(topBarOverdue.className).not.toContain('hover:bg-');
     expect(screen.queryByTestId('topbar-smart-important')).toBeNull();
     expect(screen.queryByTestId('sidebar-smart-all')).toBeNull();
     expect(screen.getByTestId('sidebar-clear-category-scope-btn')).toBeInTheDocument();
 
-    // Switch to categories-topbar: Categories move to TopBar, Smart tabs stay in Sidebar
+    // Switch to categories-topbar: Categories move flush-left to TopBar with inline '+' button, Smart tabs stay in Sidebar
+    const onCreateCategory = vi.fn().mockResolvedValue(undefined);
     act(() => {
       preferencesStore.patchState({
         navLayoutMode: 'categories-topbar',
@@ -226,6 +253,7 @@ describe('Navigation layout modes, overdue view, custom color width & calendar p
           counts={counts}
           onSelectView={onSelectView}
           onClearCategoryScope={onClearCategoryScope}
+          onCreateCategory={onCreateCategory}
           onOpenCommandPalette={onOpenCommandPalette}
           onToggleSidebar={vi.fn()}
           onOpenSettings={vi.fn()}
@@ -246,7 +274,7 @@ describe('Navigation layout modes, overdue view, custom color width & calendar p
           onSearchChange={vi.fn()}
           searchInputRef={React.createRef<HTMLInputElement>()}
           onOpenCommandPalette={onOpenCommandPalette}
-          onCreateCategory={vi.fn().mockResolvedValue(undefined)}
+          onCreateCategory={onCreateCategory}
           onUpdateCategory={vi.fn().mockResolvedValue(undefined)}
           onTogglePinCategory={vi.fn().mockResolvedValue(undefined)}
           onDeleteCategory={vi.fn().mockResolvedValue(undefined)}
@@ -257,10 +285,22 @@ describe('Navigation layout modes, overdue view, custom color width & calendar p
       </I18nProvider>,
     );
 
-    expect(screen.getByTestId('topbar-categories-strip')).toBeInTheDocument();
-    expect(screen.getByTestId('sidebar-smart-overdue')).toBeInTheDocument();
+    const topBarCategories = screen.getByTestId('topbar-categories-strip');
+    expect(topBarCategories).toBeInTheDocument();
+    expect(topBarCategories.parentElement?.className).toContain('justify-start');
+    const sidebarOverdue = screen.getByTestId('sidebar-smart-overdue');
+    expect(sidebarOverdue).toBeInTheDocument();
+    expect(sidebarOverdue.innerHTML).not.toContain('text-red-');
     await user.click(screen.getByTestId('topbar-category-all'));
     expect(onClearCategoryScope).toHaveBeenCalledTimes(1);
+
+    // Inline '+' button in TopBar creates a category cleanly when Sidebar categories are hidden
+    await user.click(screen.getByTestId('topbar-add-category-btn'));
+    expect(screen.getByTestId('topbar-add-category-popover')).toBeInTheDocument();
+    await user.type(screen.getByTestId('topbar-add-category-input'), 'Personal');
+    await user.click(screen.getByTestId('topbar-add-category-submit'));
+    expect(onCreateCategory).toHaveBeenCalledTimes(1);
+    expect(onCreateCategory.mock.calls[0]?.[0]?.name).toBe('Personal');
   });
 
   it('scopes smart views to a selected category and clears back to global in workspaceUiStore & GeneralSettingsTab', async () => {

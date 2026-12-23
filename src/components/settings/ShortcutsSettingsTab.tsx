@@ -484,7 +484,7 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
               }}
               className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition-colors shrink-0 ${
                 isTestingKey
-                  ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                  ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
                   : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow'
               }`}
             >
@@ -499,7 +499,7 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
             data-testid="shortcuts-tester-output"
             className={`flex min-h-[46px] flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 font-mono-tabular text-xs transition-colors ${
               isTestingKey
-                ? 'border-[var(--app-accent)] bg-[var(--app-bg)] text-[var(--app-text)]'
+                ? 'border-[var(--app-accent-border)] bg-[var(--app-bg)] text-[var(--app-text)]'
                 : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)]'
             }`}
           >
@@ -665,7 +665,7 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
                 onClick={() => setScopeFilter(scope)}
                 className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                   active
-                    ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                    ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
                     : 'border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text-muted)] ag-hover-card-glow'
                 }`}
               >
@@ -802,7 +802,7 @@ export const ShortcutsSettingsTab = React.memo(function ShortcutsSettingsTab({
                             }
                             className={`inline-flex h-7 items-center rounded-md border px-2 text-[11px] font-medium transition-colors ${
                               isEditing
-                                ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                                ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
                                 : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] ag-hover-card-glow'
                             }`}
                           >

@@ -156,7 +156,7 @@ export const LanguageRegionSettingsTab = React.memo(function LanguageRegionSetti
                   }}
                   className={`flex min-h-[42px] min-w-0 cursor-pointer items-center justify-between gap-2 overflow-hidden rounded-lg border px-3 py-2 text-start text-xs transition-colors ${
                     selected
-                      ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
+                      ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-text)]'
                       : 'border-[var(--app-border)] bg-[var(--app-bg)] font-medium text-[var(--app-text)] ag-hover-card-glow'
                   }`}
                 >

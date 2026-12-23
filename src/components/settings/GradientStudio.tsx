@@ -373,7 +373,7 @@ export const GradientStudio = React.memo(function GradientStudio({
                 onClick={() => emit(stops, deg)}
                 className={`h-7 cursor-pointer rounded-md border px-2 font-mono-tabular text-[11px] font-medium transition-colors ${
                   active
-                    ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                    ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
                     : 'border-[var(--app-border)] text-[var(--app-text-muted)] ag-hover-card-glow'
                 }`}
               >

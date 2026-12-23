@@ -384,7 +384,7 @@ export const TrashSettingsTab = React.memo(function TrashSettingsTab({
                         onClick={() => setTypeFilter(item.id)}
                         className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[11.5px] font-medium transition-colors whitespace-nowrap ${
                           active
-                            ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                            ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
                             : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] ag-hover-card-glow'
                         }`}
                       >

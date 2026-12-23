@@ -329,7 +329,7 @@ export const TodoItemView = React.memo(function TodoItemView({
                     e.stopPropagation();
                     onTagClick(tg);
                   }}
-                  className="inline-flex max-w-[160px] cursor-pointer items-center truncate rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium leading-tight text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--app-accent-text)] transition-colors"
+                  className="inline-flex max-w-[160px] cursor-pointer items-center truncate rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium leading-tight text-[var(--text-secondary)] ag-hover-crisp"
                 >
                   <span className="truncate">#{tg}</span>
                 </button>

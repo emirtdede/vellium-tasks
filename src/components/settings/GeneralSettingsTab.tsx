@@ -198,7 +198,7 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
                   onClick={() => onChangeListDensity(opt.id)}
                   className={`h-8 cursor-pointer rounded-md border px-2 text-xs font-medium transition-colors ${
                     active
-                      ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                      ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
                       : 'border-transparent bg-transparent text-[var(--app-text-muted)] ag-hover-surface'
                   }`}
                 >
@@ -312,8 +312,8 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
                   onClick={() => onToggleSidebarItemVisibility?.(id)}
                   className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
                     visible
-                      ? 'border-[color-mix(in_srgb,var(--app-accent)_48%,var(--app-border))] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
-                      : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] opacity-75 hover:opacity-100'
+                      ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                      : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] opacity-75 ag-hover-crisp'
                   }`}
                 >
                   {visible ? (

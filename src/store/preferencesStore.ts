@@ -490,7 +490,7 @@ function buildInitialPreferencesState(): PreferencesStoreState {
     priorityColors: readInitialPriorityColors(),
     completedTaskBehavior: 'bottom',
     confirmBeforeDelete: false,
-    trashAutoPurgeDays: 0,
+    trashAutoPurgeDays: 30,
     language: initialLang.code,
     pendingLanguage: null,
     sidebarCollapsed: readInitialSidebarCollapsed(),
@@ -1468,7 +1468,7 @@ export function createPreferencesStore(
       priorityColors: defaultColors,
       completedTaskBehavior: 'bottom',
       confirmBeforeDelete: false,
-      trashAutoPurgeDays: 0,
+      trashAutoPurgeDays: 30,
     });
     safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(defaultColors));
     void getBridge()
@@ -1493,7 +1493,7 @@ export function createPreferencesStore(
       priorityColors: defaultColors,
       completedTaskBehavior: 'bottom',
       confirmBeforeDelete: false,
-      trashAutoPurgeDays: 0,
+      trashAutoPurgeDays: 30,
     }).catch(onError);
   };
 
@@ -1769,6 +1769,8 @@ export function createPreferencesStore(
       settings.trashAutoPurgeDays === 90
     ) {
       patch.trashAutoPurgeDays = settings.trashAutoPurgeDays;
+    } else if (settings.onboardingCompleted) {
+      patch.trashAutoPurgeDays = 0;
     }
 
     if (fromExternalSse && settings.language && isValidLanguageCode(settings.language)) {
@@ -2068,7 +2070,7 @@ export function createPreferencesStore(
       priorityColors: restoredPriorityColors,
       completedTaskBehavior: settings.completedTaskBehavior ?? 'bottom',
       confirmBeforeDelete: Boolean(settings.confirmBeforeDelete),
-      trashAutoPurgeDays: settings.trashAutoPurgeDays ?? 0,
+      trashAutoPurgeDays: settings.trashAutoPurgeDays ?? 30,
       language: nextLang,
       pendingLanguage: null,
       sidebarCollapsed: nextCollapsed,

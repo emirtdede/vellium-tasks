@@ -135,7 +135,7 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
             onClick={() => setGroupBy('priority')}
             className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               groupBy === 'priority'
-                ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
                 : 'border-transparent text-[var(--app-text-muted)] ag-hover-surface'
             }`}
           >
@@ -148,7 +148,7 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
             onClick={() => setGroupBy('status')}
             className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               groupBy === 'status'
-                ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                ? 'border-[var(--app-accent-border)] bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
                 : 'border-transparent text-[var(--app-text-muted)] ag-hover-surface'
             }`}
           >
@@ -193,7 +193,7 @@ export const KanbanBoardView = React.memo(function KanbanBoardView({
                   : 'min-h-[140px] @[460px]:min-h-[260px]'
               } ${
                 isOver
-                  ? 'border-[var(--accent)] bg-[var(--accent-soft)]/30'
+                  ? 'border-[var(--app-accent-border)] bg-[var(--accent-soft)]/30'
                   : 'border-[var(--border)] bg-[var(--surface-subtle)]/50'
               }`}
             >
