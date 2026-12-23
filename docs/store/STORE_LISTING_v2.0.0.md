@@ -1,13 +1,13 @@
-# Vellium Tasks v2.0.0 - Microsoft Store Listing & Submission Guide
+# Vellium Tasks - Microsoft Store Listing & Submission Guide
 
 - **Store App ID:** `9MT5X1NGZJXZ`
-- **Live Listing URL:** https://apps.microsoft.com/detail/9mt5x1ngzjxz?hl=tr-TR&gl=TR
-- **Package Identity Name (Preserved for Seamless Upgrade):** `Vellium.Agendamea`
+- **Live Listing URL:** https://apps.microsoft.com/detail/9mt5x1ngzjxz
+- **Package Identity Name (Immutable Store Identity):** `Vellium.Agendamea`
 - **Package Family Name:** `Vellium.Agendamea_3ktyfn38rr7qr`
 - **Publisher:** `CN=1DDB196A-421B-4090-8DC2-62C1AD43C8F0` (`Vellium Teknoloji Anonim Şirketi`)
 - **Display Name:** `Vellium Tasks`
-- **Version:** `2.0.0` (MSIX `2.0.0.0`)
-- **Supported Store Locales (73):** All 73 world languages declared in `scripts/build-msix.mjs` (including 4 RTL locales: `ar-sa`, `fa-ir`, `he-il`, `ur-pk`).
+- **License:** Apache License 2.0 (`LICENSE` + `NOTICE`)
+- **Store Listing Languages:** 78 locales (72 Store-recognized MSIX package languages + 6 additional Store listing locales)
 
 ---
 
@@ -15,39 +15,41 @@
 
 ### Short Description
 
-Plan your day with calm focus. A fast, private Windows task manager with List, Kanban, Calendar, instant quick-syntax capture, optional PIN lock, Windows 11 Glass & Mica, and 73 languages.
+Keep tasks, subtasks, and deadlines in one calm local window. Switch between List, Kanban, and Calendar views with no account required.
 
-### Release Notes (`v2.0.0`)
+### Release Notes
 
-Welcome to Vellium Tasks v2.0.0 (formerly Agendamea)! Rebuilt from the ground up as a lightweight native Windows desktop app with faster startup, ultra-low memory usage, instant multi-line quick-syntax task capture (dates, exact times, priorities, #tags, and instant @category picker across 73 languages), Windows 11 Glass (Acrylic) and Mica translucency with 24 gradients and custom button text colors, a refreshed Calendar with fast month and year jumping, enhanced Trash search and selective restore, and automatic zero-loss data upgrade from previous versions.
+Welcome to Vellium Tasks. Enjoy a refreshed design with frosted Windows glass, Mica, and pure black themes, flexible top bar navigation, faster natural task entry, customizable keyboard shortcuts, and improved calendar and board views. All of your existing tasks and settings stay intact after updating.
 
 ### Full Description
 
-Vellium Tasks is a calm, fast, and private daily task manager built natively for Windows. Organize your tasks, checklists, tags, notes, and schedules without mandatory accounts, subscriptions, ads, or tracking. Everything stays safely on your computer in a private offline-first workspace.
+Every day, tasks scatter across sticky notes, browser tabs, and cloud apps that ask for a login or subscription just to jot down a reminder. Keeping track of what matters should not feel like another chore.
 
-PLAN YOUR DAY YOUR WAY
+Vellium Tasks puts your day back in one calm window. Type a task with its date, time, priority, or tag, and your schedule organizes itself right on your PC.
 
-- Switch effortlessly between three clean views: List, Kanban Board (by priority or status), and Monthly Calendar with fast month and year jumping.
-- Keep everything organized with Today, Important, Completed, custom color categories, #tags, pinned items, subtasks, and drag-and-drop ordering.
-- Search tasks, switch views, or run actions in a split second with the Command Palette (Ctrl+K).
-- Recover deleted items anytime from Trash with search, filtering, sorting, selective restore, and quick Undo.
+What makes it different is that the workspace adapts to how you think. View the exact same tasks as a clean List, a Kanban board grouped by priority or status, or an interactive monthly Calendar. Place smart views in the sidebar or move them to the top bar, pick frosted Windows glass, Mica, or pure black, and keep only the sections you actually use.
 
-INSTANT QUICK-SYNTAX CAPTURE
+Ideal for students, writers, developers, freelancers, and anyone who wants a quiet, dependable daily planner without clutter.
 
-- Type quick-syntax like "Next Monday 1:30pm review report p1 #work" in the auto-growing multi-line box and Vellium Tasks instantly detects the date, exact time, priority, and #tags completely offline with 1-click removable chips.
-- Type "@" followed by any part of a category name for instant keyboard autocomplete without lifting your hands.
+CAPTURE AND PLAN WITHOUT FRICTION
 
-STAY FOCUSED & PROTECT PRIVATE PLANS
+- Add tasks in plain text with dates, times, priorities, tags, and categories parsed as you type.
+- Break larger work into subtasks, add detailed notes, pin top priorities, and filter by category or date.
+- Switch between List, Kanban, and Calendar views in one click, and drag tasks to reorder or reschedule.
+- Press Ctrl+K to open the Command Palette to search tasks, jump between views, or run actions from your keyboard.
+- Stay on track with calm desktop reminders, quiet hours, daily summaries, and a Trash bin with quick undo.
 
-- Tailor notifications by event type and channel with Focus Mode, gentle sounds, quiet hours, and anti-spam protection.
-- Lock Vellium Tasks anytime with an optional 4, 6, or 8-digit PIN or custom password, idle or minimize auto-lock, and a personal one-time recovery code.
+DESIGNED TO FEEL AT HOME ON WINDOWS
 
-TAILORED WINDOWS 11 DESIGN & SAFE BACKUPS
+- Choose translucent Windows glass, Mica, or solid surfaces in light or dark mode.
+- Customize accent colors, multi-stop gradients, button text contrast, list density, and your app icon live.
+- Move smart views or categories to the top bar and hide sidebar items you do not need.
+- Built-in zoom levels, high contrast mode, reduced motion, and customizable keyboard shortcuts.
 
-- Personalize your workspace with Light, Dark, and System modes, Windows 11 Glass (Acrylic) and Mica translucency, 20 solid colors, 24 gradient presets, custom priority badge colors, customizable button text colors, matching app icons, and accessibility zoom.
-- Designed to stay crisp at full screen or snapped to half-screen widths, with ultra-low idle RAM via tray memory optimization.
-- Export and restore JSON backups in one click, or maintain automatic 15-day daily backups synced through your own OneDrive, Google Drive, iCloud Drive, or Dropbox folder.
-- Built with native localization and RTL support across 73 world languages.
+PRIVATE BY DESIGN
+No account. No ads. No tracking. No background servers. Every task, note, category, and preference stays stored locally on your PC. You can export or restore a backup file anytime. If you choose to turn on Cloud Folder Sync, Vellium Tasks simply saves a backup file inside the local folder you pick, such as OneDrive, Google Drive, iCloud Drive, or Dropbox, and that service handles syncing with your own storage. You can also protect your workspace on shared computers with an optional PIN or password lock and a local recovery code.
+
+Install Vellium Tasks, add what is on your mind today, and see how much calmer your workday can feel.
 
 ---
 
@@ -55,48 +57,54 @@ TAILORED WINDOWS 11 DESIGN & SAFE BACKUPS
 
 ### Kısa Açıklama
 
-Gününüzü sakin ve odaklı planlayın. Liste, Kanban, Takvim, hızlı görev yakalama, isteğe bağlı PIN kilidi, Windows 11 Cam ve Mica yüzeyleri ve 73 dil desteğiyle hızlı Windows görev yöneticisi.
+Görevlerinizi, alt görevlerinizi ve tarihlerinizi sakin, yerel bir pencerede toplayın. Hesap gerekmeden Liste, Kanban ve Takvim arasında geçin.
 
-### Sürüm Notları (`v2.0.0`)
+### Sürüm Notları
 
-Vellium Tasks v2.0.0'a hoş geldiniz (eski adıyla Agendamea)! Daha hızlı açılış ve çok daha düşük bellek tüketimiyle yerel Windows uygulaması olarak baştan geliştirildi. Çok satırlı hızlı görev yakalama (tarih, saat, öncelik, #etiket ve anında @kategori seçici), Windows 11 Cam (Acrylic) ve Mica saydamlığı, 24 gradyan teması, özelleştirilebilir buton yazı ve öncelik renkleri, hızlı ay/yıl geçişli Takvim, 73 dil desteği ve önceki sürümden sıfır veri kaybıyla otomatik geçiş sunar.
+Vellium Tasks'a hoş geldiniz. Buzlu Windows camı, Mica ve düz siyah temalar, esnek üst çubuk gezinmesi, daha hızlı doğal görev girişi, özelleştirilebilir klavye kısayolları ve yenilenen takvim ile pano görünümleri sizi bekliyor. Güncelleme sonrasında mevcut tüm görevleriniz ve ayarlarınız olduğu gibi korunur.
 
 ### Tam Açıklama
 
-Vellium Tasks, Windows için yerel olarak geliştirilen sakin, hızlı ve gizlilik odaklı günlük görev yöneticisidir. Zorunlu hesap, abonelik, reklam veya takip olmadan görevlerinizi, alt görevlerinizi, etiketlerinizi, notlarınızı ve takviminizi düzenleyin. Tüm verileriniz bilgisayarınızda yerel olarak güvende kalır.
+Her gün yapacağınız işler yapışkan notlara, tarayıcı sekmelerine ve yalnızca bir hatırlatıcı yazmak için hesap ya da abonelik isteyen uygulamalara dağılıyor. Önemli işleri takip etmek başlı başına bir yüke dönüşmemeli.
 
-GÜNÜNÜZÜ KENDİ TARZINIZDA PLANLAYIN
+Vellium Tasks gününüzü tek bir sakin pencerede toplar. Bir görevi tarihi, saati, önceliği veya etiketiyle yazın; programınız doğrudan bilgisayarınızda düzene girsin.
 
-- Üç temiz görünüm arasında zahmetsizce geçiş yapın: Liste, Kanban Panosu (öncelik veya duruma göre) ve hızlı ay/yıl geçişli Aylık Takvim.
-- Bugün, Önemli, Tamamlananlar, özel renkli kategoriler, #etiketler, sabitlenen görevler, alt görevler ve sürükle-bırak sıralama ile düzenli kalın.
-- Komut Paleti (Ctrl+K) ile görev arayın, görünümler arasında geçin veya hızlı eylemleri anında çalıştırın.
-- Silinen kayıtları Çöp Kutusu içinde arama, filtreleme, sıralama, seçici geri yükleme ve hızlı Geri Al ile dilediğiniz zaman kurtarın.
+Onu farklı kılan, çalışma alanının sizin düşünme biçiminize uyum sağlaması. Aynı görevleri tek tıkla sade bir Liste, öncelik veya duruma göre gruplanmış bir Kanban panosu ya da etkileşimli aylık Takvim olarak görün. Akıllı görünümleri yan menüde tutun veya üst çubuğa taşıyın; buzlu Windows camı, Mica ya da düz siyah seçin ve yalnızca gerçekten kullandığınız bölümleri açık bırakın.
 
-ANLIK HIZLI GÖREV YAKALAMA
+Öğrenciler, yazarlar, yazılımcılar, serbest çalışanlar ve karmaşadan uzak, güvenilir bir günlük planlayıcı arayan herkes için.
 
-- Çok satırlı görev kutusuna "Gelecek Pazartesi 13:30 önemli toplantım p1 #iş" şeklinde yazın; Vellium Tasks tarih, saat, öncelik ve etiketleri milisaniyeler içinde tamamen çevrimdışı olarak yakalasın ve tek tıkla kaldırılabilir etiketler sunsun.
-- "@" yazarak herhangi bir kategoriyi klavyeden ayrılmadan anında filtreleyip seçin.
+ZAHMETSİZCE EKLEYİN VE PLANLAYIN
 
-ODAKTA KALIN VE ÖZEL PLANLARINIZI KORUYUN
+- Görev eklerken tarih, saat, öncelik, etiket ve kategori yazın; siz yazarken anında algılansın.
+- Büyük işleri alt görevlere bölün, ayrıntılı notlar ekleyin, önemli işleri sabitleyin ve kategori ya da tarihe göre süzün.
+- Liste, Kanban ve Takvim görünümleri arasında tek tıkla geçin; sürükleyip bırakarak sıralayın veya yeniden planlayın.
+- Ctrl+K ile Komut Paletini açarak görev arayın, görünümler arasında geçin veya klavyeden hızlı işlemler çalıştırın.
+- Masaüstü hatırlatıcıları, sessiz saatler, günlük özet ve geri alma destekli Çöp Kutusu ile düzeninizi koruyun.
 
-- Odak Modu, hafif sesler, sessiz saatler ve spam önleyici bildirim kontrolüyle yalnızca önemli hatırlatmaları görün.
-- İsteğe bağlı 4, 6 veya 8 haneli PIN ya da özel şifre, boşta/küçültmede otomatik kilit ve tek kullanımlık kurtarma koduyla planlarınızı koruyun.
+WINDOWS MASAÜSTÜNÜZE UYUM SAĞLAYAN TASARIM
 
-WINDOWS 11 TASARIMI VE GÜVENLİ YEDEKLER
+- Açık veya koyu modda yarı saydam Windows camı, Mica ya da düz yüzeyler arasından seçin.
+- Vurgu renklerini, çok duraklı gradyanları, düğme yazı kontrastını, liste yoğunluğunu ve uygulama simgenizi canlı olarak özelleştirin.
+- Akıllı görünümleri veya kategorileri üst çubuğa taşıyın, kullanmadığınız yan menü öğelerini gizleyin.
+- Dahili yakınlaştırma düzeyleri, yüksek karşıtlık modu, azaltılmış hareket ve özelleştirilebilir klavye kısayolları.
 
-- Açık, Koyu ve Sistem modları, Windows 11 Cam (Acrylic) ve Mica saydamlığı, 20 düz renk, 24 gradyan teması, buton yazı rengi, özelleştirilebilir öncelik renkleri ve erişilebilirlik yakınlaştırmasıyla uygulamanızı kişiselleştirin.
-- Hem tam ekranda hem de ekranın yarısına yaslandığında düzenli görünür; sistem tepsisinde otomatik bellek tasarrufu sağlar.
-- Tek tıkla JSON yedeği alın veya OneDrive, Google Drive, iCloud Drive ya da Dropbox klasörünüz üzerinden 15 günlük otomatik yedekleme tutun.
-- Tüm kıtaları kapsayan 73 dilde doğal yerelleştirme ve RTL desteği sunar.
+GİZLİLİK ÖNCELİKLİ
+Hesap yok. Reklam yok. İzleme yok. Arka planda çalışan sunucu yok. Tüm görevleriniz, notlarınız, kategorileriniz ve ayarlarınız yalnızca bilgisayarınızda saklanır. İstediğiniz zaman tek tıkla yedek alabilir veya geri yükleyebilirsiniz. Bulut Klasörü Eşitlemeyi açmayı seçerseniz Vellium Tasks yedek dosyasını yalnızca sizin seçtiğiniz yerel klasöre (OneDrive, Google Drive, iCloud Drive veya Dropbox gibi) kaydeder; eşitlemeyi kendi depolama hizmetiniz yürütür. Ortak kullanılan bilgisayarlarda isteğe bağlı PIN veya parola kilidi ve yerel kurtarma koduyla çalışma alanınızı koruyabilirsiniz.
+
+Vellium Tasks'ı yükleyin, bugün aklınızda olanları ekleyin ve gününüzün ne kadar sakinleşebileceğini görün.
 
 ---
 
-## Certification Notes (Partner Center)
+## Partner Center Certification Texts
 
-1. **`rescap:runFullTrust`:** Native Tauri v2 + Rust Windows desktop app with WebView2, bundled SQLite WAL (`rusqlite`), native Windows 11 Acrylic/Mica backdrop, system tray, and deterministic `< 1 ms` offline Rust quick-syntax parser.
-2. **Zero Microphone Capability Required:** Audio capture is never performed by the app.
-3. **Store Policy 10.2.2 / 10.2.7 / 10.8.7:** In-app self-updater downloads and top-bar GitHub/Sponsor buttons are automatically disabled in Microsoft Store builds via Win32 `GetCurrentPackageFullName`.
-4. **Seamless Upgrade from `v1.1.0` (`Vellium.Agendamea`):** Keeps identical Package Identity Name (`Vellium.Agendamea`) and Publisher (`CN=1DDB196A-421B-4090-8DC2-62C1AD43C8F0`) while displaying `Vellium Tasks` everywhere to users, and atomically migrates `%APPDATA%\agendamea\agendamea.db` to `%APPDATA%\vellium-tasks\vellium-tasks.db` with `PRAGMA quick_check` verification and zero data loss.
-5. **`windows.startupTask` (`VelliumTasksStartup`):** `Enabled="false"` by default; strictly opt-in.
-6. **Optional App Lock:** Disabled by default for immediate certification testing; salted `scrypt` local verification when enabled.
-7. **No Account Required:** Zero login, license key, or internet dependency for all core features.
+### Submission Options -> `runFullTrust` Justification (395 chars, <= 500 limit)
+
+Vellium Tasks is a local-first Win32 desktop task manager built with Rust and WebView2. It uses runFullTrust strictly for native local SQLite database persistence, optional user-selected folder backup sync (e.g., OneDrive/Dropbox folders), native Windows Acrylic/Mica backdrop rendering, system tray icon, and local desktop reminder notifications. No telemetry, ads, or background network requests occur.
+
+### Supplemental Info -> Additional Testing Information
+
+1. No account, login, or internet connection is required to test Vellium Tasks. All data is stored locally on the device.
+2. Launch Vellium Tasks, complete or skip the brief Setup Wizard, and type a sample task such as "Tomorrow 14:30 Review report p1 #work" in the Quick Add bar to verify offline date/time/priority/tag parsing.
+3. Switch between List, Kanban, and Calendar views using the view tabs, press Ctrl+K to open the Command Palette, and click any task to open the right Detail Panel and toggle subtasks.
+4. Open Settings (gear icon) to test Light/Dark modes, Windows Glass (Acrylic), Mica, Opaque surfaces, Tasks & Layout (top bar navigation), Notifications, and local JSON Backup Export/Restore.
+5. App Lock (optional PIN/password) and Start with Windows are disabled by default. In-app self-updater downloads and external donation/repository links are automatically disabled in Microsoft Store builds.

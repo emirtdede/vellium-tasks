@@ -62,7 +62,7 @@
 
 ## <img src="assets/icons/overview.svg" width="20" height="20" align="absmiddle" alt="" /> Meet Vellium Tasks
 
-**Vellium Tasks** _(formerly Agendamea)_ is a clean, lightweight daily task manager made for Windows 10 and Windows 11. It opens instantly, stays out of your way whether maximized or snapped to half your screen, and keeps all of your tasks, notes, and schedules privately on your own computer.
+**Vellium Tasks** is a clean, lightweight daily task manager made for Windows 10 and Windows 11. It opens instantly, stays out of your way whether maximized or snapped to half your screen, and keeps all of your tasks, notes, and schedules privately on your own computer.
 
 There are **no accounts to create**, **no subscriptions**, **no ads**, and **no background tracking**. Everything works right out of the box even without an internet connection.
 
@@ -120,8 +120,6 @@ There are **no accounts to create**, **no subscriptions**, **no ads**, and **no 
 | **Microsoft Store**      | Automatic Windows updates and 1-click install                  | [Get on Microsoft Store](https://apps.microsoft.com/detail/9mt5x1ngzjxz)              |
 | **Windows Setup (.exe)** | Direct install with the 640x420 monochrome Setup & Uninstaller | [Download Latest Release](https://github.com/emirtdede/vellium-tasks/releases/latest) |
 
-> **Upgrading from Agendamea?** Your existing tasks, categories, notes, and preferences migrate automatically and safely on first launch with zero data loss.
-
 ---
 
 ## <img src="assets/icons/layers.svg" width="20" height="20" align="absmiddle" alt="" /> For Developers
@@ -158,7 +156,7 @@ Vellium Tasks is open-source under the Apache License 2.0 (with `NOTICE`) and en
 
 ## <img src="assets/icons/overview.svg" width="20" height="20" align="absmiddle" alt="" /> Vellium Tasks ile Tanışın
 
-**Vellium Tasks** _(eski adıyla Agendamea)_, Windows 10 ve Windows 11 için tasarlanmış sade, hızlı ve hafif bir günlük görev yöneticisidir. Anında açılır, ister tam ekranda ister ekranın yarısına yaslı olarak sorunsuz çalışır ve tüm görevlerinizi, notlarınızı ve planlarınızı yalnızca kendi bilgisayarınızda saklar.
+**Vellium Tasks**, Windows 10 ve Windows 11 için tasarlanmış sade, hızlı ve hafif bir günlük görev yöneticisidir. Anında açılır, ister tam ekranda ister ekranın yarısına yaslı olarak sorunsuz çalışır ve tüm görevlerinizi, notlarınızı ve planlarınızı yalnızca kendi bilgisayarınızda saklar.
 
 **Zorunlu hesap yok**, **abonelik yok**, **reklam yok** ve **izleme/telemetri yok**. İnternet bağlantınız olmadan da tüm temel özellikleriyle eksiksiz çalışır.
 
@@ -215,8 +213,6 @@ Vellium Tasks is open-source under the Apache License 2.0 (with `NOTICE`) and en
 | :------------------------- | :----------------------------------------------------- | :----------------------------------------------------------------------------- |
 | **Microsoft Store**        | Otomatik Windows güncellemeleri ve tek tıkla kurulum   | [Microsoft Store'dan İndir](https://apps.microsoft.com/detail/9mt5x1ngzjxz)    |
 | **Windows Kurulum (.exe)** | 640x420 sade kurulum ve kaldırıcı ile doğrudan kurulum | [Son Sürümü İndir](https://github.com/emirtdede/vellium-tasks/releases/latest) |
-
-> **Agendamea'dan mı güncelliyorsunuz?** Mevcut tüm görevleriniz, kategorileriniz, notlarınız ve ayarlarınız ilk açılışta sıfır veri kaybıyla otomatik olarak aktarılır.
 
 ---
 
