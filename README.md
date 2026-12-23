@@ -28,7 +28,7 @@
 [![Windows](https://img.shields.io/badge/Windows-10_%2F_11-000000?style=flat-square&logo=windows11&logoColor=white)](#installation-en)
 ![Offline](https://img.shields.io/badge/Privacy-100%25_Local-000000?style=flat-square&logo=letsencrypt&logoColor=white)
 ![Languages](https://img.shields.io/badge/Languages-73_Global-000000?style=flat-square&logo=googletranslate&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-000000?style=flat-square&logo=opensourceinitiative&logoColor=white)
+![License](https://img.shields.io/badge/License-Apache_2.0-000000?style=flat-square&logo=opensourceinitiative&logoColor=white)
 [![Sponsor](https://img.shields.io/badge/Sponsor-Vellium-000000?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/emirtdede)
 
 <p>
@@ -126,7 +126,7 @@ There are **no accounts to create**, **no subscriptions**, **no ads**, and **no 
 
 ## <img src="assets/icons/layers.svg" width="20" height="20" align="absmiddle" alt="" /> For Developers
 
-Vellium Tasks is open-source under the MIT License and engineered with **Tauri v2**, **Rust**, **SQLite**, **React 19**, **TypeScript**, and **.NET 10 WPF**. For system architecture, security boundaries, build commands, and test suites, see:
+Vellium Tasks is open-source under the Apache License 2.0 (with `NOTICE`) and engineered with **Tauri v2**, **Rust**, **SQLite**, **React 19**, **TypeScript**, and **.NET 10 WPF**. For system architecture, security boundaries, build commands, and test suites, see:
 
 - [Technical Architecture & Security Reference](docs/architecture/ARCHITECTURE.md)
 - [Contributing & Pre-PR Verification Guide](CONTRIBUTING.md)
@@ -136,7 +136,7 @@ Vellium Tasks is open-source under the MIT License and engineered with **Tauri v
 
 ## <img src="assets/icons/scale.svg" width="20" height="20" align="absmiddle" alt="" /> License & Publisher
 
-- **License:** [MIT License](LICENSE)
+- **License:** [Apache License 2.0](LICENSE) &middot; [NOTICE](NOTICE)
 - **Publisher:** **Vellium Teknoloji Anonim Şirketi** ([vellium.dev](https://vellium.dev))
 - **Support & Contact:** `support@vellium.dev` · `contact@vellium.dev` · `privacy@vellium.dev` · `security@vellium.dev`
 - **Legal:** [Privacy Policy](https://vellium.dev/en/legal/privacy) · [Terms of Service](https://vellium.dev/en/legal/terms) · [Company Information](https://vellium.dev/en/legal/company-information)
@@ -222,7 +222,7 @@ Vellium Tasks is open-source under the MIT License and engineered with **Tauri v
 
 ## <img src="assets/icons/layers.svg" width="20" height="20" align="absmiddle" alt="" /> Geliştiriciler İçin
 
-Vellium Tasks, MIT Lisansı altında açık kaynak olarak **Tauri v2**, **Rust**, **SQLite**, **React 19**, **TypeScript** ve **.NET 10 WPF** ile geliştirilmiştir. Mimari ayrıntılar, güvenlik sınırları, derleme ve test komutları için teknik belgelere göz atabilirsiniz:
+Vellium Tasks, Apache 2.0 Lisansı (`NOTICE` bildirimi ile) altında açık kaynak olarak **Tauri v2**, **Rust**, **SQLite**, **React 19**, **TypeScript** ve **.NET 10 WPF** ile geliştirilmiştir. Mimari ayrıntılar, güvenlik sınırları, derleme ve test komutları için teknik belgelere göz atabilirsiniz:
 
 - [Teknik Mimari ve Güvenlik Referansı](docs/architecture/ARCHITECTURE.md)
 - [Katkı ve Doğrulama Rehberi](CONTRIBUTING.md)
@@ -232,7 +232,7 @@ Vellium Tasks, MIT Lisansı altında açık kaynak olarak **Tauri v2**, **Rust**
 
 ## <img src="assets/icons/scale.svg" width="20" height="20" align="absmiddle" alt="" /> Lisans ve Yayıncı
 
-- **Lisans:** [MIT Lisansı](LICENSE)
+- **Lisans:** [Apache 2.0 Lisansı](LICENSE) &middot; [NOTICE](NOTICE)
 - **Yayıncı:** **Vellium Teknoloji Anonim Şirketi** ([vellium.dev](https://vellium.dev))
 - **Destek ve İletişim:** `support@vellium.dev` · `contact@vellium.dev` · `privacy@vellium.dev` · `security@vellium.dev`
 - **Yasal Belgeler:** [Gizlilik Politikası](https://vellium.dev/tr/yasal/gizlilik-politikasi) · [Hizmet Koşulları](https://vellium.dev/tr/yasal/hizmet-kosullari) · [Şirket Bilgileri](https://vellium.dev/tr/yasal/sirket-bilgileri)

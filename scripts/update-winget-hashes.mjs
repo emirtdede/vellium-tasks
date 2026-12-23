@@ -9,7 +9,24 @@ const rootDir = path.resolve(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
 const version = process.argv[2] || pkg.version || '2.0.0';
 
-const setupExePath = path.join(rootDir, 'release', `VelliumTasks-Setup-${version}-win-x64.exe`);
+function resolveBuildOutputDir() {
+  if (process.env.VELLIUM_BUILD_OUT_DIR) {
+    return path.resolve(process.env.VELLIUM_BUILD_OUT_DIR);
+  }
+  const parentDir = path.dirname(rootDir);
+  if (path.basename(parentDir).toLowerCase() === 'source-code') {
+    const siblingBuild = path.join(path.dirname(parentDir), 'build');
+    if (fs.existsSync(siblingBuild)) {
+      return path.join(siblingBuild, path.basename(rootDir));
+    }
+  }
+  return path.join(rootDir, 'release');
+}
+
+const setupExePath = path.join(
+  resolveBuildOutputDir(),
+  `VelliumTasks-Setup-${version}-win-x64.exe`,
+);
 const installerYamlPath = path.join(
   rootDir,
   'winget',

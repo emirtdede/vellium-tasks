@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSfxV2Bundle } from './pack-sfx-payload.mjs';
@@ -11,6 +12,21 @@ const rootDir = path.resolve(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
 const version = pkg.version || '2.0.0';
 
+function resolveBuildOutputDir() {
+  if (process.env.VELLIUM_BUILD_OUT_DIR) {
+    return path.resolve(process.env.VELLIUM_BUILD_OUT_DIR);
+  }
+  const parentDir = path.dirname(rootDir);
+  if (path.basename(parentDir).toLowerCase() === 'source-code') {
+    const siblingBuild = path.join(path.dirname(parentDir), 'build');
+    if (fs.existsSync(siblingBuild)) {
+      return path.join(siblingBuild, path.basename(rootDir));
+    }
+  }
+  return path.join(rootDir, 'release');
+}
+
+const buildOutputDir = resolveBuildOutputDir();
 const setupProjectDir = path.join(rootDir, 'installer', 'Agendamea.Setup');
 const setupPublishDir = path.join(
   setupProjectDir,
@@ -26,8 +42,8 @@ const cargoTargetDir = process.env.CARGO_TARGET_DIR
   : path.join(rootDir, 'src-tauri', 'target');
 const tauriReleaseDir = path.join(cargoTargetDir, 'release');
 const tauriExePath = path.join(tauriReleaseDir, 'VelliumTasks.exe');
-const stageDir = path.join(rootDir, 'release', 'tauri-stage');
-const finalSetupExe = path.join(rootDir, 'release', `VelliumTasks-Setup-${version}-win-x64.exe`);
+const stageDir = path.join(os.tmpdir(), `vellium-tasks-setup-stage-${process.pid}`);
+const finalSetupExe = path.join(buildOutputDir, `VelliumTasks-Setup-${version}-win-x64.exe`);
 
 function run(cmd, args, cwd = rootDir) {
   console.log(`[modern-setup] > ${cmd} ${args.join(' ')}`);
@@ -112,8 +128,10 @@ const sha512Hash = crypto.createHash('sha512');
   }
 }
 const sha512Base64 = sha512Hash.digest('base64');
+const sha256Hex = crypto.createHash('sha256').update(fs.readFileSync(finalSetupExe)).digest('hex');
 const setupFileName = path.basename(finalSetupExe);
-const latestYmlPath = path.join(rootDir, 'release', 'latest.yml');
+fs.writeFileSync(`${finalSetupExe}.sha256`, `${sha256Hex}  ${setupFileName}\r\n`, 'utf8');
+const latestYmlPath = path.join(buildOutputDir, 'latest.yml');
 const latestYml = [
   `version: ${version}`,
   'files:',

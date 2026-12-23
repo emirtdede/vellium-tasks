@@ -3,7 +3,7 @@ name = "vellium-tasks"
 version = "2.0.0"
 description = "Fast, local-first daily task manager for Windows by Vellium Teknoloji Anonim Sirketi."
 authors = ["Vellium Teknoloji Anonim Sirketi <support@vellium.dev>"]
-license = "MIT"
+license = "Apache-2.0"
 edition = "2024"
 rust-version = "1.92"
 

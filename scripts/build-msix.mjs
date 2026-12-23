@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,14 +12,29 @@ const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8
 const version = pkg.version || '2.0.0';
 const msixVersion = `${version.split('.').slice(0, 3).join('.')}.0`;
 
+function resolveBuildOutputDir() {
+  if (process.env.VELLIUM_BUILD_OUT_DIR) {
+    return path.resolve(process.env.VELLIUM_BUILD_OUT_DIR);
+  }
+  const parentDir = path.dirname(rootDir);
+  if (path.basename(parentDir).toLowerCase() === 'source-code') {
+    const siblingBuild = path.join(path.dirname(parentDir), 'build');
+    if (fs.existsSync(siblingBuild)) {
+      return path.join(siblingBuild, path.basename(rootDir));
+    }
+  }
+  return path.join(rootDir, 'release');
+}
+
+const buildOutputDir = resolveBuildOutputDir();
 const cargoTargetDir = process.env.CARGO_TARGET_DIR
   ? path.resolve(process.env.CARGO_TARGET_DIR)
   : path.join(rootDir, 'src-tauri', 'target');
 const tauriReleaseDir = path.join(cargoTargetDir, 'release');
 const tauriExePath = path.join(tauriReleaseDir, 'VelliumTasks.exe');
 const storeAssetsSrcDir = path.join(rootDir, 'assets', 'store', 'appx');
-const stageDir = path.join(rootDir, 'release', 'msix-stage');
-const outputMsix = path.join(rootDir, 'release', `VelliumTasks-Store-${version}-win-x64.msix`);
+const stageDir = path.join(os.tmpdir(), `vellium-tasks-msix-stage-${process.pid}`);
+const outputMsix = path.join(buildOutputDir, `VelliumTasks-Store-${version}-win-x64.msix`);
 
 function run(cmd, args, cwd = rootDir) {
   console.log(`[msix] > ${cmd} ${args.join(' ')}`);
@@ -228,7 +245,7 @@ if (!makeAppx) {
 }
 
 if (makePri) {
-  const priConfigPath = path.join(rootDir, 'release', 'priconfig.xml');
+  const priConfigPath = path.join(os.tmpdir(), `vellium-tasks-priconfig-${process.pid}.xml`);
   run(makePri, ['createconfig', '/cf', priConfigPath, '/dq', 'en-US', '/o']);
   run(makePri, [
     'new',
@@ -248,6 +265,9 @@ if (makePri) {
 fs.mkdirSync(path.dirname(outputMsix), { recursive: true });
 run(makeAppx, ['pack', '/o', '/d', stageDir, '/p', outputMsix]);
 fs.rmSync(stageDir, { recursive: true, force: true });
+
+const sha256 = crypto.createHash('sha256').update(fs.readFileSync(outputMsix)).digest('hex');
+fs.writeFileSync(`${outputMsix}.sha256`, `${sha256}  ${path.basename(outputMsix)}\r\n`, 'utf8');
 
 const stat = fs.statSync(outputMsix);
 console.log(

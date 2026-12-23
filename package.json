@@ -2,7 +2,7 @@
   "name": "vellium-tasks",
   "private": true,
   "version": "2.0.0",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "description": "Fast, local-first daily task manager for Windows by Vellium Teknoloji Anonim Şirketi.",
   "author": {
     "name": "Vellium Teknoloji Anonim Şirketi",
