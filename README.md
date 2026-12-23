@@ -11,13 +11,7 @@ Switch between List, Kanban, and Calendar views with no account required.
 
 <br />
 
-<a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz" target="_blank" rel="noopener noreferrer">
-  <img src="assets/badges/download-microsoft-store.svg" alt="Download from the Microsoft Store" height="62" />
-</a>
-&nbsp;&nbsp;
-<a href="https://github.com/emirtdede/vellium-tasks/releases/latest/download/VelliumTasks-Setup-2.0.0-win-x64.exe">
-  <img src="assets/badges/download-github-windows.svg" alt="Download for Windows from GitHub" height="62" />
-</a>
+<a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz"><img src="assets/badges/download-microsoft-store.svg" alt="Download from the Microsoft Store" height="62" /></a>&nbsp;&nbsp;<a href="https://github.com/emirtdede/vellium-tasks/releases/latest/download/VelliumTasks-Setup-2.0.0-win-x64.exe"><img src="assets/badges/download-github-windows.svg" alt="Download for Windows from GitHub" height="62" /></a>
 
 <br /><br />
 
@@ -137,13 +131,7 @@ Install **Vellium Tasks**, add what is on your mind today, and see how much calm
 
 <div align="center">
   <br />
-  <a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz" target="_blank" rel="noopener noreferrer">
-    <img src="assets/badges/download-microsoft-store.svg" alt="Download from the Microsoft Store" height="62" />
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://github.com/emirtdede/vellium-tasks/releases/latest/download/VelliumTasks-Setup-2.0.0-win-x64.exe">
-    <img src="assets/badges/download-github-windows.svg" alt="Download for Windows from GitHub" height="62" />
-  </a>
+  <a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz"><img src="assets/badges/download-microsoft-store.svg" alt="Download from the Microsoft Store" height="62" /></a>&nbsp;&nbsp;<a href="https://github.com/emirtdede/vellium-tasks/releases/latest/download/VelliumTasks-Setup-2.0.0-win-x64.exe"><img src="assets/badges/download-github-windows.svg" alt="Download for Windows from GitHub" height="62" /></a>
   <p><sub>Looking for the portable archive or SHA-256 checksums? See <a href="https://github.com/emirtdede/vellium-tasks/releases/latest">GitHub Releases</a>.</sub></p>
 </div>
 
@@ -158,7 +146,5 @@ Install **Vellium Tasks**, add what is on your mind today, and see how much calm
 <br />
 
 <div align="center">
-  <a href="https://vellium.dev" target="_blank" rel="noopener noreferrer">
-    <img src="assets/vellium-banner.svg" alt="Vellium - Intelligent · Reliable · Enduring" width="100%" />
-  </a>
+  <a href="https://vellium.dev"><img src="assets/vellium-banner.svg" alt="Vellium - Intelligent · Reliable · Enduring" width="100%" /></a>
 </div>
