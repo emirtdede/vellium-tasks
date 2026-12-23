@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} سطریں",
   "generalSpellcheckTitle": "املا کی جانچ",
   "generalSpellcheckDesc": "کام کے عنوانات اور نوٹس ٹائپ کرتے وقت غلط ہجے والے الفاظ کے نیچے لکیر لگائیں۔",
+  "overdue": "تاخیر شدہ",
+  "navLayoutSectionTitle": "نیویگیشن اور سائیڈ بار",
+  "navLayoutModeLabel": "نیویگیشن لے آؤٹ",
+  "navLayoutSidebar": "کلاسک سائیڈ بار",
+  "navLayoutTabsTopBar": "اوپری بار میں ٹیبز (سائیڈ بار میں زمرے)",
+  "navLayoutCategoriesTopBar": "اوپری بار میں زمرے (سائیڈ بار میں ٹیبز)",
+  "searchBarModeLabel": "تلاش بٹن کا مقام",
+  "searchBarModeSidebar": "سائیڈ بار میں تلاش باکس",
+  "searchBarModeTopBar": "اوپری بار میں آئیکن بٹن (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "نظر آنے والے مینو آئٹمز",
+  "sidebarVisibleItemsDesc": "منتخب کریں کہ سائیڈ بار اور نیویگیشن ٹیبز میں کون سے حصے ظاہر ہوں۔",
+  "clearCategoryScope": "تمام زمرے",
+  "clearCategoryScopeTooltip": "زمرے کا فلٹر صاف کریں",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

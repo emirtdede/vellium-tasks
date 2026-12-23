@@ -104,6 +104,20 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
     keywords: 'menu count badge number sidebar counter sayi rozet menulerdeki sayilar',
   },
   {
+    id: 'general-navigation',
+    tab: 'general',
+    settingId: 'general-navigation',
+    labelKey: 'navLayoutSectionTitle',
+    descKeys: [
+      'navLayoutModeLabel',
+      'searchBarModeLabel',
+      'sidebarVisibleItemsTitle',
+      'sidebarVisibleItemsDesc',
+    ],
+    keywords:
+      'sidebar topbar navigation tabs categories search icon hide show overdue sol menu ust bar sekmeler kategoriler arama gizle gecikenler',
+  },
+  {
     id: 'general-text-display',
     tab: 'general',
     settingId: 'general-text-display',

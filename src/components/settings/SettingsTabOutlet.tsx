@@ -169,6 +169,9 @@ const ConnectedGeneralTab = React.memo(function ConnectedGeneralTab() {
   const slice = usePreferencesSelector((s) => ({
     listDensity: s.listDensity,
     showMenuCounts: s.showMenuCounts,
+    searchBarMode: s.searchBarMode,
+    navLayoutMode: s.navLayoutMode,
+    hiddenSidebarItems: s.hiddenSidebarItems,
     defaultStartupView: s.defaultStartupView,
     defaultLayoutMode: s.defaultLayoutMode,
     defaultPriority: s.defaultPriority,
@@ -183,6 +186,9 @@ const ConnectedGeneralTab = React.memo(function ConnectedGeneralTab() {
       {...slice}
       onChangeListDensity={preferencesStore.setListDensity}
       onToggleShowMenuCounts={preferencesStore.setShowMenuCounts}
+      onChangeSearchBarMode={preferencesStore.setSearchBarMode}
+      onChangeNavLayoutMode={preferencesStore.setNavLayoutMode}
+      onToggleSidebarItemVisibility={preferencesStore.toggleSidebarItemVisibility}
       onChangeDefaultStartupView={preferencesStore.setDefaultStartupView}
       onChangeDefaultLayoutMode={preferencesStore.setDefaultLayoutMode}
       onChangeDefaultPriority={preferencesStore.setDefaultPriority}

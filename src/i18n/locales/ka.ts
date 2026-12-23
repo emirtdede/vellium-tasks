@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} ხაზი",
   "generalSpellcheckTitle": "მართლწერის შემოწმება",
   "generalSpellcheckDesc": "დავალების სათაურებისა და შენიშვნების აკრეფისას არასწორად დაწერილი სიტყვების ხაზგასმა.",
+  "overdue": "ვადაგადაცილებული",
+  "navLayoutSectionTitle": "ნავიგაცია და გვერდითი პანელი",
+  "navLayoutModeLabel": "ნავიგაციის განლაგება",
+  "navLayoutSidebar": "კლასიკური გვერდითი პანელი",
+  "navLayoutTabsTopBar": "ჩანართები ზედა პანელში (კატეგორიები გვერდით პანელში)",
+  "navLayoutCategoriesTopBar": "კატეგორიები ზედა პანელში (ჩანართები გვერდით პანელში)",
+  "searchBarModeLabel": "ძებნის ღილაკის მდებარეობა",
+  "searchBarModeSidebar": "ძებნის ველი გვერდით პანელში",
+  "searchBarModeTopBar": "ხატულის ღილაკი ზედა პანელში (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "ხილული მენიუს ელემენტები",
+  "sidebarVisibleItemsDesc": "აირჩიეთ, რომელი განყოფილებები გამოჩნდეს გვერდით პანელსა და ნავიგაციის ჩანართებში.",
+  "clearCategoryScope": "ყველა კატეგორია",
+  "clearCategoryScopeTooltip": "კატეგორიის ფილტრის გასუფთავება",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

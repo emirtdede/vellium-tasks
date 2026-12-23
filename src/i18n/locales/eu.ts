@@ -900,7 +900,20 @@ export const dict: UiDictionary = {
   "generalLinesOne": "1 lerro",
   "generalLinesCount": "{n} lerro",
   "generalSpellcheckTitle": "Ortografia-egiaztapena",
-  "generalSpellcheckDesc": "Azpimarratu gaizki idatzitako hitzak zereginen izenburuak eta oharrak idaztean."
+  "generalSpellcheckDesc": "Azpimarratu gaizki idatzitako hitzak zereginen izenburuak eta oharrak idaztean.",
+  "overdue": "Atzeratuta",
+  "navLayoutSectionTitle": "Nabigazioa eta alboko barra",
+  "navLayoutModeLabel": "Nabigazio-diseinua",
+  "navLayoutSidebar": "Alboko barra klasikoa",
+  "navLayoutTabsTopBar": "Fitxak goiko barran (kategoriak alboko barran)",
+  "navLayoutCategoriesTopBar": "Kategoriak goiko barran (fitxak alboko barran)",
+  "searchBarModeLabel": "Bilaketa-botoiaren kokapena",
+  "searchBarModeSidebar": "Bilaketa-koadroa alboko barran",
+  "searchBarModeTopBar": "Ikono-botoia goiko barran (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Ikusgai dauden menu-elementuak",
+  "sidebarVisibleItemsDesc": "Aukeratu zein atal agertuko diren alboko barran eta nabigazio-fitxetan.",
+  "clearCategoryScope": "Kategoria guztiak",
+  "clearCategoryScopeTooltip": "Garbitu kategoria-iragazkia"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

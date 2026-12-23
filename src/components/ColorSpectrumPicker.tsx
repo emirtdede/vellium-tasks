@@ -85,9 +85,30 @@ export function ColorSpectrumPicker({
   const svAreaRef = useRef<HTMLDivElement>(null);
   const hueBarRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef<'sv' | 'hue' | null>(null);
+  const dragRectRef = useRef<DOMRect | null>(null);
+  const rafIdRef = useRef<number | null>(null);
+  const pendingDragRef = useRef<
+    { kind: 'sv'; x: number; y: number } | { kind: 'hue'; x: number } | null
+  >(null);
+  const hsvRef = useRef<HsvColor>(hsv);
+  hsvRef.current = hsv;
+  const lastEmittedHexRef = useRef<string>(normalized);
   const isEditingHexRef = useRef<boolean>(false);
 
+  const setGlobalColorDragging = useCallback((active: boolean) => {
+    if (typeof document === 'undefined') return;
+    if (active) {
+      document.documentElement.dataset.colorDragging = 'true';
+    } else if (document.documentElement.dataset.colorDragging === 'true') {
+      delete document.documentElement.dataset.colorDragging;
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('ag-color-drag-end'));
+      }
+    }
+  }, []);
+
   useEffect(() => {
+    lastEmittedHexRef.current = normalized;
     if (!isEditingHexRef.current) {
       setHexDraft(normalized);
     }
@@ -97,11 +118,13 @@ export function ColorSpectrumPicker({
         return prev;
       }
       const next = hexToHsv(normalized);
-      return {
+      const merged = {
         h: next.s === 0 ? prev.h : next.h,
         s: next.s,
         v: next.v,
       };
+      hsvRef.current = merged;
+      return merged;
     });
   }, [normalized]);
 
@@ -109,65 +132,114 @@ export function ColorSpectrumPicker({
 
   const emitColor = useCallback(
     (next: HsvColor) => {
+      hsvRef.current = next;
       setHsv(next);
       const nextHex = hsvToHex(next.h, next.s, next.v);
       setHexDraft(nextHex);
-      onChange(nextHex);
+      if (nextHex !== lastEmittedHexRef.current) {
+        lastEmittedHexRef.current = nextHex;
+        onChange(nextHex);
+      }
     },
     [onChange],
   );
 
   const updateSvFromClientPoint = useCallback(
-    (clientX: number, clientY: number) => {
-      const el = svAreaRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
+    (clientX: number, clientY: number, cachedRect?: DOMRect | null) => {
+      const rect = cachedRect ?? svAreaRef.current?.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
       const s = clamp((clientX - rect.left) / rect.width, 0, 1);
       const v = clamp(1 - (clientY - rect.top) / rect.height, 0, 1);
-      emitColor({ h: hsv.h, s, v });
+      emitColor({ h: hsvRef.current.h, s, v });
     },
-    [emitColor, hsv.h],
+    [emitColor],
   );
 
   const updateHueFromClientX = useCallback(
-    (clientX: number) => {
-      const el = hueBarRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0) return;
+    (clientX: number, cachedRect?: DOMRect | null) => {
+      const rect = cachedRect ?? hueBarRef.current?.getBoundingClientRect();
+      if (!rect || rect.width <= 0) return;
       const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
       const h = Math.round(ratio * 359);
-      emitColor({ h, s: hsv.s, v: hsv.v });
+      emitColor({ h, s: hsvRef.current.s, v: hsvRef.current.v });
     },
-    [emitColor, hsv.s, hsv.v],
+    [emitColor],
   );
 
-  const releaseSvDrag = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (draggingRef.current === 'sv') {
-      draggingRef.current = null;
-      try {
-        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-          e.currentTarget.releasePointerCapture(e.pointerId);
-        }
-      } catch {
-        // Ignore already released pointer capture
-      }
+  const flushPendingDrag = useCallback(() => {
+    if (rafIdRef.current !== null && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
     }
-  }, []);
+    const pending = pendingDragRef.current;
+    pendingDragRef.current = null;
+    if (!pending) return;
+    if (pending.kind === 'sv') {
+      updateSvFromClientPoint(pending.x, pending.y, dragRectRef.current);
+    } else {
+      updateHueFromClientX(pending.x, dragRectRef.current);
+    }
+  }, [updateHueFromClientX, updateSvFromClientPoint]);
 
-  const releaseHueDrag = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (draggingRef.current === 'hue') {
-      draggingRef.current = null;
-      try {
-        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-          e.currentTarget.releasePointerCapture(e.pointerId);
-        }
-      } catch {
-        // Ignore already released pointer capture
+  const scheduleDragPoint = useCallback(
+    (point: { kind: 'sv'; x: number; y: number } | { kind: 'hue'; x: number }) => {
+      pendingDragRef.current = point;
+      if (rafIdRef.current !== null) return;
+      if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
+        flushPendingDrag();
+        return;
       }
-    }
-  }, []);
+      rafIdRef.current = window.requestAnimationFrame(() => {
+        rafIdRef.current = null;
+        flushPendingDrag();
+      });
+    },
+    [flushPendingDrag],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (rafIdRef.current !== null && typeof window !== 'undefined') {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+      pendingDragRef.current = null;
+      if (draggingRef.current !== null) {
+        draggingRef.current = null;
+        setGlobalColorDragging(false);
+      }
+    };
+  }, [setGlobalColorDragging]);
+
+  const endDrag = useCallback(
+    (kind: 'sv' | 'hue', e?: React.PointerEvent<HTMLDivElement>) => {
+      if (draggingRef.current !== kind) return;
+      flushPendingDrag();
+      draggingRef.current = null;
+      dragRectRef.current = null;
+      if (e) {
+        try {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // Ignore already released pointer capture
+        }
+      }
+      setGlobalColorDragging(false);
+    },
+    [flushPendingDrag, setGlobalColorDragging],
+  );
+
+  const releaseSvDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => endDrag('sv', e),
+    [endDrag],
+  );
+
+  const releaseHueDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => endDrag('hue', e),
+    [endDrag],
+  );
 
   return (
     <div className={compact ? 'space-y-2' : 'space-y-2.5'} data-testid="color-spectrum-picker">
@@ -186,19 +258,19 @@ export function ColorSpectrumPicker({
         onPointerDown={(e) => {
           e.preventDefault();
           draggingRef.current = 'sv';
+          dragRectRef.current = e.currentTarget.getBoundingClientRect();
+          setGlobalColorDragging(true);
           e.currentTarget.setPointerCapture(e.pointerId);
-          updateSvFromClientPoint(e.clientX, e.clientY);
+          updateSvFromClientPoint(e.clientX, e.clientY, dragRectRef.current);
         }}
         onPointerMove={(e) => {
           if (draggingRef.current === 'sv') {
-            updateSvFromClientPoint(e.clientX, e.clientY);
+            scheduleDragPoint({ kind: 'sv', x: e.clientX, y: e.clientY });
           }
         }}
         onPointerUp={releaseSvDrag}
         onPointerCancel={releaseSvDrag}
-        onLostPointerCapture={() => {
-          if (draggingRef.current === 'sv') draggingRef.current = null;
-        }}
+        onLostPointerCapture={() => endDrag('sv')}
         onKeyDown={(e) => {
           const step = 0.04;
           if (e.key === 'ArrowRight') {
@@ -249,19 +321,19 @@ export function ColorSpectrumPicker({
         onPointerDown={(e) => {
           e.preventDefault();
           draggingRef.current = 'hue';
+          dragRectRef.current = e.currentTarget.getBoundingClientRect();
+          setGlobalColorDragging(true);
           e.currentTarget.setPointerCapture(e.pointerId);
-          updateHueFromClientX(e.clientX);
+          updateHueFromClientX(e.clientX, dragRectRef.current);
         }}
         onPointerMove={(e) => {
           if (draggingRef.current === 'hue') {
-            updateHueFromClientX(e.clientX);
+            scheduleDragPoint({ kind: 'hue', x: e.clientX });
           }
         }}
         onPointerUp={releaseHueDrag}
         onPointerCancel={releaseHueDrag}
-        onLostPointerCapture={() => {
-          if (draggingRef.current === 'hue') draggingRef.current = null;
-        }}
+        onLostPointerCapture={() => endDrag('hue')}
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') {
             e.preventDefault();

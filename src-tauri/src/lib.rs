@@ -515,7 +515,10 @@ fn dispatch_cli_args(app: &AppHandle, args: &[String]) {
             shell_win::show_main_window_with_intent(app, Some(PendingUiIntent::FocusQuickAdd));
             handled = true;
         } else if let Some(view) = arg.strip_prefix("--jump-view=")
-            && matches!(view, "all" | "today" | "important" | "completed")
+            && matches!(
+                view,
+                "all" | "today" | "overdue" | "important" | "completed"
+            )
         {
             shell_win::show_main_window_with_intent(
                 app,

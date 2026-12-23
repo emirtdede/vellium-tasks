@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} baris",
   "generalSpellcheckTitle": "Semakan ejaan",
   "generalSpellcheckDesc": "Garis bawahi perkataan yang salah eja semasa menaip tajuk tugasan dan nota.",
+  "overdue": "Tertunggak",
+  "navLayoutSectionTitle": "Navigasi & Bar Sisi",
+  "navLayoutModeLabel": "Susun atur navigasi",
+  "navLayoutSidebar": "Bar sisi klasik",
+  "navLayoutTabsTopBar": "Tab di bar atas (kategori di bar sisi)",
+  "navLayoutCategoriesTopBar": "Kategori di bar atas (tab di bar sisi)",
+  "searchBarModeLabel": "Lokasi butang carian",
+  "searchBarModeSidebar": "Kotak carian di bar sisi",
+  "searchBarModeTopBar": "Butang ikon di bar atas (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Item menu kelihatan",
+  "sidebarVisibleItemsDesc": "Pilih bahagian yang dipaparkan dalam bar sisi dan tab navigasi.",
+  "clearCategoryScope": "Semua kategori",
+  "clearCategoryScopeTooltip": "Kosongkan penapis kategori",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

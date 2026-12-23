@@ -396,7 +396,7 @@ export const DatePickerField = React.memo(function DatePickerField({
                       type="button"
                       data-testid="datepicker-month-btn"
                       onClick={() => setViewMode('months')}
-                      className="inline-flex h-7 max-w-[110px] cursor-pointer items-center gap-1 rounded-lg border border-transparent px-2 text-xs font-semibold capitalize text-[var(--app-text)] ag-hover-surface transition-colors"
+                      className="inline-flex h-7 max-w-[110px] cursor-pointer items-center gap-1 rounded-lg border border-transparent px-2 text-xs font-semibold capitalize text-[var(--app-text)] transition-colors hover:bg-[var(--app-surface-hover)]"
                     >
                       <span className="truncate">{monthNamesLong[cursor.month]}</span>
                       <ChevronDown className="h-3 w-3 shrink-0 text-[var(--app-text-muted)]" />
@@ -405,7 +405,7 @@ export const DatePickerField = React.memo(function DatePickerField({
                       type="button"
                       data-testid="datepicker-year-btn"
                       onClick={() => setViewMode('years')}
-                      className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text)] ag-hover-surface transition-colors"
+                      className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text)] transition-colors hover:bg-[var(--app-surface-hover)]"
                     >
                       <span>{cursor.year}</span>
                       <ChevronDown className="h-3 w-3 shrink-0 text-[var(--app-text-muted)]" />
@@ -418,10 +418,10 @@ export const DatePickerField = React.memo(function DatePickerField({
                     type="button"
                     data-testid="datepicker-year-btn"
                     onClick={() => setViewMode('years')}
-                    className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-[var(--app-accent)]/50 bg-[var(--app-accent-soft)] px-2.5 font-mono-tabular text-xs font-semibold text-[var(--app-text)] transition-colors"
+                    className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-transparent bg-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text)] transition-colors hover:bg-[var(--app-surface-hover)]"
                   >
                     <span>{cursor.year}</span>
-                    <ChevronDown className="h-3 w-3 shrink-0 text-[var(--app-accent-text)]" />
+                    <ChevronDown className="h-3 w-3 shrink-0 text-[var(--app-text-muted)]" />
                   </button>
                 )}
 
@@ -430,7 +430,7 @@ export const DatePickerField = React.memo(function DatePickerField({
                     type="button"
                     data-testid="datepicker-decade-btn"
                     onClick={() => setViewMode('days')}
-                    className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-[var(--app-accent)]/50 bg-[var(--app-accent-soft)] px-2.5 font-mono-tabular text-xs font-semibold text-[var(--app-text)] transition-colors"
+                    className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-transparent bg-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text)] transition-colors hover:bg-[var(--app-surface-hover)]"
                   >
                     <span>
                       {yearBlockStart} - {yearBlockStart + 11}

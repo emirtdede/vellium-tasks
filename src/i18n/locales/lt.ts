@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} eilutės",
   "generalSpellcheckTitle": "Rašybos tikrinimas",
   "generalSpellcheckDesc": "Pabraukti klaidingai parašytus žodžius renkant užduočių pavadinimus ir pastabas.",
+  "overdue": "Pradelstos",
+  "navLayoutSectionTitle": "Naršymas ir šoninė juosta",
+  "navLayoutModeLabel": "Naršymo išdėstymas",
+  "navLayoutSidebar": "Klasikinė šoninė juosta",
+  "navLayoutTabsTopBar": "Skirtukai viršutinėje juostoje (kategorijos šoninėje juostoje)",
+  "navLayoutCategoriesTopBar": "Kategorijos viršutinėje juostoje (skirtukai šoninėje juostoje)",
+  "searchBarModeLabel": "Paieškos mygtuko vieta",
+  "searchBarModeSidebar": "Paieškos laukas šoninėje juostoje",
+  "searchBarModeTopBar": "Piktogramos mygtukas viršutinėje juostoje (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Matomi meniu elementai",
+  "sidebarVisibleItemsDesc": "Pasirinkite, kurios skiltys rodomos šoninėje juostoje ir naršymo skirtukuose.",
+  "clearCategoryScope": "Visos kategorijos",
+  "clearCategoryScopeTooltip": "Išvalyti kategorijos filtrą",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

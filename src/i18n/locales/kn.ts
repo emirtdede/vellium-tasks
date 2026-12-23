@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} ಸಾಲುಗಳು",
   "generalSpellcheckTitle": "ಕಾಗುಣಿತ ಪರಿಶೀಲನೆ",
   "generalSpellcheckDesc": "ಕಾರ್ಯದ ಶೀರ್ಷಿಕೆಗಳು ಮತ್ತು ಟಿಪ್ಪಣಿಗಳನ್ನು ಟೈಪ್ ಮಾಡುವಾಗ ತಪ್ಪಾದ ಪದಗಳ ಕೆಳಗೆ ಗೆರೆ ಎಳೆಯಿರಿ.",
+  "overdue": "ಅವಧಿ ಮೀರಿದೆ",
+  "navLayoutSectionTitle": "ನ್ಯಾವಿಗೇಷನ್ ಮತ್ತು ಸೈಡ್‌ಬಾರ್",
+  "navLayoutModeLabel": "ನ್ಯಾವಿಗೇಷನ್ ವಿನ್ಯಾಸ",
+  "navLayoutSidebar": "ಕ್ಲಾಸಿಕ್ ಸೈಡ್‌ಬಾರ್",
+  "navLayoutTabsTopBar": "ಮೇಲಿನ ಪಟ್ಟಿಯಲ್ಲಿ ಟ್ಯಾಬ್‌ಗಳು (ಸೈಡ್‌ಬಾರ್‌ನಲ್ಲಿ ವರ್ಗಗಳು)",
+  "navLayoutCategoriesTopBar": "ಮೇಲಿನ ಪಟ್ಟಿಯಲ್ಲಿ ವರ್ಗಗಳು (ಸೈಡ್‌ಬಾರ್‌ನಲ್ಲಿ ಟ್ಯಾಬ್‌ಗಳು)",
+  "searchBarModeLabel": "ಹುಡುಕಾಟ ಬಟನ್ ಸ್ಥಳ",
+  "searchBarModeSidebar": "ಸೈಡ್‌ಬಾರ್‌ನಲ್ಲಿ ಹುಡುಕಾಟ ಪೆಟ್ಟಿಗೆ",
+  "searchBarModeTopBar": "ಮೇಲಿನ ಪಟ್ಟಿಯಲ್ಲಿ ಐಕಾನ್ ಬಟನ್ (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "ಗೋಚರಿಸುವ ಮೆನು ಅಂಶಗಳು",
+  "sidebarVisibleItemsDesc": "ಸೈಡ್‌ಬಾರ್ ಮತ್ತು ನ್ಯಾವಿಗೇಷನ್ ಟ್ಯಾಬ್‌ಗಳಲ್ಲಿ ಯಾವ ವಿಭಾಗಗಳು ಕಾಣಿಸಬೇಕೆಂದು ಆಯ್ಕೆಮಾಡಿ.",
+  "clearCategoryScope": "ಎಲ್ಲಾ ವರ್ಗಗಳು",
+  "clearCategoryScopeTooltip": "ವರ್ಗ ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

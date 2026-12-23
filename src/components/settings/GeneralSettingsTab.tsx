@@ -1,4 +1,16 @@
-import { AlignLeft, Check, Flag, LayoutList, Palette, RotateCcw, Sliders, X } from 'lucide-react';
+import {
+  AlignLeft,
+  Check,
+  Eye,
+  EyeOff,
+  Flag,
+  LayoutList,
+  Palette,
+  PanelLeft,
+  RotateCcw,
+  Sliders,
+  X,
+} from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 import { useI18n } from '../../i18n/I18nContext';
@@ -7,8 +19,11 @@ import type {
   DefaultStartupView,
   LayoutMode,
   ListDensity,
+  NavLayoutMode,
   Priority,
   PriorityColors,
+  SearchBarMode,
+  SidebarHideableItem,
   TaskNoteLinesOption,
   TaskTitleLinesOption,
 } from '../../types';
@@ -27,6 +42,9 @@ import { SettingsTabHeader } from './SettingsTabHeader';
 interface GeneralSettingsTabProps {
   listDensity: ListDensity;
   showMenuCounts: boolean;
+  searchBarMode?: SearchBarMode;
+  navLayoutMode?: NavLayoutMode;
+  hiddenSidebarItems?: SidebarHideableItem[];
   defaultStartupView: DefaultStartupView;
   defaultLayoutMode: LayoutMode;
   defaultPriority: Priority;
@@ -37,6 +55,9 @@ interface GeneralSettingsTabProps {
   spellcheckEnabled?: boolean;
   onChangeListDensity: (density: ListDensity) => void;
   onToggleShowMenuCounts: (enabled: boolean) => void;
+  onChangeSearchBarMode?: (mode: SearchBarMode) => void;
+  onChangeNavLayoutMode?: (mode: NavLayoutMode) => void;
+  onToggleSidebarItemVisibility?: (item: SidebarHideableItem) => void;
   onChangeDefaultStartupView: (view: DefaultStartupView) => void;
   onChangeDefaultLayoutMode: (mode: LayoutMode) => void;
   onChangeDefaultPriority: (prio: Priority) => void;
@@ -54,6 +75,9 @@ const PRIORITY_LEVEL_ORDER: readonly Priority[] = ['high', 'normal', 'low'] as c
 export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
   listDensity,
   showMenuCounts,
+  searchBarMode = 'sidebar',
+  navLayoutMode = 'sidebar',
+  hiddenSidebarItems = [],
   defaultStartupView,
   defaultLayoutMode,
   defaultPriority,
@@ -64,6 +88,9 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
   spellcheckEnabled = true,
   onChangeListDensity,
   onToggleShowMenuCounts,
+  onChangeSearchBarMode,
+  onChangeNavLayoutMode,
+  onToggleSidebarItemVisibility,
   onChangeDefaultStartupView,
   onChangeDefaultLayoutMode,
   onChangeDefaultPriority,
@@ -199,6 +226,109 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
         </div>
       </section>
 
+      {/* Card 1.25: Navigation Layout, Search Placement & Visible Sidebar Items */}
+      <section
+        aria-label={t.navLayoutSectionTitle}
+        data-setting-id="general-navigation"
+        data-testid="general-navigation-card"
+        className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] divide-y divide-[var(--app-border)]"
+      >
+        <div className="p-4 sm:p-5 space-y-4">
+          <div className="flex items-center gap-2">
+            <PanelLeft className="h-4 w-4 text-[var(--app-accent-text)] shrink-0" />
+            <h3 className="text-sm font-semibold text-[var(--app-text)]">
+              {t.navLayoutSectionTitle}
+            </h3>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 @[460px]:grid-cols-2">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="general-nav-layout-mode"
+                className="block text-xs font-medium text-[var(--app-text-muted)]"
+              >
+                {t.navLayoutModeLabel}
+              </label>
+              <SelectField
+                id="general-nav-layout-mode"
+                data-testid="general-nav-layout-mode-select"
+                value={navLayoutMode}
+                onChange={(e) => onChangeNavLayoutMode?.(e.target.value as NavLayoutMode)}
+                wrapperClassName="w-full"
+              >
+                <option value="sidebar">{t.navLayoutSidebar}</option>
+                <option value="tabs-topbar">{t.navLayoutTabsTopBar}</option>
+                <option value="categories-topbar">{t.navLayoutCategoriesTopBar}</option>
+              </SelectField>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="general-search-bar-mode"
+                className="block text-xs font-medium text-[var(--app-text-muted)]"
+              >
+                {t.searchBarModeLabel}
+              </label>
+              <SelectField
+                id="general-search-bar-mode"
+                data-testid="general-search-bar-mode-select"
+                value={searchBarMode}
+                onChange={(e) => onChangeSearchBarMode?.(e.target.value as SearchBarMode)}
+                wrapperClassName="w-full"
+              >
+                <option value="sidebar">{t.searchBarModeSidebar}</option>
+                <option value="topbar">{t.searchBarModeTopBar}</option>
+              </SelectField>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-4 sm:px-5 space-y-3">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-[var(--app-text)]">
+              {t.sidebarVisibleItemsTitle}
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">
+              {t.sidebarVisibleItemsDesc}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                { id: 'today' as SidebarHideableItem, label: t.today },
+                { id: 'overdue' as SidebarHideableItem, label: t.overdue },
+                { id: 'important' as SidebarHideableItem, label: t.important },
+                { id: 'completed' as SidebarHideableItem, label: t.completed },
+                { id: 'categories' as SidebarHideableItem, label: t.categories },
+              ] as const
+            ).map(({ id, label }) => {
+              const visible = !hiddenSidebarItems.includes(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  data-testid={`sidebar-visibility-${id}`}
+                  aria-pressed={visible}
+                  onClick={() => onToggleSidebarItemVisibility?.(id)}
+                  className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
+                    visible
+                      ? 'border-[color-mix(in_srgb,var(--app-accent)_48%,var(--app-border))] bg-[var(--app-accent-soft)] text-[var(--app-text)]'
+                      : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-muted)] opacity-75 hover:opacity-100'
+                  }`}
+                >
+                  {visible ? (
+                    <Eye className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+                  ) : (
+                    <EyeOff className="h-3.5 w-3.5 shrink-0 text-[var(--app-text-muted)]" />
+                  )}
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Card 1.5: Task Text, Note Preview Lines & Spell Check */}
       <section
         aria-label={t.generalTextDisplayTitle}
@@ -311,6 +441,7 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
             >
               <option value="all">{t.allTasks}</option>
               <option value="today">{t.today}</option>
+              <option value="overdue">{t.overdue}</option>
               <option value="important">{t.important}</option>
             </SelectField>
           </div>

@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} setir",
   "generalSpellcheckTitle": "Ýazuw barlagy",
   "generalSpellcheckDesc": "Iş atlaryny we bellikleri ýazanyňyzda ýalňyş ýazylan sözleriň aşagyny çyzyň.",
+  "overdue": "Möhleti geçen",
+  "navLayoutSectionTitle": "Nawigasiýa we gapdal panel",
+  "navLayoutModeLabel": "Nawigasiýa ýerleşişi",
+  "navLayoutSidebar": "Klasiki gapdal panel",
+  "navLayoutTabsTopBar": "Ýokarky paneldäki goýmalar (kategoriýalar gapdal panelde)",
+  "navLayoutCategoriesTopBar": "Ýokarky paneldäki kategoriýalar (goýmalar gapdal panelde)",
+  "searchBarModeLabel": "Gözleg düwmesiniň ýerleşýän ýeri",
+  "searchBarModeSidebar": "Gapdal paneldäki gözleg gutusy",
+  "searchBarModeTopBar": "Ýokarky paneldäki nyşan düwmesi (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Görünýän menýu elementleri",
+  "sidebarVisibleItemsDesc": "Gapdal panelde we nawigasiýa goýmalarynda haýsy bölümleriň görkeziljekdigini saýlaň.",
+  "clearCategoryScope": "Ähli kategoriýalar",
+  "clearCategoryScopeTooltip": "Kategoriýa süzgüjini arassala",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

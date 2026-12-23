@@ -900,7 +900,20 @@ export const dict: UiDictionary = {
   "generalLinesOne": "1 lína",
   "generalLinesCount": "{n} línur",
   "generalSpellcheckTitle": "Stafsetningarathugun",
-  "generalSpellcheckDesc": "Undirstrikaðu rangt stafsett orð á meðan þú skrifar heiti og athugasemdir verkefna."
+  "generalSpellcheckDesc": "Undirstrikaðu rangt stafsett orð á meðan þú skrifar heiti og athugasemdir verkefna.",
+  "overdue": "Seint",
+  "navLayoutSectionTitle": "Leiðsögn og hliðarstika",
+  "navLayoutModeLabel": "Uppsetning leiðsagnar",
+  "navLayoutSidebar": "Hefðbundin hliðarstika",
+  "navLayoutTabsTopBar": "Flipar í efri stiku (flokkar í hliðarstiku)",
+  "navLayoutCategoriesTopBar": "Flokkar í efri stiku (flipar í hliðarstiku)",
+  "searchBarModeLabel": "Staðsetning leitarhnapps",
+  "searchBarModeSidebar": "Leitarreitur í hliðarstiku",
+  "searchBarModeTopBar": "Táknhnappur í efri stiku (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Sýnileg valmyndaratriði",
+  "sidebarVisibleItemsDesc": "Veldu hvaða hlutar birtast í hliðarstikunni og í leiðsagnarflipunum.",
+  "clearCategoryScope": "Allir flokkar",
+  "clearCategoryScopeTooltip": "Hreinsa flokkasíu"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

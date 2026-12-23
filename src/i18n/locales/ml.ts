@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} വരികൾ",
   "generalSpellcheckTitle": "അക്ഷരത്തെറ്റ് പരിശോധന",
   "generalSpellcheckDesc": "ചുമതലയുടെ ശീർഷകങ്ങളും കുറിപ്പുകളും ടൈപ്പ് ചെയ്യുമ്പോൾ അക്ഷരത്തെറ്റുള്ള വാക്കുകൾക്ക് അടിവരയിടുക.",
+  "overdue": "കാലാവധി കഴിഞ്ഞവ",
+  "navLayoutSectionTitle": "നാവിഗേഷനും സൈഡ്ബാറും",
+  "navLayoutModeLabel": "നാവിഗേഷൻ ലേഔട്ട്",
+  "navLayoutSidebar": "ക്ലാസിക് സൈഡ്ബാർ",
+  "navLayoutTabsTopBar": "മുകളിലെ ബാറിൽ ടാബുകൾ (സൈഡ്ബാറിൽ വിഭാഗങ്ങൾ)",
+  "navLayoutCategoriesTopBar": "മുകളിലെ ബാറിൽ വിഭാഗങ്ങൾ (സൈഡ്ബാറിൽ ടാബുകൾ)",
+  "searchBarModeLabel": "തിരയൽ ബട്ടൺ സ്ഥാനം",
+  "searchBarModeSidebar": "സൈഡ്ബാറിൽ തിരയൽ ബോക്സ്",
+  "searchBarModeTopBar": "മുകളിലെ ബാറിൽ ഐക്കൺ ബട്ടൺ (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "ദൃശ്യമായ മെനു ഇനങ്ങൾ",
+  "sidebarVisibleItemsDesc": "സൈഡ്ബാറിലും നാവിഗേഷൻ ടാബുകളിലും ഏതൊക്കെ ഭാഗങ്ങൾ കാണിക്കണമെന്ന് തിരഞ്ഞെടുക്കുക.",
+  "clearCategoryScope": "എല്ലാ വിഭാഗങ്ങളും",
+  "clearCategoryScopeTooltip": "വിഭാഗ ഫിൽട്ടർ മായ്ക്കുക",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

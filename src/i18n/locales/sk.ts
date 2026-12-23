@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} riadky",
   "generalSpellcheckTitle": "Kontrola pravopisu",
   "generalSpellcheckDesc": "Podčiarkovať nesprávne napísané slová pri písaní názvov úloh a poznámok.",
+  "overdue": "Po termíne",
+  "navLayoutSectionTitle": "Navigácia a bočný panel",
+  "navLayoutModeLabel": "Rozloženie navigácie",
+  "navLayoutSidebar": "Klasický bočný panel",
+  "navLayoutTabsTopBar": "Karty v hornej lište (kategórie na bočnom paneli)",
+  "navLayoutCategoriesTopBar": "Kategórie v hornej lište (karty na bočnom paneli)",
+  "searchBarModeLabel": "Umiestnenie tlačidla vyhľadávania",
+  "searchBarModeSidebar": "Vyhľadávacie pole na bočnom paneli",
+  "searchBarModeTopBar": "Tlačidlo s ikonou v hornej lište (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Viditeľné položky ponuky",
+  "sidebarVisibleItemsDesc": "Vyberte, ktoré sekcie sa zobrazia na bočnom paneli a na kartách navigácie.",
+  "clearCategoryScope": "Všetky kategórie",
+  "clearCategoryScopeTooltip": "Vymazať filter kategórií",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

@@ -900,7 +900,20 @@ export const dict: UiDictionary = {
   "generalLinesOne": "1 લીટી",
   "generalLinesCount": "{n} લીટીઓ",
   "generalSpellcheckTitle": "જોડણી તપાસ",
-  "generalSpellcheckDesc": "કાર્યના શીર્ષકો અને નોંધો લખતી વખતે ખોટી જોડણીવાળા શબ્દો નીચે રેખા દોરો."
+  "generalSpellcheckDesc": "કાર્યના શીર્ષકો અને નોંધો લખતી વખતે ખોટી જોડણીવાળા શબ્દો નીચે રેખા દોરો.",
+  "overdue": "મુદત વીતેલા",
+  "navLayoutSectionTitle": "નેવિગેશન અને સાઇડબાર",
+  "navLayoutModeLabel": "નેવિગેશન લેઆઉટ",
+  "navLayoutSidebar": "ક્લાસિક સાઇડબાર",
+  "navLayoutTabsTopBar": "ઉપલા બારમાં ટૅબ્સ (સાઇડબારમાં શ્રેણીઓ)",
+  "navLayoutCategoriesTopBar": "ઉપલા બારમાં શ્રેણીઓ (સાઇડબારમાં ટૅબ્સ)",
+  "searchBarModeLabel": "શોધ બટનનું સ્થાન",
+  "searchBarModeSidebar": "સાઇડબારમાં શોધ બૉક્સ",
+  "searchBarModeTopBar": "ઉપલા બારમાં આઇકન બટન (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "દૃશ્યમાન મેનુ આઇટમ્સ",
+  "sidebarVisibleItemsDesc": "સાઇડબાર અને નેવિગેશન ટૅબ્સમાં કયા વિભાગો દેખાય તે પસંદ કરો.",
+  "clearCategoryScope": "બધી શ્રેણીઓ",
+  "clearCategoryScopeTooltip": "શ્રેણી ફિલ્ટર સાફ કરો"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

@@ -35,6 +35,7 @@ export interface WorkspaceClipboardState {
 
 export interface NavHistoryEntry {
   activeView: ActiveView;
+  scopedCategoryId: string | null;
   layoutMode: LayoutMode;
 }
 
@@ -42,6 +43,7 @@ export type ExternalLinkModalVariant = 'github' | 'sponsor' | null;
 
 export interface WorkspaceUiState {
   activeView: ActiveView;
+  scopedCategoryId: string | null;
   layoutMode: LayoutMode;
   navHistory: NavHistoryEntry[];
   navIndex: number;
@@ -70,6 +72,8 @@ export interface WorkspaceUiState {
 
 export interface WorkspaceUiStore extends SelectorStore<WorkspaceUiState> {
   setActiveView: (view: ActiveView | ((prev: ActiveView) => ActiveView)) => void;
+  setScopedCategoryId: (categoryId: string | null) => void;
+  clearCategoryScope: () => void;
   setLayoutMode: (mode: LayoutMode) => void;
   goBack: () => boolean;
   goForward: () => boolean;
@@ -116,13 +120,23 @@ function pushNavEntry(
   state: WorkspaceUiState,
   nextView: ActiveView,
   nextLayout: LayoutMode,
+  nextScopedCategoryId: string | null = state.scopedCategoryId,
 ): { navHistory: NavHistoryEntry[]; navIndex: number } {
   const current = state.navHistory[state.navIndex];
-  if (current && isSameView(current.activeView, nextView) && current.layoutMode === nextLayout) {
+  if (
+    current &&
+    isSameView(current.activeView, nextView) &&
+    current.scopedCategoryId === nextScopedCategoryId &&
+    current.layoutMode === nextLayout
+  ) {
     return { navHistory: state.navHistory, navIndex: state.navIndex };
   }
   const truncated = state.navHistory.slice(0, state.navIndex + 1);
-  truncated.push({ activeView: nextView, layoutMode: nextLayout });
+  truncated.push({
+    activeView: nextView,
+    scopedCategoryId: nextScopedCategoryId,
+    layoutMode: nextLayout,
+  });
   const capped =
     truncated.length > MAX_NAV_HISTORY
       ? truncated.slice(truncated.length - MAX_NAV_HISTORY)
@@ -133,10 +147,12 @@ function pushNavEntry(
 function getInitialWorkspaceUiState(): WorkspaceUiState {
   const initialEntry: NavHistoryEntry = {
     activeView: { type: 'smart', id: 'all' },
+    scopedCategoryId: null,
     layoutMode: 'list',
   };
   return {
     activeView: initialEntry.activeView,
+    scopedCategoryId: null,
     layoutMode: initialEntry.layoutMode,
     navHistory: [initialEntry],
     navIndex: 0,
@@ -169,19 +185,51 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
 
   const setActiveView = (view: ActiveView | ((prev: ActiveView) => ActiveView)) => {
     const cur = base.getState();
-    const next = typeof view === 'function' ? view(cur.activeView) : view;
-    const hist = pushNavEntry(cur, next, cur.layoutMode);
+    const rawNext = typeof view === 'function' ? view(cur.activeView) : view;
+    const nextView: ActiveView =
+      rawNext.type === 'category'
+        ? cur.activeView.type === 'smart'
+          ? cur.activeView
+          : { type: 'smart', id: 'all' }
+        : rawNext;
+    const nextScope = rawNext.type === 'category' ? rawNext.id : cur.scopedCategoryId;
+    const hist = pushNavEntry(cur, nextView, cur.layoutMode, nextScope);
     base.patchState({
-      activeView: next,
+      activeView: nextView,
+      scopedCategoryId: nextScope,
       ...hist,
       selectedTodoIds: EMPTY_TODO_IDS,
       selectionAnchorId: null,
     });
   };
 
+  const setScopedCategoryId = (categoryId: string | null) => {
+    const cur = base.getState();
+    const nextView: ActiveView =
+      cur.activeView.type === 'smart' ? cur.activeView : { type: 'smart', id: 'all' };
+    if (cur.scopedCategoryId === categoryId && isSameView(cur.activeView, nextView)) {
+      return;
+    }
+    const hist = pushNavEntry(cur, nextView, cur.layoutMode, categoryId);
+    base.patchState({
+      isSettingsOpen: false,
+      activeView: nextView,
+      scopedCategoryId: categoryId,
+      ...hist,
+      statusFilter: 'all',
+      tagFilter: null,
+      selectedTodoIds: EMPTY_TODO_IDS,
+      selectionAnchorId: null,
+    });
+  };
+
+  const clearCategoryScope = () => {
+    setScopedCategoryId(null);
+  };
+
   const setLayoutMode = (layoutMode: LayoutMode) => {
     const cur = base.getState();
-    const hist = pushNavEntry(cur, cur.activeView, layoutMode);
+    const hist = pushNavEntry(cur, cur.activeView, layoutMode, cur.scopedCategoryId);
     base.patchState({ layoutMode, ...hist });
   };
 
@@ -193,6 +241,7 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
     if (!entry) return false;
     base.patchState({
       activeView: entry.activeView,
+      scopedCategoryId: entry.scopedCategoryId,
       layoutMode: entry.layoutMode,
       navIndex: targetIdx,
       isSettingsOpen: false,
@@ -210,6 +259,7 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
     if (!entry) return false;
     base.patchState({
       activeView: entry.activeView,
+      scopedCategoryId: entry.scopedCategoryId,
       layoutMode: entry.layoutMode,
       navIndex: targetIdx,
       isSettingsOpen: false,
@@ -345,7 +395,24 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
 
   const selectView = (view: ActiveView) => {
     const cur = base.getState();
-    const hist = pushNavEntry(cur, view, cur.layoutMode);
+    if (view.type === 'category') {
+      const nextScope = cur.scopedCategoryId === view.id ? null : view.id;
+      const smartView: ActiveView =
+        cur.activeView.type === 'smart' ? cur.activeView : { type: 'smart', id: 'all' };
+      const hist = pushNavEntry(cur, smartView, cur.layoutMode, nextScope);
+      base.patchState({
+        isSettingsOpen: false,
+        activeView: smartView,
+        scopedCategoryId: nextScope,
+        ...hist,
+        statusFilter: 'all',
+        tagFilter: null,
+        selectedTodoIds: EMPTY_TODO_IDS,
+        selectionAnchorId: null,
+      });
+      return;
+    }
+    const hist = pushNavEntry(cur, view, cur.layoutMode, cur.scopedCategoryId);
     base.patchState({
       isSettingsOpen: false,
       activeView: view,
@@ -370,6 +437,7 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
   const resetNavigationForRestore = () => {
     const entry: NavHistoryEntry = {
       activeView: { type: 'smart', id: 'all' },
+      scopedCategoryId: null,
       layoutMode: 'list',
     };
     base.patchState({
@@ -384,6 +452,7 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
       isDateFilterOpen: false,
       statusFilter: 'all',
       activeView: entry.activeView,
+      scopedCategoryId: null,
       layoutMode: entry.layoutMode,
       navHistory: [entry],
       navIndex: 0,
@@ -404,6 +473,8 @@ export function createWorkspaceUiStore(): WorkspaceUiStore {
   return {
     ...base,
     setActiveView,
+    setScopedCategoryId,
+    clearCategoryScope,
     setLayoutMode,
     goBack,
     goForward,

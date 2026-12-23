@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} linya",
   "generalSpellcheckTitle": "Pagsusuri ng baybay",
   "generalSpellcheckDesc": "Salungguhitan ang mga maling baybay na salita habang nagta-type ng mga pamagat at tala ng gawain.",
+  "overdue": "Lampas sa Takda",
+  "navLayoutSectionTitle": "Nabigasyon at Gilid na Panel",
+  "navLayoutModeLabel": "Ayos ng nabigasyon",
+  "navLayoutSidebar": "Klasikong gilid na panel",
+  "navLayoutTabsTopBar": "Mga tab sa itaas na hanay (mga kategorya sa gilid na panel)",
+  "navLayoutCategoriesTopBar": "Mga kategorya sa itaas na hanay (mga tab sa gilid na panel)",
+  "searchBarModeLabel": "Lokasyon ng pindutan ng paghahanap",
+  "searchBarModeSidebar": "Kahon ng paghahanap sa gilid na panel",
+  "searchBarModeTopBar": "Pindutang may simbolo sa itaas na hanay (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Mga nakikitang bahagi ng menu",
+  "sidebarVisibleItemsDesc": "Piliin kung aling mga seksyon ang lilitaw sa gilid na panel at mga tab ng nabigasyon.",
+  "clearCategoryScope": "Lahat ng kategorya",
+  "clearCategoryScopeTooltip": "Alisin ang panala ng kategorya",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

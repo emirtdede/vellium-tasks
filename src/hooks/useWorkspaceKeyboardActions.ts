@@ -9,6 +9,7 @@ interface UseWorkspaceKeyboardActionsOptions {
   visibleTodos: Todo[];
   allTodosRef: RefObject<Todo[]>;
   activeView: ActiveView;
+  scopedCategoryId?: string | null;
   todayStr: string;
   selectedTodoId: string | null;
   selectedTodoIds: string[];
@@ -62,6 +63,7 @@ export function useWorkspaceKeyboardActions({
   visibleTodos,
   allTodosRef,
   activeView,
+  scopedCategoryId = null,
   todayStr,
   selectedTodoId,
   selectedTodoIds,
@@ -191,7 +193,8 @@ export function useWorkspaceKeyboardActions({
     clipboardOpInFlightRef.current = true;
     try {
       const clip = workspaceUiStore.getState().clipboard;
-      const targetCategoryId = activeView.type === 'category' ? activeView.id : null;
+      const targetCategoryId =
+        scopedCategoryId ?? (activeView.type === 'category' ? activeView.id : null);
       const isTodayView = activeView.type === 'smart' && activeView.id === 'today';
       const isImportantView = activeView.type === 'smart' && activeView.id === 'important';
       const isCompletedView = activeView.type === 'smart' && activeView.id === 'completed';
@@ -206,7 +209,7 @@ export function useWorkspaceKeyboardActions({
             let moved = 0;
             for (const id of movableIds) {
               const patch: TodoPatch = {};
-              if (activeView.type === 'category') {
+              if (targetCategoryId !== null) {
                 patch.categoryId = targetCategoryId;
               } else if (isTodayView) {
                 patch.dueDate = todayStr;
@@ -244,7 +247,7 @@ export function useWorkspaceKeyboardActions({
               dueDate: isTodayView ? todayStr : src.dueDate,
               dueTime: src.dueTime ?? null,
               tags: src.tags ? [...src.tags] : undefined,
-              categoryId: activeView.type === 'category' ? targetCategoryId : src.categoryId,
+              categoryId: targetCategoryId !== null ? targetCategoryId : src.categoryId,
               important: isImportantView ? true : src.important,
               pinned: src.pinned,
               subtasks: src.subtasks.map((s) => ({ title: s.title, completed: s.completed })),
@@ -293,7 +296,16 @@ export function useWorkspaceKeyboardActions({
     } finally {
       clipboardOpInFlightRef.current = false;
     }
-  }, [activeView, allTodosRef, onAddTodo, onShowInfoToast, onUpdateTodo, tRef, todayStr]);
+  }, [
+    activeView,
+    allTodosRef,
+    onAddTodo,
+    onShowInfoToast,
+    onUpdateTodo,
+    scopedCategoryId,
+    tRef,
+    todayStr,
+  ]);
 
   const deleteSelected = useCallback(async () => {
     const targets = resolveActiveTargets();

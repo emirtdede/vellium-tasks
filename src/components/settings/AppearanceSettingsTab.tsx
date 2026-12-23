@@ -486,7 +486,7 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
           </div>
         </div>
 
-        {/* 19 Preset Colors (Merged Monochrome + 18 Palette Colors) + 2-Col Custom Color Slot */}
+        {/* 19 Preset Colors (Merged Monochrome + 18 Palette Colors) + Matching 1-Col Custom Color Slot */}
         <div className="grid grid-cols-2 gap-2 @[520px]:grid-cols-3">
           {THEME_COLOR_PRESETS.map((preset) => {
             const tid = `palette-${preset.id}` as ThemeId;
@@ -530,7 +530,7 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
             );
           })}
 
-          {/* Final 2-col Slot: Custom Color (completes the 3-column grid evenly: 19 + 2 = 21) */}
+          {/* Custom Color Slot (same 1-column size as every preset color button) */}
           <button
             type="button"
             data-testid="theme-custom-btn"
@@ -539,7 +539,7 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
               onChangeThemeId('custom');
               setThemeGradientOpen(false);
             }}
-            className={`${STD_TILE_CLS} @[520px]:col-span-2 ${
+            className={`${STD_TILE_CLS} ${
               isCustomTheme
                 ? ACTIVE_BTN_CLS
                 : 'border-dashed border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow'

@@ -900,7 +900,20 @@ export const dict: UiDictionary = {
   "generalLinesOne": "1 خط",
   "generalLinesCount": "{n} خط",
   "generalSpellcheckTitle": "بررسی املا",
-  "generalSpellcheckDesc": "کشیدن خط زیر واژه‌های نادرست هنگام نوشتن عنوان و یادداشت کارها."
+  "generalSpellcheckDesc": "کشیدن خط زیر واژه‌های نادرست هنگام نوشتن عنوان و یادداشت کارها.",
+  "overdue": "گذشته از موعد",
+  "navLayoutSectionTitle": "ناوبری و نوار کناری",
+  "navLayoutModeLabel": "چیدمان ناوبری",
+  "navLayoutSidebar": "نوار کناری کلاسیک",
+  "navLayoutTabsTopBar": "زبانه‌ها در نوار بالا (دسته‌بندی‌ها در نوار کناری)",
+  "navLayoutCategoriesTopBar": "دسته‌بندی‌ها در نوار بالا (زبانه‌ها در نوار کناری)",
+  "searchBarModeLabel": "مکان دکمه جست‌وجو",
+  "searchBarModeSidebar": "کادر جست‌وجو در نوار کناری",
+  "searchBarModeTopBar": "دکمه نماد در نوار بالا (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "موارد قابل مشاهده منو",
+  "sidebarVisibleItemsDesc": "انتخاب کنید کدام بخش‌ها در نوار کناری و زبانه‌های ناوبری نمایش داده شوند.",
+  "clearCategoryScope": "همه دسته‌بندی‌ها",
+  "clearCategoryScopeTooltip": "پاک کردن فیلتر دسته‌بندی"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

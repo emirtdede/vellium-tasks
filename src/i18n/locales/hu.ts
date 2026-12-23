@@ -900,7 +900,20 @@ export const dict: UiDictionary = {
   "generalLinesOne": "1 sor",
   "generalLinesCount": "{n} sor",
   "generalSpellcheckTitle": "Helyesírás-ellenőrzés",
-  "generalSpellcheckDesc": "Húzza alá az elírt szavakat a feladatok címeinek és jegyzeteinek gépelése közben."
+  "generalSpellcheckDesc": "Húzza alá az elírt szavakat a feladatok címeinek és jegyzeteinek gépelése közben.",
+  "overdue": "Lejárt",
+  "navLayoutSectionTitle": "Navigáció és oldalsáv",
+  "navLayoutModeLabel": "Navigációs elrendezés",
+  "navLayoutSidebar": "Klasszikus oldalsáv",
+  "navLayoutTabsTopBar": "Fülek a felső sávban (kategóriák az oldalsávban)",
+  "navLayoutCategoriesTopBar": "Kategóriák a felső sávban (fülek az oldalsávban)",
+  "searchBarModeLabel": "Keresés gomb helye",
+  "searchBarModeSidebar": "Keresőmező az oldalsávban",
+  "searchBarModeTopBar": "Ikongomb a felső sávban (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Látható menüpontok",
+  "sidebarVisibleItemsDesc": "Válassza ki, mely szakaszok jelenjenek meg az oldalsávban és a navigációs füleken.",
+  "clearCategoryScope": "Összes kategória",
+  "clearCategoryScopeTooltip": "Kategóriaszűrő törlése"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

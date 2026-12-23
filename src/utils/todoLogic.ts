@@ -247,12 +247,24 @@ export function formatTodoDateSchedule(
   };
 }
 
+export function isTodoOverdue(
+  todo: Pick<Todo, 'completed' | 'startDate' | 'dueDate'>,
+  todayStr: string,
+): boolean {
+  if (todo.completed) return false;
+  const { dueDate } = normalizeDateRange(todo.startDate, todo.dueDate);
+  return dueDate !== null && dueDate < todayStr;
+}
+
 export function isTodoScheduledForToday(
   todo: Pick<Todo, 'startDate' | 'dueDate'>,
   todayStr: string,
 ): boolean {
   const { startDate, dueDate } = normalizeDateRange(todo.startDate, todo.dueDate);
-  if (dueDate !== null && dueDate <= todayStr) {
+  if (dueDate !== null && dueDate < todayStr) {
+    return false;
+  }
+  if (dueDate === todayStr) {
     return true;
   }
   if (startDate !== null && startDate <= todayStr && (dueDate === null || dueDate >= todayStr)) {
@@ -309,6 +321,7 @@ export function matchesTodoDateRange(
 export function filterAndSortTodos(params: {
   todos: Todo[];
   activeView: ActiveView;
+  scopedCategoryId?: string | null;
   statusFilter: StatusFilter;
   searchQuery: string;
   sortBy: SortOption;
@@ -321,6 +334,7 @@ export function filterAndSortTodos(params: {
   const {
     todos,
     activeView,
+    scopedCategoryId = null,
     statusFilter,
     searchQuery,
     sortBy,
@@ -337,18 +351,24 @@ export function filterAndSortTodos(params: {
   const qTagStd = qStd.startsWith('#') ? qStd.slice(1) : qStd;
   const normalizedTagFilterTr = tagFilter ? normalizeTurkish(tagFilter) : null;
   const normalizedTagFilterStd = tagFilter ? tagFilter.trim().toLowerCase() : null;
+  const effectiveCategoryId =
+    scopedCategoryId ?? (activeView.type === 'category' ? activeView.id : null);
 
   const filtered = todos.filter((todo) => {
+    if (effectiveCategoryId !== null && todo.categoryId !== effectiveCategoryId) {
+      return false;
+    }
+
     if (activeView.type === 'smart') {
       if (activeView.id === 'today') {
         if (!isTodoScheduledForToday(todo, todayStr)) return false;
+      } else if (activeView.id === 'overdue') {
+        if (!isTodoOverdue(todo, todayStr)) return false;
       } else if (activeView.id === 'important') {
         if (!todo.important) return false;
       } else if (activeView.id === 'completed') {
         if (!todo.completed) return false;
       }
-    } else {
-      if (todo.categoryId !== activeView.id) return false;
     }
 
     if (!(activeView.type === 'smart' && activeView.id === 'completed')) {
@@ -439,6 +459,7 @@ export function computeViewCounts(
   todos: Todo[],
   categories: Category[],
   todayStr: string = getLocalDateString(),
+  scopedCategoryId: string | null = null,
 ): {
   smart: Record<SmartView, number>;
   categories: Record<string, number>;
@@ -446,6 +467,7 @@ export function computeViewCounts(
   const smart: Record<SmartView, number> = {
     all: 0,
     today: 0,
+    overdue: 0,
     important: 0,
     completed: 0,
   };
@@ -456,18 +478,25 @@ export function computeViewCounts(
   }
 
   for (const todo of todos) {
+    if (!todo.completed && todo.categoryId && catCounts[todo.categoryId] !== undefined) {
+      catCounts[todo.categoryId] = (catCounts[todo.categoryId] ?? 0) + 1;
+    }
+
+    if (scopedCategoryId !== null && todo.categoryId !== scopedCategoryId) {
+      continue;
+    }
+
     if (todo.completed) {
       smart.completed += 1;
     } else {
       smart.all += 1;
-      if (isTodoScheduledForToday(todo, todayStr)) {
+      if (isTodoOverdue(todo, todayStr)) {
+        smart.overdue += 1;
+      } else if (isTodoScheduledForToday(todo, todayStr)) {
         smart.today += 1;
       }
       if (todo.important) {
         smart.important += 1;
-      }
-      if (todo.categoryId && catCounts[todo.categoryId] !== undefined) {
-        catCounts[todo.categoryId] = (catCounts[todo.categoryId] ?? 0) + 1;
       }
     }
   }

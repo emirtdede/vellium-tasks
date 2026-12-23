@@ -123,6 +123,9 @@ export function useCategoryAndSubtaskActions({
         categoryUpdateSeqRef.current.delete(id);
         setCategories((prev) => prev.filter((c) => c.id !== id));
         setTrashedCategories((prev) => [trashed, ...prev.filter((c) => c.id !== id)]);
+        if (workspaceUiStore.getState().scopedCategoryId === id) {
+          workspaceUiStore.clearCategoryScope();
+        }
         workspaceUiStore.setActiveView((prev) =>
           prev.type === 'category' && prev.id === id ? { type: 'smart', id: 'all' } : prev,
         );

@@ -1,10 +1,10 @@
-import { Eye, Home, Pencil, Pin, Plus, Trash2 } from 'lucide-react';
+import { Eye, Home, Pencil, Pin, Plus, Trash2, X } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useDelayedFocus } from '../hooks/useDelayedFocus';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useI18n } from '../i18n/I18nContext';
-import { preferencesStore } from '../store/preferencesStore';
+import { preferencesStore, usePreferencesSelector } from '../store/preferencesStore';
 import type { ActiveView, Category, CategoryPatch, SmartView } from '../types';
 import { createClientId } from '../utils/id';
 import { CATEGORY_COLORS } from '../utils/themes';
@@ -15,7 +15,9 @@ import { SidebarBrandAndSearch, SidebarSmartViewsNav } from './sidebar/SidebarSe
 
 interface SidebarProps {
   activeView: ActiveView;
+  scopedCategoryId?: string | null;
   onSelectView: (view: ActiveView) => void;
+  onClearCategoryScope?: () => void;
   categories: Category[];
   counts: {
     smart: Record<SmartView, number>;
@@ -42,7 +44,9 @@ interface SidebarProps {
 
 export const Sidebar = React.memo(function Sidebar({
   activeView,
+  scopedCategoryId = null,
   onSelectView,
+  onClearCategoryScope,
   categories,
   counts,
   isCollapsed,
@@ -64,6 +68,17 @@ export const Sidebar = React.memo(function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const { t } = useI18n();
+  const { searchBarMode, navLayoutMode, hiddenSidebarItems } = usePreferencesSelector((s) => ({
+    searchBarMode: s.searchBarMode,
+    navLayoutMode: s.navLayoutMode,
+    hiddenSidebarItems: s.hiddenSidebarItems,
+  }));
+  const showSearchInSidebar = searchBarMode === 'sidebar';
+  const showSmartViewsInSidebar = navLayoutMode !== 'tabs-topbar';
+  const showCategoriesInSidebar =
+    navLayoutMode !== 'categories-topbar' && !hiddenSidebarItems.includes('categories');
+  const hasAnySidebarContent =
+    showSearchInSidebar || showSmartViewsInSidebar || showCategoriesInSidebar;
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [isCreatingCategory, setIsCreatingCategory] = useState(false);
   const defaultCatHex = CATEGORY_COLORS[1]?.hex ?? '#3b82f6';
@@ -239,105 +254,135 @@ export const Sidebar = React.memo(function Sidebar({
         compact ? 'w-[60px]' : 'w-[200px] lg:w-[224px] xl:w-[248px]'
       }`}
     >
-      <SidebarBrandAndSearch
-        compact={compact}
-        searchQuery={searchQuery}
-        searchInputRef={searchInputRef}
-        onSearchChange={onSearchChange}
-        onOpenCommandPalette={handleOpenCommandPalette}
-      />
+      {showSearchInSidebar && (
+        <SidebarBrandAndSearch
+          compact={compact}
+          searchQuery={searchQuery}
+          searchInputRef={searchInputRef}
+          onSearchChange={onSearchChange}
+          onOpenCommandPalette={handleOpenCommandPalette}
+        />
+      )}
 
       <div className={`flex-1 space-y-4 overflow-y-auto py-2.5 ${compact ? 'px-1.5' : 'px-2.5'}`}>
-        <SidebarSmartViewsNav
-          compact={compact}
-          activeView={activeView}
-          isSettingsOpen={isSettingsOpen}
-          smartCounts={counts.smart}
-          onSelectView={handleSelectAndClose}
-          onSmartViewContextMenu={(e, viewId) =>
-            setSmartContextMenu({ x: e.clientX, y: e.clientY, viewId })
-          }
-        />
-
-        <div className="mx-2 h-px bg-[var(--app-border)]" />
-
-        <section aria-label={t.categories}>
-          {!compact && (
-            <div className="mb-1.5 flex items-center justify-between ps-3 pe-1">
-              <h2 className="font-display text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--app-text-muted)]">
-                {t.categories}
-              </h2>
-              <button
-                type="button"
-                data-testid="sidebar-add-category-btn"
-                onClick={() =>
-                  isAddingCategory ? closeAddCategoryForm() : openAddCategoryForm(false)
-                }
-                aria-label={t.newCategory}
-                title={t.newCategory}
-                className="flex h-6 w-6 cursor-pointer items-center justify-center text-[var(--app-text-muted)] ag-hover-crisp"
-              >
-                <Plus className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          )}
-
-          <SidebarCategoryList
+        {showSmartViewsInSidebar && (
+          <SidebarSmartViewsNav
             compact={compact}
-            categories={categories}
-            countsByCategory={counts.categories}
             activeView={activeView}
             isSettingsOpen={isSettingsOpen}
-            dragLocked={false}
-            pinnedCount={pinnedCount}
-            unpinnedCount={unpinnedCount}
-            isAddingCategory={isAddingCategory}
-            editingCatId={editingCatId}
-            editCatName={editCatName}
-            editCatColor={editCatColor}
-            isSavingEdit={isSavingEdit}
-            editInputRef={editInputRef}
-            confirmDeleteId={confirmDeleteId}
-            draggedCatId={draggedCatId}
-            draggedCat={draggedCat}
-            catDropTarget={catDropTarget}
-            onSelectCategory={(id) => handleSelectAndClose({ type: 'category', id })}
-            onOpenContextMenu={(e, category) =>
-              setCatContextMenu({ x: e.clientX, y: e.clientY, category })
+            smartCounts={counts.smart}
+            onSelectView={handleSelectAndClose}
+            onSmartViewContextMenu={(e, viewId) =>
+              setSmartContextMenu({ x: e.clientX, y: e.clientY, viewId })
             }
-            onStartEdit={startEditingCategory}
-            onCancelEdit={() => setEditingCatId(null)}
-            onChangeEditName={setEditCatName}
-            onChangeEditColor={setEditCatColor}
-            onSubmitEdit={handleEditSubmit}
-            onRequestDelete={setConfirmDeleteId}
-            onConfirmDelete={handleConfirmDelete}
-            onTogglePinCategory={onTogglePinCategory}
-            onReorderCategories={onReorderCategories}
-            setDraggedCatId={setDraggedCatId}
-            setCatDropTarget={setCatDropTarget}
           />
+        )}
 
-          <SidebarCategoryForm
-            compact={compact}
-            isAddingCategory={isAddingCategory}
-            isCreatingCategory={isCreatingCategory}
-            newCatName={newCatName}
-            newCatColor={newCatColor}
-            addInputRef={addInputRef}
-            onChangeName={setNewCatName}
-            onChangeColor={setNewCatColor}
-            onOpenFromCollapsed={() => openAddCategoryForm(true)}
-            onClose={closeAddCategoryForm}
-            onSubmit={handleCreateSubmit}
-          />
-        </section>
+        {showSmartViewsInSidebar && showCategoriesInSidebar && (
+          <div className="mx-2 h-px bg-[var(--app-border)]" />
+        )}
+
+        {showCategoriesInSidebar && (
+          <section aria-label={t.categories}>
+            {!compact && (
+              <div className="mb-1.5 flex items-center justify-between ps-3 pe-1">
+                <h2 className="font-display text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--app-text-muted)]">
+                  {t.categories}
+                </h2>
+                <div className="flex items-center gap-0.5">
+                  {scopedCategoryId && onClearCategoryScope && (
+                    <button
+                      type="button"
+                      data-testid="sidebar-clear-category-scope-btn"
+                      onClick={() => {
+                        onClearCategoryScope();
+                        onCloseMobile();
+                      }}
+                      aria-label={t.clearCategoryScopeTooltip}
+                      title={t.clearCategoryScopeTooltip}
+                      className="flex h-6 w-6 cursor-pointer items-center justify-center text-[var(--app-accent-text)] ag-hover-crisp"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    data-testid="sidebar-add-category-btn"
+                    onClick={() =>
+                      isAddingCategory ? closeAddCategoryForm() : openAddCategoryForm(false)
+                    }
+                    aria-label={t.newCategory}
+                    title={t.newCategory}
+                    className="flex h-6 w-6 cursor-pointer items-center justify-center text-[var(--app-text-muted)] ag-hover-crisp"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <SidebarCategoryList
+              compact={compact}
+              categories={categories}
+              countsByCategory={counts.categories}
+              activeView={activeView}
+              scopedCategoryId={scopedCategoryId}
+              isSettingsOpen={isSettingsOpen}
+              dragLocked={false}
+              pinnedCount={pinnedCount}
+              unpinnedCount={unpinnedCount}
+              isAddingCategory={isAddingCategory}
+              editingCatId={editingCatId}
+              editCatName={editCatName}
+              editCatColor={editCatColor}
+              isSavingEdit={isSavingEdit}
+              editInputRef={editInputRef}
+              confirmDeleteId={confirmDeleteId}
+              draggedCatId={draggedCatId}
+              draggedCat={draggedCat}
+              catDropTarget={catDropTarget}
+              onSelectCategory={(id) => handleSelectAndClose({ type: 'category', id })}
+              onOpenContextMenu={(e, category) =>
+                setCatContextMenu({ x: e.clientX, y: e.clientY, category })
+              }
+              onStartEdit={startEditingCategory}
+              onCancelEdit={() => setEditingCatId(null)}
+              onChangeEditName={setEditCatName}
+              onChangeEditColor={setEditCatColor}
+              onSubmitEdit={handleEditSubmit}
+              onRequestDelete={setConfirmDeleteId}
+              onConfirmDelete={handleConfirmDelete}
+              onTogglePinCategory={onTogglePinCategory}
+              onReorderCategories={onReorderCategories}
+              setDraggedCatId={setDraggedCatId}
+              setCatDropTarget={setCatDropTarget}
+            />
+
+            <SidebarCategoryForm
+              compact={compact}
+              isAddingCategory={isAddingCategory}
+              isCreatingCategory={isCreatingCategory}
+              newCatName={newCatName}
+              newCatColor={newCatColor}
+              addInputRef={addInputRef}
+              onChangeName={setNewCatName}
+              onChangeColor={setNewCatColor}
+              onOpenFromCollapsed={() => openAddCategoryForm(true)}
+              onClose={closeAddCategoryForm}
+              onSubmit={handleCreateSubmit}
+            />
+          </section>
+        )}
       </div>
     </aside>
   );
 
   const isDesktopViewport = useMediaQuery('(min-width: 768px)', true);
   const mobilePresence = useAnimatedPresence(!isDesktopViewport && isOpenMobile, 195);
+
+  if (!hasAnySidebarContent) {
+    return null;
+  }
 
   return (
     <>
@@ -398,6 +443,7 @@ export const Sidebar = React.memo(function Sidebar({
               : []),
             ...(smartContextMenu.viewId === 'all' ||
             smartContextMenu.viewId === 'today' ||
+            smartContextMenu.viewId === 'overdue' ||
             smartContextMenu.viewId === 'important'
               ? [
                   { id: 'div-startup', divider: true as const },
@@ -406,7 +452,11 @@ export const Sidebar = React.memo(function Sidebar({
                     label: t.ctxSetStartupView,
                     icon: <Home className="h-3.5 w-3.5" />,
                     onSelect: () => {
-                      const target = smartContextMenu.viewId as 'all' | 'today' | 'important';
+                      const target = smartContextMenu.viewId as
+                        | 'all'
+                        | 'today'
+                        | 'overdue'
+                        | 'important';
                       preferencesStore.setDefaultStartupView(target);
                       onNotifyInfo?.(t.ctxStartupViewUpdatedToast);
                     },

@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "පේළි {n}",
   "generalSpellcheckTitle": "අක්ෂර වින්‍යාස පරීක්ෂාව",
   "generalSpellcheckDesc": "කාර්ය මාතෘකා සහ සටහන් ටයිප් කිරීමේදී වැරදි අක්ෂර වින්‍යාස ඇති වචන යටින් ඉරි අඳින්න.",
+  "overdue": "කල් ඉකුත් වූ",
+  "navLayoutSectionTitle": "සංචලනය සහ පැති තීරුව",
+  "navLayoutModeLabel": "සංචලන සැකැස්ම",
+  "navLayoutSidebar": "සම්භාව්‍ය පැති තීරුව",
+  "navLayoutTabsTopBar": "ඉහළ තීරුවේ ටැබ් (පැති තීරුවේ ප්‍රවර්ග)",
+  "navLayoutCategoriesTopBar": "ඉහළ තීරුවේ ප්‍රවර්ග (පැති තීරුවේ ටැබ්)",
+  "searchBarModeLabel": "සෙවුම් බොත්තමේ ස්ථානය",
+  "searchBarModeSidebar": "පැති තීරුවේ සෙවුම් කොටුව",
+  "searchBarModeTopBar": "ඉහළ තීරුවේ අයිකන බොත්තම (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "දෘශ්‍යමාන මෙනු අයිතම",
+  "sidebarVisibleItemsDesc": "පැති තීරුවේ සහ සංචලන ටැබ්වල දිස්වන කොටස් තෝරන්න.",
+  "clearCategoryScope": "සියලුම ප්‍රවර්ග",
+  "clearCategoryScopeTooltip": "ප්‍රවර්ග පෙරහන ඉවත් කරන්න",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

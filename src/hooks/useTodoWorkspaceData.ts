@@ -164,7 +164,10 @@ export function useTodoWorkspaceData({
             : false;
           if (
             !isLaunchViewOverridden &&
-            (startView === 'today' || startView === 'important' || startView === 'all')
+            (startView === 'today' ||
+              startView === 'overdue' ||
+              startView === 'important' ||
+              startView === 'all')
           ) {
             workspaceUiStore.setActiveView({ type: 'smart', id: startView });
           }
@@ -534,13 +537,12 @@ export function useTodoWorkspaceData({
 
   const handleClearCompleted = useCallback(
     async (scopeCategoryId?: string | null) => {
-      const currentView = workspaceUiStore.getState().activeView;
+      const uiState = workspaceUiStore.getState();
+      const currentView = uiState.activeView;
       const scopeCatId =
         scopeCategoryId !== undefined
           ? scopeCategoryId
-          : currentView.type === 'category'
-            ? currentView.id
-            : null;
+          : (uiState.scopedCategoryId ?? (currentView.type === 'category' ? currentView.id : null));
 
       try {
         const { trashedTodos: newlyTrashed } = await api.clearCompleted(scopeCatId);

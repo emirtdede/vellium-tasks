@@ -1,14 +1,21 @@
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Bell,
+  CheckCircle2,
   Heart,
+  Inbox,
   Lock,
   Mail,
   MailOpen,
   PanelLeft,
+  Search,
   Settings,
+  Star,
+  Sun,
   Trash2,
+  X,
 } from 'lucide-react';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -17,8 +24,10 @@ import { useI18n } from '../i18n/I18nContext';
 import { notificationStore, useNotificationSelector } from '../store/notificationStore';
 import { usePreferencesSelector } from '../store/preferencesStore';
 import { useWorkspaceUiSelector, workspaceUiStore } from '../store/workspaceUiStore';
+import type { ActiveView, Category, SidebarHideableItem, SmartView } from '../types';
 import { getCachedDateTimeFormatter } from '../utils/intlCache';
 import { BrandMark } from './BrandMark';
+import { ColorDot } from './ColorDot';
 import { ConfirmDialog } from './ConfirmDialog';
 
 export function GithubMark({ className }: { className?: string }) {
@@ -32,6 +41,17 @@ export function GithubMark({ className }: { className?: string }) {
 interface TopBarProps {
   viewTitle?: string;
   sidebarCollapsed: boolean;
+  showSidebarToggle?: boolean;
+  activeView?: ActiveView;
+  scopedCategoryId?: string | null;
+  categories?: Category[];
+  counts?: {
+    smart: Record<SmartView, number>;
+    categories: Record<string, number>;
+  };
+  onSelectView?: (view: ActiveView) => void;
+  onClearCategoryScope?: () => void;
+  onOpenCommandPalette?: () => void;
   onToggleSidebar: () => void;
   onOpenSettings: () => void;
   onOpenNotificationSettings: () => void;
@@ -46,6 +66,14 @@ interface TopBarProps {
 export const TopBar = memo(function TopBar({
   viewTitle,
   sidebarCollapsed,
+  showSidebarToggle = true,
+  activeView,
+  scopedCategoryId = null,
+  categories,
+  counts,
+  onSelectView,
+  onClearCategoryScope,
+  onOpenCommandPalette,
   onToggleSidebar,
   onOpenSettings,
   onOpenNotificationSettings,
@@ -57,7 +85,14 @@ export const TopBar = memo(function TopBar({
   onNotify,
 }: TopBarProps) {
   const { t, meta } = useI18n();
-  const timeFormat = usePreferencesSelector((s) => s.timeFormat, Object.is);
+  const { timeFormat, searchBarMode, navLayoutMode, hiddenSidebarItems, showMenuCounts } =
+    usePreferencesSelector((s) => ({
+      timeFormat: s.timeFormat,
+      searchBarMode: s.searchBarMode,
+      navLayoutMode: s.navLayoutMode,
+      hiddenSidebarItems: s.hiddenSidebarItems,
+      showMenuCounts: s.showMenuCounts,
+    }));
   const [isFullscreenOrMaximized, setIsFullscreenOrMaximized] = useState(false);
   const [confirmClearInbox, setConfirmClearInbox] = useState(false);
   const [popoverPos, setPopoverPos] = useState<{
@@ -463,6 +498,31 @@ export const TopBar = memo(function TopBar({
         )
       : null;
 
+  const topBarSmartItems = useMemo(() => {
+    const items: Array<{
+      id: SmartView;
+      label: string;
+      Icon: typeof Inbox;
+    }> = [
+      { id: 'all', label: t.allTasks, Icon: Inbox },
+      { id: 'today', label: t.today, Icon: Sun },
+      { id: 'overdue', label: t.overdue, Icon: AlertCircle },
+      { id: 'important', label: t.important, Icon: Star },
+      { id: 'completed', label: t.completed, Icon: CheckCircle2 },
+    ];
+    return items.filter(
+      (item) => item.id === 'all' || !hiddenSidebarItems.includes(item.id as SidebarHideableItem),
+    );
+  }, [t.allTasks, t.today, t.overdue, t.important, t.completed, hiddenSidebarItems]);
+
+  const showTopBarTabs = Boolean(
+    navLayoutMode === 'tabs-topbar' && activeView && onSelectView && counts,
+  );
+  const showTopBarCategories = Boolean(
+    navLayoutMode === 'categories-topbar' && categories && onSelectView && counts,
+  );
+  const showCenterStrip = showTopBarTabs || showTopBarCategories;
+
   const iconBtnCls =
     'app-no-drag flex h-7 w-7 cursor-pointer items-center justify-center text-[var(--app-text-muted)] ag-hover-crisp disabled:cursor-not-allowed disabled:opacity-35';
 
@@ -472,7 +532,7 @@ export const TopBar = memo(function TopBar({
       className="app-drag-region flex h-10 w-full shrink-0 items-center justify-between gap-2 border-b border-[var(--app-border)] bg-[var(--app-surface)] px-2.5 select-none"
     >
       {/* Left: Bare Logo (no box, no hover) + Sidebar Toggle + Back / Forward + Context View Title */}
-      <div className="flex min-w-0 items-center gap-1 sm:gap-1.5">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 min-w-0">
         <div
           className="app-no-drag flex shrink-0 items-center pe-1.5 text-[var(--app-text)]"
           title="Vellium Tasks"
@@ -481,16 +541,18 @@ export const TopBar = memo(function TopBar({
           <BrandMark size={18} bare />
         </div>
 
-        <button
-          type="button"
-          data-testid="topbar-sidebar-toggle"
-          onClick={onToggleSidebar}
-          aria-label={sidebarCollapsed ? t.expandSidebar : t.collapseSidebar}
-          title={`${sidebarCollapsed ? t.expandSidebar : t.collapseSidebar} (Ctrl+B)`}
-          className={iconBtnCls}
-        >
-          <PanelLeft className="h-[15px] w-[15px]" />
-        </button>
+        {showSidebarToggle && (
+          <button
+            type="button"
+            data-testid="topbar-sidebar-toggle"
+            onClick={onToggleSidebar}
+            aria-label={sidebarCollapsed ? t.expandSidebar : t.collapseSidebar}
+            title={`${sidebarCollapsed ? t.expandSidebar : t.collapseSidebar} (Ctrl+B)`}
+            className={iconBtnCls}
+          >
+            <PanelLeft className="h-[15px] w-[15px]" />
+          </button>
+        )}
 
         <button
           type="button"
@@ -516,15 +578,137 @@ export const TopBar = memo(function TopBar({
           <ArrowRight className="h-[15px] w-[15px] rtl:rotate-180" />
         </button>
 
-        {viewTitle && (
-          <div className="ms-1.5 hidden min-w-0 items-center text-xs text-[var(--app-text-muted)] sm:flex">
+        {viewTitle && !showCenterStrip && (
+          <div className="ms-1.5 hidden min-w-0 max-w-[240px] items-center text-xs text-[var(--app-text-muted)] sm:flex">
             <span className="truncate font-medium text-[var(--app-text-muted)]">{viewTitle}</span>
           </div>
         )}
       </div>
 
-      {/* Right: [Lock] Notifications, Settings | GitHub, Sponsor | 3 Windows Controls */}
+      {/* Center: Optional TopBar Navigation Strip (Smart View Tabs OR Categories) */}
+      {showCenterStrip && (
+        <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden px-1">
+          {showTopBarTabs && activeView && onSelectView && counts && (
+            <nav
+              aria-label={t.allTasks}
+              data-testid="topbar-smart-tabs"
+              className="app-no-drag no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto py-0.5"
+            >
+              {topBarSmartItems.map(({ id, label, Icon }) => {
+                const isActive =
+                  !navState.isSettingsOpen && activeView.type === 'smart' && activeView.id === id;
+                const count = counts.smart[id] ?? 0;
+                const isOverdueAlert = id === 'overdue' && count > 0;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    data-testid={`topbar-smart-${id}`}
+                    aria-current={isActive ? 'page' : undefined}
+                    title={showMenuCounts ? `${label} (${count})` : label}
+                    onClick={() => onSelectView({ type: 'smart', id })}
+                    className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap transition-colors ${
+                      isActive
+                        ? 'bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                        : 'text-[var(--app-text-muted)] hover:bg-[var(--app-surface-hover)] hover:text-[var(--app-text)]'
+                    }`}
+                  >
+                    <Icon
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        isActive
+                          ? 'text-[var(--app-accent-text)]'
+                          : isOverdueAlert
+                            ? 'text-red-500 dark:text-red-400'
+                            : ''
+                      }`}
+                    />
+                    <span className="hidden md:inline">{label}</span>
+                    {showMenuCounts && (
+                      <span
+                        data-testid={`topbar-smart-count-${id}`}
+                        className={`font-mono-tabular text-[11px] ${
+                          isOverdueAlert && !isActive
+                            ? 'font-semibold text-red-500 dark:text-red-400'
+                            : isActive
+                              ? 'text-[var(--app-accent-text)]'
+                              : 'text-[var(--app-text-muted)]'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+
+          {showTopBarCategories && categories && onSelectView && counts && (
+            <nav
+              aria-label={t.categories}
+              data-testid="topbar-categories-strip"
+              className="app-no-drag no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto py-0.5"
+            >
+              <button
+                type="button"
+                data-testid="topbar-category-all"
+                aria-pressed={scopedCategoryId === null}
+                onClick={() => onClearCategoryScope?.()}
+                className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap transition-colors ${
+                  scopedCategoryId === null
+                    ? 'bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                    : 'text-[var(--app-text-muted)] hover:bg-[var(--app-surface-hover)] hover:text-[var(--app-text)]'
+                }`}
+              >
+                <span>{t.clearCategoryScope}</span>
+              </button>
+              {categories.map((cat) => {
+                const isActive = !navState.isSettingsOpen && scopedCategoryId === cat.id;
+                const count = counts.categories[cat.id] ?? 0;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    data-testid={`topbar-category-${cat.id}`}
+                    aria-pressed={isActive}
+                    title={showMenuCounts ? `${cat.name} (${count})` : cat.name}
+                    onClick={() => onSelectView({ type: 'category', id: cat.id })}
+                    className={`inline-flex h-7 max-w-[160px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap transition-colors ${
+                      isActive
+                        ? 'bg-[var(--app-accent-soft)] text-[var(--app-text)] font-semibold'
+                        : 'text-[var(--app-text-muted)] hover:bg-[var(--app-surface-hover)] hover:text-[var(--app-text)]'
+                    }`}
+                  >
+                    <ColorDot color={cat.color} size="xs" />
+                    <span className="truncate">{cat.name}</span>
+                    {showMenuCounts && (
+                      <span className="shrink-0 font-mono-tabular text-[11px] text-[var(--app-text-muted)]">
+                        {count}
+                      </span>
+                    )}
+                    {isActive && <X className="h-3 w-3 shrink-0 text-[var(--app-accent-text)]" />}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+        </div>
+      )}
+
+      {/* Right: [Search] [Lock] Notifications, Settings | GitHub, Sponsor | 3 Windows Controls */}
       <div className="app-no-drag flex shrink-0 items-center gap-1">
+        {searchBarMode === 'topbar' && onOpenCommandPalette && (
+          <button
+            type="button"
+            data-testid="topbar-search-btn"
+            onClick={onOpenCommandPalette}
+            aria-label={t.cmdPaletteTriggerLabel}
+            title={`${t.cmdPaletteTriggerLabel} (Ctrl+K)`}
+            className={iconBtnCls}
+          >
+            <Search className="h-[15px] w-[15px]" />
+          </button>
+        )}
         {appLockEnabled && onLockAppNow && (
           <button
             type="button"

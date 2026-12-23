@@ -1493,4 +1493,34 @@ mod tests {
         assert_eq!(created.title.len(), 1200);
         assert_eq!(created.notes.len(), 15_000);
     }
+
+    #[test]
+    fn navigation_layout_search_mode_and_hidden_sidebar_items_roundtrip() {
+        let db = AppDatabase::open_in_memory().unwrap();
+        db.update_settings(&json!({
+            "searchBarMode": "topbar",
+            "navLayoutMode": "tabs-topbar",
+            "hiddenSidebarItems": ["overdue", "completed", "invalid-item", "overdue"],
+            "defaultStartupView": "overdue"
+        }))
+        .unwrap();
+
+        let s = db.get_settings().unwrap();
+        assert_eq!(s.search_bar_mode.as_deref(), Some("topbar"));
+        assert_eq!(s.nav_layout_mode.as_deref(), Some("tabs-topbar"));
+        assert_eq!(
+            s.hidden_sidebar_items,
+            Some(vec!["overdue".to_string(), "completed".to_string()])
+        );
+        assert_eq!(s.default_startup_view.as_deref(), Some("overdue"));
+
+        db.update_settings(&json!({
+            "navLayoutMode": "categories-topbar",
+            "hiddenSidebarItems": []
+        }))
+        .unwrap();
+        let s2 = db.get_settings().unwrap();
+        assert_eq!(s2.nav_layout_mode.as_deref(), Some("categories-topbar"));
+        assert_eq!(s2.hidden_sidebar_items, Some(vec![]));
+    }
 }

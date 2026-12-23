@@ -937,6 +937,19 @@ export interface UiDictionary {
   generalLinesCount: string;
   generalSpellcheckTitle: string;
   generalSpellcheckDesc: string;
+  overdue: string;
+  navLayoutSectionTitle: string;
+  navLayoutModeLabel: string;
+  navLayoutSidebar: string;
+  navLayoutTabsTopBar: string;
+  navLayoutCategoriesTopBar: string;
+  searchBarModeLabel: string;
+  searchBarModeSidebar: string;
+  searchBarModeTopBar: string;
+  sidebarVisibleItemsTitle: string;
+  sidebarVisibleItemsDesc: string;
+  clearCategoryScope: string;
+  clearCategoryScopeTooltip: string;
 }
 
 export type LegalDocId = 'privacy' | 'terms' | 'gdpr' | 'opensource' | 'accessibility';

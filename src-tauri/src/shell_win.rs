@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU32, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
@@ -128,6 +128,9 @@ pub fn is_windows_transparency_enabled() -> bool {
 const FRAMELESS_SUBCLASS_ID: usize = 0x5654_4652; // "VTFR"
 
 #[cfg(windows)]
+static SUBCLASSED_HWND: AtomicIsize = AtomicIsize::new(0);
+
+#[cfg(windows)]
 unsafe extern "system" fn frameless_window_subclass_proc(
     hwnd: windows::Win32::Foundation::HWND,
     msg: u32,
@@ -178,6 +181,12 @@ unsafe extern "system" fn frameless_window_subclass_proc(
         WM_NCACTIVATE => LRESULT(1),
         WM_NCPAINT => LRESULT(0),
         WM_NCDESTROY => unsafe {
+            let _ = SUBCLASSED_HWND.compare_exchange(
+                hwnd.0 as isize,
+                0,
+                Ordering::SeqCst,
+                Ordering::SeqCst,
+            );
             let _ = RemoveWindowSubclass(
                 hwnd,
                 Some(frameless_window_subclass_proc),
@@ -205,6 +214,10 @@ pub fn install_frameless_window_subclass(win: &tauri::WebviewWindow) {
         let Ok(raw_hwnd) = win.hwnd() else {
             return;
         };
+        let raw_id = raw_hwnd.0 as isize;
+        if SUBCLASSED_HWND.load(Ordering::SeqCst) == raw_id {
+            return;
+        }
         let hwnd = HWND(raw_hwnd.0);
         unsafe {
             let style = GetWindowLongPtrW(hwnd, GWL_STYLE);
@@ -218,6 +231,7 @@ pub fn install_frameless_window_subclass(win: &tauri::WebviewWindow) {
                 FRAMELESS_SUBCLASS_ID,
                 0,
             );
+            SUBCLASSED_HWND.store(raw_id, Ordering::SeqCst);
             let _ = SetWindowPos(
                 hwnd,
                 None,
@@ -472,10 +486,23 @@ struct PixelPerchGlassHost {
 }
 
 #[cfg(windows)]
+#[derive(Clone, PartialEq, Eq)]
+struct AppliedBackdropSignature {
+    hwnd: isize,
+    is_max: bool,
+    backdrop: String,
+    effective_dark: bool,
+    transparency_ok: bool,
+    fallback_rgba: (u8, u8, u8, u8),
+}
+
+#[cfg(windows)]
 thread_local! {
     static WINRT_DISPATCHER_QUEUE: std::cell::RefCell<Option<windows::System::DispatcherQueueController>> =
         const { std::cell::RefCell::new(None) };
     static PIXELPERCH_GLASS_HOST: std::cell::RefCell<Option<PixelPerchGlassHost>> =
+        const { std::cell::RefCell::new(None) };
+    static LAST_APPLIED_BACKDROP: std::cell::RefCell<Option<(AppliedBackdropSignature, bool)>> =
         const { std::cell::RefCell::new(None) };
 }
 
@@ -655,6 +682,9 @@ fn detach_pixelperch_glass_on_ui_thread(hwnd: Option<windows::Win32::Foundation:
                 .SetRoot(None::<&windows::UI::Composition::Visual>);
         }
     });
+    LAST_APPLIED_BACKDROP.with(|slot| {
+        *slot.borrow_mut() = None;
+    });
 
     if let Some(h) = hwnd {
         unsafe {
@@ -732,7 +762,38 @@ fn apply_window_backdrop_on_ui_thread(
     let Ok(raw_hwnd) = win.hwnd() else {
         return false;
     };
+    let raw_id = raw_hwnd.0 as isize;
     let hwnd = HWND(raw_hwnd.0);
+    let transparency_ok = is_windows_transparency_enabled();
+
+    let sig = AppliedBackdropSignature {
+        hwnd: raw_id,
+        is_max,
+        backdrop: backdrop.to_string(),
+        effective_dark,
+        transparency_ok,
+        fallback_rgba: (fallback_bg.0, fallback_bg.1, fallback_bg.2, fallback_bg.3),
+    };
+    let cached_result = LAST_APPLIED_BACKDROP.with(|slot| {
+        slot.borrow().as_ref().and_then(|(prev_sig, prev_ok)| {
+            if prev_sig == &sig {
+                Some(*prev_ok)
+            } else {
+                None
+            }
+        })
+    });
+    if let Some(prev_ok) = cached_result {
+        let host_ready = !(backdrop == "acrylic" && transparency_ok && prev_ok)
+            || PIXELPERCH_GLASS_HOST.with(|slot| {
+                slot.borrow()
+                    .as_ref()
+                    .is_some_and(|host| host.hwnd == raw_id)
+            });
+        if host_ready {
+            return prev_ok;
+        }
+    }
 
     let dark_flag: u32 = u32::from(effective_dark);
     let corner_pref: DWM_WINDOW_CORNER_PREFERENCE = if is_max {
@@ -756,13 +817,12 @@ fn apply_window_backdrop_on_ui_thread(
         );
     }
 
-    let transparency_ok = is_windows_transparency_enabled();
-
     // 1. Glass ("acrylic"): PixelPerch's exact Windows 11 Composition HostBackdropBrush + tint.
     //    Falls back cleanly to DWM DWMSBT_TRANSIENTWINDOW if Composition initialization fails.
     if backdrop == "acrylic" && transparency_ok {
         if apply_pixelperch_glass_on_ui_thread(hwnd, effective_dark) {
             let _ = win.set_background_color(Some(tauri::window::Color(0, 0, 0, 0)));
+            LAST_APPLIED_BACKDROP.with(|slot| *slot.borrow_mut() = Some((sig, true)));
             return true;
         }
         let sbt: DWM_SYSTEMBACKDROP_TYPE = DWMSBT_TRANSIENTWINDOW;
@@ -786,6 +846,7 @@ fn apply_window_backdrop_on_ui_thread(
                 let _ = DwmExtendFrameIntoClientArea(hwnd, &full_glass);
             }
             let _ = win.set_background_color(Some(tauri::window::Color(0, 0, 0, 0)));
+            LAST_APPLIED_BACKDROP.with(|slot| *slot.borrow_mut() = Some((sig, true)));
             return true;
         }
     }
@@ -814,6 +875,7 @@ fn apply_window_backdrop_on_ui_thread(
                 let _ = DwmExtendFrameIntoClientArea(hwnd, &full_glass);
             }
             let _ = win.set_background_color(Some(tauri::window::Color(0, 0, 0, 0)));
+            LAST_APPLIED_BACKDROP.with(|slot| *slot.borrow_mut() = Some((sig, true)));
             return true;
         }
     }
@@ -836,6 +898,7 @@ fn apply_window_backdrop_on_ui_thread(
         let _ = DwmExtendFrameIntoClientArea(hwnd, &shadow_inset);
     }
     let _ = win.set_background_color(Some(fallback_bg));
+    LAST_APPLIED_BACKDROP.with(|slot| *slot.borrow_mut() = Some((sig, false)));
     false
 }
 
@@ -1014,6 +1077,12 @@ pub fn clear_window_taskbar_properties(win: &tauri::WebviewWindow) {
         };
 
         if let Ok(raw_hwnd) = win.hwnd() {
+            let _ = SUBCLASSED_HWND.compare_exchange(
+                raw_hwnd.0 as isize,
+                0,
+                Ordering::SeqCst,
+                Ordering::SeqCst,
+            );
             let hwnd = HWND(raw_hwnd.0);
             if is_on_main_ui_thread() {
                 detach_pixelperch_glass_on_ui_thread(Some(hwnd));

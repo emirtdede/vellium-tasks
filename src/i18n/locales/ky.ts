@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} сап",
   "generalSpellcheckTitle": "Орфографияны текшерүү",
   "generalSpellcheckDesc": "Тапшырма аталыштарын жана эскертүүлөрүн тергенде туура эмес жазылган сөздөрдүн астын сызуу.",
+  "overdue": "Мөөнөтү өткөн",
+  "navLayoutSectionTitle": "Навигация жана каптал тилке",
+  "navLayoutModeLabel": "Навигациянын жайгашуусу",
+  "navLayoutSidebar": "Классикалык каптал тилке",
+  "navLayoutTabsTopBar": "Жогорку тилкедеги өтмөктөр (каптал тилкедеги категориялар)",
+  "navLayoutCategoriesTopBar": "Жогорку тилкедеги категориялар (каптал тилкедеги өтмөктөр)",
+  "searchBarModeLabel": "Издөө баскычынын орду",
+  "searchBarModeSidebar": "Каптал тилкедеги издөө талаасы",
+  "searchBarModeTopBar": "Жогорку тилкедеги сөлөкөт баскычы (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Көрүнүүчү меню элементтери",
+  "sidebarVisibleItemsDesc": "Каптал тилкеде жана навигация өтмөктөрүндө кайсы бөлүмдөр көрүнөрүн тандаңыз.",
+  "clearCategoryScope": "Бардык категориялар",
+  "clearCategoryScopeTooltip": "Категория чыпкасын тазалоо",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

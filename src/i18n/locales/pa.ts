@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} ਲਾਈਨਾਂ",
   "generalSpellcheckTitle": "ਸਪੈਲਿੰਗ ਜਾਂਚ",
   "generalSpellcheckDesc": "ਕੰਮ ਦੇ ਸਿਰਲੇਖ ਅਤੇ ਨੋਟ ਟਾਈਪ ਕਰਦੇ ਸਮੇਂ ਗ਼ਲਤ ਸਪੈਲਿੰਗ ਵਾਲੇ ਸ਼ਬਦਾਂ ਹੇਠਾਂ ਲਾਈਨ ਖਿੱਚੋ।",
+  "overdue": "ਮਿਆਦ ਪੁੱਗੀ",
+  "navLayoutSectionTitle": "ਨੇਵੀਗੇਸ਼ਨ ਅਤੇ ਸਾਈਡਬਾਰ",
+  "navLayoutModeLabel": "ਨੇਵੀਗੇਸ਼ਨ ਲੇਆਉਟ",
+  "navLayoutSidebar": "ਕਲਾਸਿਕ ਸਾਈਡਬਾਰ",
+  "navLayoutTabsTopBar": "ਉੱਪਰਲੀ ਪੱਟੀ ਵਿੱਚ ਟੈਬਾਂ (ਸਾਈਡਬਾਰ ਵਿੱਚ ਸ਼੍ਰੇਣੀਆਂ)",
+  "navLayoutCategoriesTopBar": "ਉੱਪਰਲੀ ਪੱਟੀ ਵਿੱਚ ਸ਼੍ਰੇਣੀਆਂ (ਸਾਈਡਬਾਰ ਵਿੱਚ ਟੈਬਾਂ)",
+  "searchBarModeLabel": "ਖੋਜ ਬਟਨ ਦੀ ਥਾਂ",
+  "searchBarModeSidebar": "ਸਾਈਡਬਾਰ ਵਿੱਚ ਖੋਜ ਬਾਕਸ",
+  "searchBarModeTopBar": "ਉੱਪਰਲੀ ਪੱਟੀ ਵਿੱਚ ਆਈਕਨ ਬਟਨ (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "ਦਿਖਣਯੋਗ ਮੀਨੂ ਆਈਟਮਾਂ",
+  "sidebarVisibleItemsDesc": "ਚੁਣੋ ਕਿ ਸਾਈਡਬਾਰ ਅਤੇ ਨੇਵੀਗੇਸ਼ਨ ਟੈਬਾਂ ਵਿੱਚ ਕਿਹੜੇ ਭਾਗ ਦਿਖਾਈ ਦੇਣ।",
+  "clearCategoryScope": "ਸਾਰੀਆਂ ਸ਼੍ਰੇਣੀਆਂ",
+  "clearCategoryScopeTooltip": "ਸ਼੍ਰੇਣੀ ਫਿਲਟਰ ਸਾਫ਼ ਕਰੋ",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

@@ -101,7 +101,7 @@ describe('UX Enhancements (InfoTooltip, Kanban Full-Height Empty Dashed Box, Con
           onNewTaskInView={onQuickAddInView}
           categories={SAMPLE_CATEGORIES}
           counts={{
-            smart: { all: 1, today: 1, important: 1, completed: 0 },
+            smart: { all: 1, today: 1, overdue: 0, important: 1, completed: 0 },
             categories: { 'cat-1': 1 },
           }}
           isCollapsed={false}

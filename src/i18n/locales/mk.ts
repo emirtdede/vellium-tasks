@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} реда",
   "generalSpellcheckTitle": "Проверка на правопис",
   "generalSpellcheckDesc": "Подвлечи ги погрешно напишаните зборови додека внесувате наслови и белешки на задачи.",
+  "overdue": "Задоцнети",
+  "navLayoutSectionTitle": "Навигација и странична лента",
+  "navLayoutModeLabel": "Распоред на навигација",
+  "navLayoutSidebar": "Класична странична лента",
+  "navLayoutTabsTopBar": "Јазичиња во горната лента (категории во страничната лента)",
+  "navLayoutCategoriesTopBar": "Категории во горната лента (јазичиња во страничната лента)",
+  "searchBarModeLabel": "Локација на копчето за пребарување",
+  "searchBarModeSidebar": "Поле за пребарување во страничната лента",
+  "searchBarModeTopBar": "Копче со икона во горната лента (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Видливи ставки во менито",
+  "sidebarVisibleItemsDesc": "Изберете кои делови да се прикажуваат во страничната лента и јазичињата за навигација.",
+  "clearCategoryScope": "Сите категории",
+  "clearCategoryScopeTooltip": "Исчисти филтер за категорија",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

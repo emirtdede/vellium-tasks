@@ -40,7 +40,9 @@ export function useThemeAndPreferences() {
 
   useEffect(() => {
     let iconApplyTimer: number | null = null;
+    let nativeBgSyncTimer: number | null = null;
     let prevThemeKey = '';
+    let prevNativeStructuralKey = '';
     let prevNativeThemeKey = '';
     let backdropReqSeq = 0;
     let prevIconKey = '';
@@ -51,8 +53,12 @@ export function useThemeAndPreferences() {
     let prevCloseBehavior = '';
     let systemMql: MediaQueryList | null = null;
 
-    const applyIconAndTheme = (forceSystemTick = false) => {
+    const applyIconAndTheme = (forceFlush = false) => {
       const s = preferencesStore.getState();
+      const isColorDragging =
+        !forceFlush &&
+        typeof document !== 'undefined' &&
+        document.documentElement.dataset.colorDragging === 'true';
       const appIconConfig = {
         mode: s.appIconMode,
         presetId: s.appIconPresetId,
@@ -82,24 +88,30 @@ export function useThemeAndPreferences() {
 
       const requestedBackdrop = s.highContrast ? 'none' : (resolvedTheme.backdrop ?? 'none');
 
-      if (forceSystemTick || themeKey !== prevThemeKey) {
+      if (forceFlush || themeKey !== prevThemeKey) {
         prevThemeKey = themeKey;
         applyThemeToDocument(resolvedTheme, s.themeMode, {
           persistBackdrop: !s.highContrast,
+          skipStorage: isColorDragging,
         });
         if (requestedBackdrop === 'none') {
           backdropReqSeq += 1;
           document.documentElement.dataset.themeBackdropActive = 'false';
-          safeSetLocalStorage('agendamea-theme-backdrop-active', 'false');
+          if (!isColorDragging) {
+            safeSetLocalStorage('agendamea-theme-backdrop-active', 'false');
+          }
           setDocumentBackdropApplied(false);
         }
       }
 
-      // Sync native DWM backdrop & window theme immediately (including while locked on AppLockScreen)
-      // and re-sync once hydrated with authoritative DB preferences so OS transparency never drifts.
-      const nativeThemeKey = `${s.hydrated ? '1' : '0'}|${themeKey}`;
-      if (forceSystemTick || nativeThemeKey !== prevNativeThemeKey) {
-        prevNativeThemeKey = nativeThemeKey;
+      // Sync native DWM backdrop & window theme strictly when window-level properties change.
+      // In Glass/Mica mode, custom accent color drags do NOT touch Win32/DWM/SSD at all (0 IPC calls).
+      // In Opaque mode, bg-only color drags are debounced so dragging stays silky 60fps.
+      const nativeStructuralKey = `${s.hydrated ? '1' : '0'}|${s.themeMode}|${s.windowBackdrop}|${resolvedTheme.mode}|${s.highContrast ? '1' : '0'}`;
+      const nativeBgPart = effectiveBackdropInput === 'none' ? resolvedTheme.bg : 'glass';
+      const nativeThemeKey = `${nativeStructuralKey}|${nativeBgPart}`;
+
+      const sendNativeWindowTheme = () => {
         const reqId = ++backdropReqSeq;
         const bridgeCall = window.agendameaWindow?.setWindowThemeMode?.(
           s.themeMode,
@@ -128,25 +140,49 @@ export function useThemeAndPreferences() {
           safeSetLocalStorage('agendamea-theme-backdrop-active', 'false');
           setDocumentBackdropApplied(null);
         }
+      };
+
+      const structuralChanged = nativeStructuralKey !== prevNativeStructuralKey;
+      if (forceFlush || nativeThemeKey !== prevNativeThemeKey) {
+        if (nativeBgSyncTimer !== null) {
+          window.clearTimeout(nativeBgSyncTimer);
+          nativeBgSyncTimer = null;
+        }
+        if (structuralChanged || (forceFlush && nativeThemeKey !== prevNativeThemeKey)) {
+          prevNativeStructuralKey = nativeStructuralKey;
+          prevNativeThemeKey = nativeThemeKey;
+          sendNativeWindowTheme();
+        } else if (!isColorDragging) {
+          prevNativeStructuralKey = nativeStructuralKey;
+          prevNativeThemeKey = nativeThemeKey;
+          nativeBgSyncTimer = window.setTimeout(() => {
+            nativeBgSyncTimer = null;
+            sendNativeWindowTheme();
+          }, 160);
+        }
       }
 
       const priorityColorsKey = `${s.priorityColors.high}|${s.priorityColors.normal}|${s.priorityColors.low}|${resolvedTheme.mode}|${resolvedTheme.backdrop ?? 'none'}|${resolvedTheme.bg}|${resolvedTheme.surface}`;
-      if (forceSystemTick || priorityColorsKey !== prevPriorityColorsKey) {
+      if (forceFlush || priorityColorsKey !== prevPriorityColorsKey) {
         prevPriorityColorsKey = priorityColorsKey;
-        applyPriorityColorsToDocument(s.priorityColors, resolvedTheme);
+        applyPriorityColorsToDocument(s.priorityColors, resolvedTheme, {
+          skipStorage: isColorDragging,
+        });
       }
 
       const iconKey = `${s.appIconMode}|${s.appIconPresetId}|${s.customIconColor}|${iconGradKey}|${themeKey}`;
       let resolvedIconForDesktop: ReturnType<typeof resolveAppIcon> | null = null;
-      if (forceSystemTick || iconKey !== prevIconKey) {
+      if (forceFlush || iconKey !== prevIconKey) {
         prevIconKey = iconKey;
         const resolvedIcon = resolveAppIcon(appIconConfig, resolvedTheme);
         resolvedIconForDesktop = resolvedIcon;
-        applyAppIconToDocument(resolvedIcon);
-        safeSetLocalStorage('agendamea-app-icon-tokens', JSON.stringify(resolvedIcon));
+        applyAppIconToDocument(resolvedIcon, { skipFavicon: isColorDragging });
+        if (!isColorDragging) {
+          safeSetLocalStorage('agendamea-app-icon-tokens', JSON.stringify(resolvedIcon));
+        }
       }
 
-      if (s.hydrated && (forceSystemTick || iconKey !== prevDesktopIconKey)) {
+      if (s.hydrated && !isColorDragging && (forceFlush || iconKey !== prevDesktopIconKey)) {
         prevDesktopIconKey = iconKey;
         const resolvedIcon = resolvedIconForDesktop ?? resolveAppIcon(appIconConfig, resolvedTheme);
         if (iconApplyTimer !== null) {
@@ -205,9 +241,16 @@ export function useThemeAndPreferences() {
       }
     };
 
+    const onColorDragEnd = () => {
+      applyIconAndTheme(true);
+    };
+
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
       systemMql = window.matchMedia('(prefers-color-scheme: dark)');
       systemMql.addEventListener?.('change', onSystemColorSchemeChange);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('ag-color-drag-end', onColorDragEnd);
     }
 
     applyIconAndTheme(false);
@@ -218,9 +261,16 @@ export function useThemeAndPreferences() {
     return () => {
       unsubscribe();
       systemMql?.removeEventListener?.('change', onSystemColorSchemeChange);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('ag-color-drag-end', onColorDragEnd);
+      }
       if (iconApplyTimer !== null) {
         window.clearTimeout(iconApplyTimer);
         iconApplyTimer = null;
+      }
+      if (nativeBgSyncTimer !== null) {
+        window.clearTimeout(nativeBgSyncTimer);
+        nativeBgSyncTimer = null;
       }
       preferencesStore.disposeTimers();
     };

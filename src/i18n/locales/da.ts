@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} linjer",
   "generalSpellcheckTitle": "Stavekontrol",
   "generalSpellcheckDesc": "Understreg forkert stavede ord, mens du skriver opgavetitel og noter.",
+  "overdue": "Overskredet",
+  "navLayoutSectionTitle": "Navigation og sidepanel",
+  "navLayoutModeLabel": "Navigationslayout",
+  "navLayoutSidebar": "Klassisk sidepanel",
+  "navLayoutTabsTopBar": "Faner i topbjælken (kategorier i sidepanelet)",
+  "navLayoutCategoriesTopBar": "Kategorier i topbjælken (faner i sidepanelet)",
+  "searchBarModeLabel": "Placering af søgeknap",
+  "searchBarModeSidebar": "Søgefelt i sidepanelet",
+  "searchBarModeTopBar": "Ikonknap i topbjælken (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Synlige menupunkter",
+  "sidebarVisibleItemsDesc": "Vælg, hvilke sektioner der skal vises i sidepanelet og navigationsfanerne.",
+  "clearCategoryScope": "Alle kategorier",
+  "clearCategoryScopeTooltip": "Ryd kategorifilter",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

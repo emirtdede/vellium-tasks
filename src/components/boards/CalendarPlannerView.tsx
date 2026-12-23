@@ -399,7 +399,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                   type="button"
                   data-testid="calendar-jump-mode-toggle"
                   onClick={() => setJumpMode((m) => (m === 'months' ? 'years' : 'months'))}
-                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-[var(--app-accent)]/45 bg-[var(--app-accent-soft)] px-2.5 font-mono-tabular text-xs font-semibold text-[var(--app-text)] transition-colors"
+                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-transparent bg-transparent px-2 font-mono-tabular text-xs font-semibold text-[var(--app-text)] transition-colors hover:bg-[var(--app-surface-hover)]"
                 >
                   <span>
                     {jumpMode === 'years'
@@ -407,7 +407,7 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
                       : jumpYear}
                   </span>
                   <ChevronDown
-                    className={`h-3 w-3 text-[var(--app-accent-text)] transition-transform duration-150 ${
+                    className={`h-3 w-3 text-[var(--app-text-muted)] transition-transform duration-150 ${
                       jumpMode === 'years' ? 'rotate-180' : ''
                     }`}
                   />
@@ -512,27 +512,30 @@ export const CalendarPlannerView = React.memo(function CalendarPlannerView({
             </span>
           </button>
 
-          <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--canvas)] p-0.5">
+          <div className="inline-flex items-center gap-0.5 rounded-lg border border-[var(--border)] bg-[var(--canvas)] p-0.5">
             <button
               type="button"
+              data-testid="calendar-prev-month-btn"
               onClick={() => stepMonth(-1)}
               aria-label={t.calendarPrevMonth}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-secondary)] ag-hover-glow hover:text-[var(--text-primary)]"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--app-surface-hover)] hover:text-[var(--text-primary)] active:bg-[var(--app-accent-soft)]"
             >
               <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
             </button>
             <button
               type="button"
+              data-testid="calendar-today-btn"
               onClick={jumpToToday}
-              className="px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] ag-hover-glow rounded-md"
+              className="cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--app-surface-hover)] hover:text-[var(--app-accent-text)] active:bg-[var(--app-accent-soft)]"
             >
               {t.today}
             </button>
             <button
               type="button"
+              data-testid="calendar-next-month-btn"
               onClick={() => stepMonth(1)}
               aria-label={t.calendarNextMonth}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-secondary)] ag-hover-glow hover:text-[var(--text-primary)]"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--app-surface-hover)] hover:text-[var(--text-primary)] active:bg-[var(--app-accent-soft)]"
             >
               <ChevronRight className="h-4 w-4 rtl:rotate-180" />
             </button>

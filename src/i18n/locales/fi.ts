@@ -900,7 +900,20 @@ export const dict: UiDictionary = {
   "generalLinesOne": "1 rivi",
   "generalLinesCount": "{n} riviä",
   "generalSpellcheckTitle": "Oikeinkirjoituksen tarkistus",
-  "generalSpellcheckDesc": "Alleviivaa kirjoitusvirheet tehtävien otsikoita ja muistiinpanoja kirjoitettaessa."
+  "generalSpellcheckDesc": "Alleviivaa kirjoitusvirheet tehtävien otsikoita ja muistiinpanoja kirjoitettaessa.",
+  "overdue": "Myöhässä",
+  "navLayoutSectionTitle": "Navigointi ja sivupalkki",
+  "navLayoutModeLabel": "Navigoinnin asettelu",
+  "navLayoutSidebar": "Klassinen sivupalkki",
+  "navLayoutTabsTopBar": "Välilehdet yläpalkissa (kategoriat sivupalkissa)",
+  "navLayoutCategoriesTopBar": "Kategoriat yläpalkissa (välilehdet sivupalkissa)",
+  "searchBarModeLabel": "Hakupainikkeen sijainti",
+  "searchBarModeSidebar": "Hakukenttä sivupalkissa",
+  "searchBarModeTopBar": "Kuvakepainike yläpalkissa (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Näkyvät valikkokohteet",
+  "sidebarVisibleItemsDesc": "Valitse, mitkä osiot näkyvät sivupalkissa ja navigointivälilehdissä.",
+  "clearCategoryScope": "Kaikki kategoriat",
+  "clearCategoryScopeTooltip": "Tyhjennä kategoriasuodatin"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

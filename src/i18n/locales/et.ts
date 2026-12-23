@@ -900,7 +900,20 @@ export const dict: UiDictionary = {
   "generalLinesOne": "1 rida",
   "generalLinesCount": "{n} rida",
   "generalSpellcheckTitle": "Õigekirjakontroll",
-  "generalSpellcheckDesc": "Jooni ülesannete pealkirjade ja märkmete sisestamisel vigased sõnad alla."
+  "generalSpellcheckDesc": "Jooni ülesannete pealkirjade ja märkmete sisestamisel vigased sõnad alla.",
+  "overdue": "Hilinenud",
+  "navLayoutSectionTitle": "Navigeerimine ja külgriba",
+  "navLayoutModeLabel": "Navigeerimise paigutus",
+  "navLayoutSidebar": "Klassikaline külgriba",
+  "navLayoutTabsTopBar": "Vahekaardid ülaribal (kategooriad külgribal)",
+  "navLayoutCategoriesTopBar": "Kategooriad ülaribal (vahekaardid külgribal)",
+  "searchBarModeLabel": "Otsingunupu asukoht",
+  "searchBarModeSidebar": "Otsingukast külgribal",
+  "searchBarModeTopBar": "Ikooninupp ülaribal (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Nähtavad menüüüksused",
+  "sidebarVisibleItemsDesc": "Valige, millised jaotised kuvatakse külgribal ja navigeerimise vahekaartidel.",
+  "clearCategoryScope": "Kõik kategooriad",
+  "clearCategoryScopeTooltip": "Tühjenda kategooriafilter"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

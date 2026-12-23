@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} rindas",
   "generalSpellcheckTitle": "Pareizrakstības pārbaude",
   "generalSpellcheckDesc": "Pasvītrot nepareizi uzrakstītus vārdus, rakstot uzdevumu nosaukumus un piezīmes.",
+  "overdue": "Nokavēti",
+  "navLayoutSectionTitle": "Navigācija un sānu josla",
+  "navLayoutModeLabel": "Navigācijas izkārtojums",
+  "navLayoutSidebar": "Klasiska sānu josla",
+  "navLayoutTabsTopBar": "Cilnes augšējā joslā (kategorijas sānu joslā)",
+  "navLayoutCategoriesTopBar": "Kategorijas augšējā joslā (cilnes sānu joslā)",
+  "searchBarModeLabel": "Meklēšanas pogas atrašanās vieta",
+  "searchBarModeSidebar": "Meklēšanas lauks sānu joslā",
+  "searchBarModeTopBar": "Ikonas poga augšējā joslā (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Redzamie izvēlnes vienumi",
+  "sidebarVisibleItemsDesc": "Izvēlieties, kuras sadaļas tiek rādītas sānu joslā un navigācijas cilnēs.",
+  "clearCategoryScope": "Visas kategorijas",
+  "clearCategoryScopeTooltip": "Notīrīt kategorijas filtru",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

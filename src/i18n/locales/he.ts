@@ -900,7 +900,20 @@ export const dict: UiDictionary = {
   "generalLinesOne": "שורה 1",
   "generalLinesCount": "{n} שורות",
   "generalSpellcheckTitle": "בדיקת איות",
-  "generalSpellcheckDesc": "סמן בקו תחתון מילים עם שגיאות כתיב בעת הקלדת כותרות והערות של משימות."
+  "generalSpellcheckDesc": "סמן בקו תחתון מילים עם שגיאות כתיב בעת הקלדת כותרות והערות של משימות.",
+  "overdue": "באיחור",
+  "navLayoutSectionTitle": "ניווט וסרגל צד",
+  "navLayoutModeLabel": "פריסת ניווט",
+  "navLayoutSidebar": "סרגל צד קלאסי",
+  "navLayoutTabsTopBar": "לשוניות בסרגל העליון (קטגוריות בסרגל הצד)",
+  "navLayoutCategoriesTopBar": "קטגוריות בסרגל העליון (לשוניות בסרגל הצד)",
+  "searchBarModeLabel": "מיקום כפתור החיפוש",
+  "searchBarModeSidebar": "תיבת חיפוש בסרגל הצד",
+  "searchBarModeTopBar": "כפתור סמל בסרגל העליון (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "פריטי תפריט גלויים",
+  "sidebarVisibleItemsDesc": "בחר אילו מקטעים יופיעו בסרגל הצד ובלשוניות הניווט.",
+  "clearCategoryScope": "כל הקטגוריות",
+  "clearCategoryScopeTooltip": "נקה סינון קטגוריה"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

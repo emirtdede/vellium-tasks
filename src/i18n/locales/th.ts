@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} บรรทัด",
   "generalSpellcheckTitle": "ตรวจสอบการสะกดคำ",
   "generalSpellcheckDesc": "ขีดเส้นใต้คำที่สะกดผิดขณะพิมพ์ชื่องานและบันทึก",
+  "overdue": "เกินกำหนด",
+  "navLayoutSectionTitle": "การนำทางและแถบด้านข้าง",
+  "navLayoutModeLabel": "เค้าโครงการนำทาง",
+  "navLayoutSidebar": "แถบด้านข้างแบบคลาสสิก",
+  "navLayoutTabsTopBar": "แท็บในแถบด้านบน (หมวดหมู่ในแถบด้านข้าง)",
+  "navLayoutCategoriesTopBar": "หมวดหมู่ในแถบด้านบน (แท็บในแถบด้านข้าง)",
+  "searchBarModeLabel": "ตำแหน่งปุ่มค้นหา",
+  "searchBarModeSidebar": "ช่องค้นหาในแถบด้านข้าง",
+  "searchBarModeTopBar": "ปุ่มไอคอนในแถบด้านบน (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "รายการเมนูที่แสดง",
+  "sidebarVisibleItemsDesc": "เลือกส่วนที่จะแสดงในแถบด้านข้างและแท็บการนำทาง",
+  "clearCategoryScope": "หมวดหมู่ทั้งหมด",
+  "clearCategoryScopeTooltip": "ล้างตัวกรองหมวดหมู่",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

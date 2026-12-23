@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} ကြောင်း",
   "generalSpellcheckTitle": "စာလုံးပေါင်းစစ်ဆေးခြင်း",
   "generalSpellcheckDesc": "အလုပ်ခေါင်းစဉ်နှင့် မှတ်စုများ ရိုက်ထည့်နေစဉ် စာလုံးပေါင်းမှားသော စကားလုံးများကို အောက်မှမျဉ်းတားပြပါ။",
+  "overdue": "ရက်လွန်",
+  "navLayoutSectionTitle": "လမ်းညွှန်မှုနှင့် ဘေးဘား",
+  "navLayoutModeLabel": "လမ်းညွှန်မှု အပြင်အဆင်",
+  "navLayoutSidebar": "ဂန္ထဝင် ဘေးဘား",
+  "navLayoutTabsTopBar": "အပေါ်ဘားတွင် တက်ဘ်များ (ဘေးဘားတွင် အမျိုးအစားများ)",
+  "navLayoutCategoriesTopBar": "အပေါ်ဘားတွင် အမျိုးအစားများ (ဘေးဘားတွင် တက်ဘ်များ)",
+  "searchBarModeLabel": "ရှာဖွေခလုတ် တည်နေရာ",
+  "searchBarModeSidebar": "ဘေးဘားရှိ ရှာဖွေမှုအကွက်",
+  "searchBarModeTopBar": "အပေါ်ဘားရှိ အိုင်ကွန်ခလုတ် (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "မြင်သာသော မီနူးအရာများ",
+  "sidebarVisibleItemsDesc": "ဘေးဘားနှင့် လမ်းညွှန်တက်ဘ်များတွင် မည်သည့်အပိုင်းများ ပေါ်မည်ကို ရွေးချယ်ပါ။",
+  "clearCategoryScope": "အမျိုးအစားအားလုံး",
+  "clearCategoryScopeTooltip": "အမျိုးအစား စစ်ထုတ်မှု ရှင်းလင်းရန်",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

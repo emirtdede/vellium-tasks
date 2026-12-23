@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} γραμμές",
   "generalSpellcheckTitle": "Ορθογραφικός έλεγχος",
   "generalSpellcheckDesc": "Υπογραμμίζει τις ανορθόγραφες λέξεις κατά την πληκτρολόγηση τίτλων και σημειώσεων εργασιών.",
+  "overdue": "Εκπρόθεσμα",
+  "navLayoutSectionTitle": "Πλοήγηση και πλευρική γραμμή",
+  "navLayoutModeLabel": "Διάταξη πλοήγησης",
+  "navLayoutSidebar": "Κλασική πλευρική γραμμή",
+  "navLayoutTabsTopBar": "Καρτέλες στην επάνω γραμμή (κατηγορίες στην πλευρική γραμμή)",
+  "navLayoutCategoriesTopBar": "Κατηγορίες στην επάνω γραμμή (καρτέλες στην πλευρική γραμμή)",
+  "searchBarModeLabel": "Θέση κουμπιού αναζήτησης",
+  "searchBarModeSidebar": "Πλαίσιο αναζήτησης στην πλευρική γραμμή",
+  "searchBarModeTopBar": "Κουμπί εικονιδίου στην επάνω γραμμή (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Ορατά στοιχεία μενού",
+  "sidebarVisibleItemsDesc": "Επιλέξτε ποιες ενότητες εμφανίζονται στην πλευρική γραμμή και στις καρτέλες πλοήγησης.",
+  "clearCategoryScope": "Όλες οι κατηγορίες",
+  "clearCategoryScopeTooltip": "Εκκαθάριση φίλτρου κατηγορίας",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

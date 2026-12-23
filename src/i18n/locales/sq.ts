@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} rreshta",
   "generalSpellcheckTitle": "Kontrolli drejtshkrimor",
   "generalSpellcheckDesc": "Nënvizo fjalët e shkruara gabim gjatë shkrimit të titujve dhe shënimeve të detyrave.",
+  "overdue": "Të vonuara",
+  "navLayoutSectionTitle": "Navigimi dhe shiriti anësor",
+  "navLayoutModeLabel": "Paraqitja e navigimit",
+  "navLayoutSidebar": "Shirit anësor klasik",
+  "navLayoutTabsTopBar": "Skedat në shiritin e sipërm (kategoritë në shiritin anësor)",
+  "navLayoutCategoriesTopBar": "Kategoritë në shiritin e sipërm (skedat në shiritin anësor)",
+  "searchBarModeLabel": "Vendndodhja e butonit të kërkimit",
+  "searchBarModeSidebar": "Kutia e kërkimit në shiritin anësor",
+  "searchBarModeTopBar": "Butoni me ikonë në shiritin e sipërm (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Artikujt e dukshëm të menusë",
+  "sidebarVisibleItemsDesc": "Zgjidhni cilat seksione shfaqen në shiritin anësor dhe në skedat e navigimit.",
+  "clearCategoryScope": "Të gjitha kategoritë",
+  "clearCategoryScopeTooltip": "Pastro filtrin e kategorisë",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

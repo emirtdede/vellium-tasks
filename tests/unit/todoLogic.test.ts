@@ -25,6 +25,8 @@ import {
   computeViewCounts,
   filterAndSortTodos,
   formatDueDateLabel,
+  isTodoOverdue,
+  isTodoScheduledForToday,
   isValidIsoDateString,
 } from '../../src/utils/todoLogic';
 
@@ -143,10 +145,113 @@ test('computeViewCounts tallies smart views and categories accurately', () => {
   const counts = computeViewCounts(sampleTodos, sampleCategories, '2026-11-19');
   assert.equal(counts.smart.all, 2);
   assert.equal(counts.smart.today, 1);
+  assert.equal(counts.smart.overdue, 0);
   assert.equal(counts.smart.important, 1);
   assert.equal(counts.smart.completed, 1);
   assert.equal(counts.categories.c1, 1);
   assert.equal(counts.categories.c2, 1);
+});
+
+test('overdue tasks are separated from Today into Overdue and category scoping filters every smart view', () => {
+  const extendedTodos: Todo[] = [
+    ...sampleTodos,
+    {
+      id: 't4-overdue-work',
+      title: 'Geciken iş raporu',
+      notes: '',
+      completed: false,
+      important: false,
+      pinned: false,
+      priority: 'high',
+      dueDate: '2026-11-17',
+      categoryId: 'c1',
+      sortOrder: 3,
+      createdAt: '2026-11-15T08:00:00.000Z',
+      updatedAt: '2026-11-15T08:00:00.000Z',
+      deletedAt: null,
+      subtasks: [],
+    },
+    {
+      id: 't5-completed-work',
+      title: 'Biten iş görevi',
+      notes: '',
+      completed: true,
+      important: false,
+      pinned: false,
+      priority: 'normal',
+      dueDate: '2026-11-16',
+      categoryId: 'c1',
+      sortOrder: 4,
+      createdAt: '2026-11-14T08:00:00.000Z',
+      updatedAt: '2026-11-14T08:00:00.000Z',
+      deletedAt: null,
+      subtasks: [],
+    },
+  ];
+  const overdueTodo = extendedTodos[3];
+  assert.ok(overdueTodo);
+  assert.equal(isTodoOverdue(overdueTodo, '2026-11-19'), true);
+  assert.equal(isTodoScheduledForToday(overdueTodo, '2026-11-19'), false);
+
+  // Global counts: Today excludes overdue, Overdue gets 1
+  const globalCounts = computeViewCounts(extendedTodos, sampleCategories, '2026-11-19');
+  assert.equal(globalCounts.smart.all, 3);
+  assert.equal(globalCounts.smart.today, 1);
+  assert.equal(globalCounts.smart.overdue, 1);
+  assert.equal(globalCounts.smart.important, 1);
+  assert.equal(globalCounts.smart.completed, 2);
+  assert.equal(globalCounts.categories.c1, 2);
+  assert.equal(globalCounts.categories.c2, 1);
+
+  // Scoped to category c1 ("İş"): smart counts narrow to c1 while category counts remain global
+  const c1Counts = computeViewCounts(extendedTodos, sampleCategories, '2026-11-19', 'c1');
+  assert.equal(c1Counts.smart.all, 2);
+  assert.equal(c1Counts.smart.today, 1);
+  assert.equal(c1Counts.smart.overdue, 1);
+  assert.equal(c1Counts.smart.important, 1);
+  assert.equal(c1Counts.smart.completed, 1);
+  assert.equal(c1Counts.categories.c1, 2);
+  assert.equal(c1Counts.categories.c2, 1);
+
+  const c1Overdue = filterAndSortTodos({
+    todos: extendedTodos,
+    activeView: { type: 'smart', id: 'overdue' },
+    scopedCategoryId: 'c1',
+    statusFilter: 'all',
+    searchQuery: '',
+    sortBy: 'manual',
+    todayStr: '2026-11-19',
+  });
+  assert.deepEqual(
+    c1Overdue.map((td) => td.id),
+    ['t4-overdue-work'],
+  );
+
+  const c1Completed = filterAndSortTodos({
+    todos: extendedTodos,
+    activeView: { type: 'smart', id: 'completed' },
+    scopedCategoryId: 'c1',
+    statusFilter: 'all',
+    searchQuery: '',
+    sortBy: 'manual',
+    todayStr: '2026-11-19',
+  });
+  assert.deepEqual(
+    c1Completed.map((td) => td.id),
+    ['t5-completed-work'],
+  );
+
+  // Clearing category scope restores global completed tasks across both c1 and c2
+  const globalCompleted = filterAndSortTodos({
+    todos: extendedTodos,
+    activeView: { type: 'smart', id: 'completed' },
+    scopedCategoryId: null,
+    statusFilter: 'all',
+    searchQuery: '',
+    sortBy: 'manual',
+    todayStr: '2026-11-19',
+  });
+  assert.equal(globalCompleted.length, 2);
 });
 
 test('formatDueDateLabel identifies Bugün, Yarın, Dün, and overdue state', () => {

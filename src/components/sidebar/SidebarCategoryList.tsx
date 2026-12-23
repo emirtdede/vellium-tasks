@@ -12,6 +12,7 @@ interface SidebarCategoryListProps {
   categories: Category[];
   countsByCategory: Record<string, number>;
   activeView: ActiveView;
+  scopedCategoryId?: string | null;
   isSettingsOpen: boolean;
   dragLocked: boolean;
   pinnedCount: number;
@@ -48,6 +49,7 @@ export function SidebarCategoryList({
   categories,
   countsByCategory,
   activeView,
+  scopedCategoryId = null,
   isSettingsOpen,
   dragLocked,
   pinnedCount,
@@ -83,7 +85,9 @@ export function SidebarCategoryList({
     <div className="space-y-0.5">
       {categories.map((cat) => {
         const isActive =
-          !isSettingsOpen && activeView.type === 'category' && activeView.id === cat.id;
+          !isSettingsOpen &&
+          (scopedCategoryId === cat.id ||
+            (activeView.type === 'category' && activeView.id === cat.id));
         const isEditing = !compact && editingCatId === cat.id;
         const isConfirmingDelete = !compact && confirmDeleteId === cat.id;
         const count = countsByCategory[cat.id] ?? 0;

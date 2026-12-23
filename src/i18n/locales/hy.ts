@@ -900,7 +900,20 @@ export const dict: UiDictionary = {
   "generalLinesOne": "1 տող",
   "generalLinesCount": "{n} տող",
   "generalSpellcheckTitle": "Ուղղագրության ստուգում",
-  "generalSpellcheckDesc": "Ընդգծել սխալ գրված բառերը առաջադրանքների վերնագրերն ու նշումները մուտքագրելիս։"
+  "generalSpellcheckDesc": "Ընդգծել սխալ գրված բառերը առաջադրանքների վերնագրերն ու նշումները մուտքագրելիս։",
+  "overdue": "Ժամկետանց",
+  "navLayoutSectionTitle": "Նավարկություն և կողային վահանակ",
+  "navLayoutModeLabel": "Նավարկության դասավորություն",
+  "navLayoutSidebar": "Դասական կողային վահանակ",
+  "navLayoutTabsTopBar": "Ներդիրներ վերին գոտում (կատեգորիաներ կողային վահանակում)",
+  "navLayoutCategoriesTopBar": "Կատեգորիաներ վերին գոտում (ներդիրներ կողային վահանակում)",
+  "searchBarModeLabel": "Որոնման կոճակի դիրքը",
+  "searchBarModeSidebar": "Որոնման դաշտ կողային վահանակում",
+  "searchBarModeTopBar": "Պատկերակով կոճակ վերին գոտում (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Մենյուի տեսանելի տարրեր",
+  "sidebarVisibleItemsDesc": "Ընտրեք, թե որ բաժիններն են երևում կողային վահանակում և նավարկության ներդիրներում։",
+  "clearCategoryScope": "Բոլոր կատեգորիաները",
+  "clearCategoryScopeTooltip": "Մաքրել կատեգորիայի զտիչը"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

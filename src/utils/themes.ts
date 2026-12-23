@@ -1354,7 +1354,10 @@ export function buildAppIconSvgMarkup(icon: ResolvedAppIcon, gradientId = 'ag-fa
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${defs}<rect x="4" y="4" width="56" height="56" rx="14" fill="${fillAttr}"${strokeAttr}/><g transform="translate(1.792 1.792) scale(0.118)" fill="${icon.fg}">${emblemMarkup}</g></svg>`;
 }
 
-export function applyAppIconToDocument(icon: ResolvedAppIcon): void {
+export function applyAppIconToDocument(
+  icon: ResolvedAppIcon,
+  options?: { skipFavicon?: boolean },
+): void {
   currentDocumentAppIcon = icon;
   for (const listener of iconListeners) {
     listener();
@@ -1374,6 +1377,8 @@ export function applyAppIconToDocument(icon: ResolvedAppIcon): void {
     root.style.removeProperty('--app-icon-grad-to');
     root.dataset.appIconGradient = 'false';
   }
+
+  if (options?.skipFavicon) return;
 
   let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
   if (!link) {
@@ -1458,7 +1463,7 @@ export function subscribeDocumentBackdropApplied(listener: () => void): () => vo
 export function applyThemeToDocument(
   resolved: ResolvedTheme,
   rawMode: ThemeMode,
-  options?: { persistBackdrop?: boolean },
+  options?: { persistBackdrop?: boolean; skipStorage?: boolean },
 ): void {
   const nextDark = resolved.mode === 'dark';
   const nextHeaderBg =
@@ -1529,6 +1534,8 @@ export function applyThemeToDocument(
     root.style.setProperty(key, val);
   }
 
+  if (options?.skipStorage) return;
+
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
   if (themeColorMeta) {
     themeColorMeta.setAttribute('content', resolved.surface);
@@ -1548,6 +1555,7 @@ export function applyThemeToDocument(
 export function applyPriorityColorsToDocument(
   colors: PriorityColors,
   resolved: Pick<ResolvedTheme, 'bg' | 'surface' | 'mode' | 'text' | 'backdrop'>,
+  options?: { skipStorage?: boolean },
 ): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
@@ -1580,6 +1588,8 @@ export function applyPriorityColorsToDocument(
     cachedPriorityVars[`--app-priority-${level}-soft`] = softVal;
     cachedPriorityVars[`--app-priority-${level}-border`] = borderVal;
   }
+
+  if (options?.skipStorage) return;
 
   safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(clean));
   safeSetLocalStorage('agendamea-priority-tokens', JSON.stringify(cachedPriorityVars));

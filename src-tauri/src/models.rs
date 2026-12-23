@@ -159,6 +159,12 @@ pub struct AppSettings {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub show_menu_counts: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub search_bar_mode: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nav_layout_mode: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hidden_sidebar_items: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub close_behavior: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub launch_at_startup: Option<bool>,

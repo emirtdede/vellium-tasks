@@ -900,7 +900,20 @@ export const dict: UiDictionary = {
   "generalLinesOne": "1 liña",
   "generalLinesCount": "{n} liñas",
   "generalSpellcheckTitle": "Corrección ortográfica",
-  "generalSpellcheckDesc": "Subliña as palabras mal escritas ao escribir títulos e notas de tarefas."
+  "generalSpellcheckDesc": "Subliña as palabras mal escritas ao escribir títulos e notas de tarefas.",
+  "overdue": "Atrasadas",
+  "navLayoutSectionTitle": "Navegación e barra lateral",
+  "navLayoutModeLabel": "Disposición da navegación",
+  "navLayoutSidebar": "Barra lateral clásica",
+  "navLayoutTabsTopBar": "Lapelas na barra superior (categorías na barra lateral)",
+  "navLayoutCategoriesTopBar": "Categorías na barra superior (lapelas na barra lateral)",
+  "searchBarModeLabel": "Posición do botón de busca",
+  "searchBarModeSidebar": "Caixa de busca na barra lateral",
+  "searchBarModeTopBar": "Botón de icona na barra superior (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Elementos visibles do menú",
+  "sidebarVisibleItemsDesc": "Escolle que seccións aparecen na barra lateral e nas lapelas de navegación.",
+  "clearCategoryScope": "Todas as categorías",
+  "clearCategoryScopeTooltip": "Limpar o filtro de categoría"
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

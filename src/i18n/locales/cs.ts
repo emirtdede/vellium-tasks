@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} řádků",
   "generalSpellcheckTitle": "Kontrola pravopisu",
   "generalSpellcheckDesc": "Podtrhává chybně napsaná slova při psaní názvů úkolů a poznámek.",
+  "overdue": "Po termínu",
+  "navLayoutSectionTitle": "Navigace a postranní panel",
+  "navLayoutModeLabel": "Rozložení navigace",
+  "navLayoutSidebar": "Klasický postranní panel",
+  "navLayoutTabsTopBar": "Karty v horní liště (kategorie v postranním panelu)",
+  "navLayoutCategoriesTopBar": "Kategorie v horní liště (karty v postranním panelu)",
+  "searchBarModeLabel": "Umístění tlačítka vyhledávání",
+  "searchBarModeSidebar": "Vyhledávací pole v postranním panelu",
+  "searchBarModeTopBar": "Tlačítko s ikonou v horní liště (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Viditelné položky nabídky",
+  "sidebarVisibleItemsDesc": "Vyberte, které sekce se zobrazí v postranním panelu a na navigačních kartách.",
+  "clearCategoryScope": "Všechny kategorie",
+  "clearCategoryScopeTooltip": "Vymazat filtr kategorie",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

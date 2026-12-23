@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} dòng",
   "generalSpellcheckTitle": "Kiểm tra chính tả",
   "generalSpellcheckDesc": "Gạch chân các từ sai chính tả khi nhập tiêu đề và ghi chú công việc.",
+  "overdue": "Quá hạn",
+  "navLayoutSectionTitle": "Điều hướng & Thanh bên",
+  "navLayoutModeLabel": "Bố cục điều hướng",
+  "navLayoutSidebar": "Thanh bên cổ điển",
+  "navLayoutTabsTopBar": "Thẻ ở thanh trên cùng (danh mục ở thanh bên)",
+  "navLayoutCategoriesTopBar": "Danh mục ở thanh trên cùng (thẻ ở thanh bên)",
+  "searchBarModeLabel": "Vị trí nút tìm kiếm",
+  "searchBarModeSidebar": "Ô tìm kiếm ở thanh bên",
+  "searchBarModeTopBar": "Nút biểu tượng ở thanh trên cùng (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Các mục menu hiển thị",
+  "sidebarVisibleItemsDesc": "Chọn những mục nào xuất hiện trên thanh bên và các thẻ điều hướng.",
+  "clearCategoryScope": "Tất cả danh mục",
+  "clearCategoryScopeTooltip": "Xóa bộ lọc danh mục",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

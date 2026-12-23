@@ -117,11 +117,11 @@ export function WelcomeFeatureSteps({
     );
   }
 
-  // Step 5/7 (index 4): 3 Views + Smart Capture & Core Shortcuts (zero wasted vertical space)
+  // Step 5/7 (index 4): 3 Views + Smart Capture & Core Shortcuts (balanced 50/50 vertical rhythm)
   if (step === 4) {
     return (
-      <div className="flex flex-1 flex-col justify-between gap-3 py-0.5">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="flex flex-1 flex-col gap-3.5 py-0.5">
+        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
           {[
             { Icon: List, title: t.viewList, desc: t.welcomeCardListDesc },
             { Icon: Columns3, title: t.viewKanban, desc: t.welcomeCardKanbanDesc },
@@ -129,7 +129,7 @@ export function WelcomeFeatureSteps({
           ].map(({ Icon, title, desc }) => (
             <div
               key={title}
-              className="flex min-w-0 flex-col justify-center gap-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] p-4"
+              className="flex min-w-0 flex-col justify-center gap-2.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] p-4"
             >
               <div className="flex items-center gap-2">
                 <Icon className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />
@@ -142,7 +142,7 @@ export function WelcomeFeatureSteps({
           ))}
         </div>
 
-        <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] p-4 space-y-3">
+        <div className="flex flex-1 flex-col justify-between gap-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] p-4">
           <div className="flex items-start gap-3">
             <span
               className="app-accent-bg mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
@@ -180,7 +180,7 @@ export function WelcomeFeatureSteps({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 border-t border-[var(--app-border)] pt-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 border-t border-[var(--app-border)] pt-3.5 sm:grid-cols-4">
             {[
               {
                 keycap: formatShortcutDisplay(

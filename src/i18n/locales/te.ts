@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} వరుసలు",
   "generalSpellcheckTitle": "స్పెల్లింగ్ తనిఖీ",
   "generalSpellcheckDesc": "పని శీర్షికలు మరియు గమనికలను టైప్ చేస్తున్నప్పుడు తప్పుగా వ్రాసిన పదాల క్రింద గీత గీయండి.",
+  "overdue": "గడువు ముగిసినవి",
+  "navLayoutSectionTitle": "నావిగేషన్ మరియు సైడ్‌బార్",
+  "navLayoutModeLabel": "నావిగేషన్ లేఅవుట్",
+  "navLayoutSidebar": "క్లాసిక్ సైడ్‌బార్",
+  "navLayoutTabsTopBar": "ఎగువ బార్‌లో ట్యాబ్‌లు (సైడ్‌బార్‌లో వర్గాలు)",
+  "navLayoutCategoriesTopBar": "ఎగువ బార్‌లో వర్గాలు (సైడ్‌బార్‌లో ట్యాబ్‌లు)",
+  "searchBarModeLabel": "శోధన బటన్ స్థానం",
+  "searchBarModeSidebar": "సైడ్‌బార్‌లో శోధన పెట్టె",
+  "searchBarModeTopBar": "ఎగువ బార్‌లో చిహ్న బటన్ (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "కనిపించే మెను అంశాలు",
+  "sidebarVisibleItemsDesc": "సైడ్‌బార్ మరియు నావిగేషన్ ట్యాబ్‌లలో ఏ విభాగాలు కనిపించాలో ఎంచుకోండి.",
+  "clearCategoryScope": "అన్ని వర్గాలు",
+  "clearCategoryScopeTooltip": "వర్గ ఫిల్టర్‌ను తొలగించు",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

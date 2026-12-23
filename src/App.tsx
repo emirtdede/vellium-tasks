@@ -79,6 +79,7 @@ export default function App() {
 
   const ui = useWorkspaceUiSelector((s) => ({
     activeView: s.activeView,
+    scopedCategoryId: s.scopedCategoryId,
     layoutMode: s.layoutMode,
     statusFilter: s.statusFilter,
     tagFilter: s.tagFilter,
@@ -159,6 +160,7 @@ export default function App() {
   const focusTodoFromNotification = useCallback((todoId: string) => {
     if (typeof todoId === 'string' && todoId.trim()) {
       workspaceUiStore.dismissModals();
+      workspaceUiStore.clearCategoryScope();
       workspaceUiStore.setActiveView({ type: 'smart', id: 'all' });
       workspaceUiStore.setSelectedTodoId(todoId);
     }
@@ -252,6 +254,10 @@ export default function App() {
   });
 
   const focusSidebarSearch = useCallback(() => {
+    if (preferencesStore.getState().searchBarMode === 'topbar') {
+      workspaceUiStore.setIsCommandPaletteOpen(true);
+      return;
+    }
     if (window.innerWidth < 768) {
       workspaceUiStore.setIsMobileSidebarOpen(true);
       scheduleFocus(() => searchInputRef.current?.focus(), 80);
@@ -282,10 +288,19 @@ export default function App() {
 
   const handleSelectTodoFromPalette = useCallback((todo: Todo) => {
     workspaceUiStore.setIsSettingsOpen(false);
+    workspaceUiStore.clearCategoryScope();
     workspaceUiStore.setActiveView(
       todo.completed ? { type: 'smart', id: 'completed' } : { type: 'smart', id: 'all' },
     );
     workspaceUiStore.setSelectedTodoId(todo.id);
+  }, []);
+
+  const handleSelectViewFromPalette = useCallback((view: ActiveView) => {
+    if (view.type === 'category') {
+      workspaceUiStore.setScopedCategoryId(view.id);
+      return;
+    }
+    workspaceUiStore.selectView(view);
   }, []);
 
   const handleNewTaskFromPalette = useCallback(() => {
@@ -302,16 +317,43 @@ export default function App() {
     () => new Map(workspace.categories.map((c) => [c.id, c])),
     [workspace.categories],
   );
+  const { completedTaskBehavior, searchBarMode, navLayoutMode, hiddenSidebarItems } =
+    usePreferencesSelector((s) => ({
+      completedTaskBehavior: s.completedTaskBehavior,
+      searchBarMode: s.searchBarMode,
+      navLayoutMode: s.navLayoutMode,
+      hiddenSidebarItems: s.hiddenSidebarItems,
+    }));
+  const effectiveCategoryScopeId =
+    ui.scopedCategoryId ?? (ui.activeView.type === 'category' ? ui.activeView.id : null);
+
+  useEffect(() => {
+    if (
+      ui.activeView.type === 'smart' &&
+      ui.activeView.id !== 'all' &&
+      hiddenSidebarItems.includes(ui.activeView.id)
+    ) {
+      workspaceUiStore.setActiveView({ type: 'smart', id: 'all' });
+    }
+  }, [ui.activeView, hiddenSidebarItems]);
+
+  useEffect(() => {
+    if (!workspace.isLoading && ui.scopedCategoryId && !categoryMap.has(ui.scopedCategoryId)) {
+      workspaceUiStore.clearCategoryScope();
+    }
+  }, [workspace.isLoading, ui.scopedCategoryId, categoryMap]);
+
   const counts = useMemo(
-    () => computeViewCounts(workspace.todos, workspace.categories, todayStr),
-    [workspace.todos, workspace.categories, todayStr],
+    () =>
+      computeViewCounts(workspace.todos, workspace.categories, todayStr, effectiveCategoryScopeId),
+    [workspace.todos, workspace.categories, todayStr, effectiveCategoryScopeId],
   );
-  const completedTaskBehavior = usePreferencesSelector((s) => s.completedTaskBehavior, Object.is);
   const visibleTodos = useMemo(
     () =>
       filterAndSortTodos({
         todos: workspace.todos,
         activeView: ui.activeView,
+        scopedCategoryId: effectiveCategoryScopeId,
         statusFilter: ui.statusFilter,
         searchQuery: deferredSearchQuery,
         sortBy: ui.sortBy,
@@ -324,6 +366,7 @@ export default function App() {
     [
       workspace.todos,
       ui.activeView,
+      effectiveCategoryScopeId,
       ui.statusFilter,
       deferredSearchQuery,
       ui.sortBy,
@@ -547,17 +590,24 @@ export default function App() {
     () => ({
       all: t.allTasks,
       today: t.today,
+      overdue: t.overdue,
       important: t.important,
       completed: t.completed,
     }),
-    [t.allTasks, t.today, t.important, t.completed],
+    [t.allTasks, t.today, t.overdue, t.important, t.completed],
   );
-  const activeCategory =
-    ui.activeView.type === 'category' ? categoryMap.get(ui.activeView.id) : undefined;
-  const viewTitle =
-    ui.activeView.type === 'smart'
-      ? smartViewTitles[ui.activeView.id]
-      : (activeCategory?.name ?? t.categories);
+  const activeCategory = effectiveCategoryScopeId
+    ? categoryMap.get(effectiveCategoryScopeId)
+    : undefined;
+  const activeSmartLabel =
+    ui.activeView.type === 'smart' ? smartViewTitles[ui.activeView.id] : smartViewTitles.all;
+  const viewTitle = activeCategory
+    ? `${activeCategory.name} · ${activeSmartLabel}`
+    : activeSmartLabel;
+  const hasAnySidebarContent =
+    searchBarMode === 'sidebar' ||
+    navLayoutMode !== 'tabs-topbar' ||
+    !hiddenSidebarItems.includes('categories');
 
   const mainUiSlice = useMemo<WorkspaceMainContentUiSlice>(
     () => ({
@@ -612,6 +662,7 @@ export default function App() {
     visibleTodos,
     allTodosRef: workspaceTodosRef,
     activeView: ui.activeView,
+    scopedCategoryId: effectiveCategoryScopeId,
     todayStr,
     selectedTodoId: ui.selectedTodoId,
     selectedTodoIds: ui.selectedTodoIds,
@@ -630,6 +681,7 @@ export default function App() {
     todoContextMenu: ui.todoContextMenu,
     dayContextMenu: ui.dayContextMenu,
     activeView: ui.activeView,
+    scopedCategoryId: effectiveCategoryScopeId,
     todayStr,
     intlLocale: langMeta.intlLocale,
     t,
@@ -994,6 +1046,14 @@ export default function App() {
           <TopBar
             viewTitle={viewTitle}
             sidebarCollapsed={sidebarCollapsed}
+            showSidebarToggle={hasAnySidebarContent}
+            activeView={ui.activeView}
+            scopedCategoryId={effectiveCategoryScopeId}
+            categories={workspace.categories}
+            counts={counts}
+            onSelectView={workspaceUiStore.selectView}
+            onClearCategoryScope={workspaceUiStore.clearCategoryScope}
+            onOpenCommandPalette={handleOpenCommandPaletteModal}
             onToggleSidebar={handleToggleSidebarFromTopBar}
             onOpenSettings={handleOpenSettings}
             onOpenNotificationSettings={handleOpenNotificationSettings}
@@ -1012,7 +1072,9 @@ export default function App() {
           >
             <Sidebar
               activeView={ui.activeView}
+              scopedCategoryId={effectiveCategoryScopeId}
               onSelectView={workspaceUiStore.selectView}
+              onClearCategoryScope={workspaceUiStore.clearCategoryScope}
               categories={workspace.categories}
               counts={counts}
               isCollapsed={sidebarCollapsed}
@@ -1041,6 +1103,8 @@ export default function App() {
               <WorkspaceMainContent
                 ui={mainUiSlice}
                 activeCategory={activeCategory}
+                scopedCategoryId={effectiveCategoryScopeId}
+                smartViewLabel={activeSmartLabel}
                 categories={workspace.categories}
                 categoryMap={categoryMap}
                 visibleTodos={visibleTodos}
@@ -1060,6 +1124,7 @@ export default function App() {
                 quickAddRef={quickAddRef}
                 draggedTodoId={dragReorder.draggedTodoId}
                 todoDropTarget={dragReorder.todoDropTarget}
+                onClearCategoryScope={workspaceUiStore.clearCategoryScope}
                 onRetryLoad={handleRetryLoad}
                 onDismissLoadError={handleDismissLoadError}
                 onAddTodo={workspace.handleAddTodo}
@@ -1187,7 +1252,7 @@ export default function App() {
                 categories={workspace.categories}
                 counts={counts}
                 onNewTask={handleNewTaskFromPalette}
-                onSelectView={workspaceUiStore.selectView}
+                onSelectView={handleSelectViewFromPalette}
                 onSelectLayout={handleSelectLayoutFromPalette}
                 onSelectTodo={handleSelectTodoFromPalette}
                 onOpenSettings={workspaceUiStore.openSettings}

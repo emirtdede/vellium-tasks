@@ -1,9 +1,9 @@
-import { CheckCircle2, Inbox, Search, Star, Sun, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Inbox, Search, Star, Sun, X } from 'lucide-react';
 import type React from 'react';
 import { useMemo } from 'react';
 import { useI18n } from '../../i18n/I18nContext';
 import { usePreferencesSelector } from '../../store/preferencesStore';
-import type { ActiveView, SmartView } from '../../types';
+import type { ActiveView, SidebarHideableItem, SmartView } from '../../types';
 
 interface SidebarSearchHeaderProps {
   compact: boolean;
@@ -116,26 +116,33 @@ export function SidebarSmartViewsNav({
   | 'onSmartViewContextMenu'
 >) {
   const { t } = useI18n();
-  const showMenuCounts = usePreferencesSelector((s) => s.showMenuCounts);
-  const smartItems: Array<{
-    id: SmartView;
-    label: string;
-    Icon: React.ComponentType<{ className?: string }>;
-  }> = useMemo(
-    () => [
+  const { showMenuCounts, hiddenSidebarItems } = usePreferencesSelector((s) => ({
+    showMenuCounts: s.showMenuCounts,
+    hiddenSidebarItems: s.hiddenSidebarItems,
+  }));
+  const smartItems = useMemo(() => {
+    const allItems: Array<{
+      id: SmartView;
+      label: string;
+      Icon: React.ComponentType<{ className?: string }>;
+    }> = [
       { id: 'all', label: t.allTasks, Icon: Inbox },
       { id: 'today', label: t.today, Icon: Sun },
+      { id: 'overdue', label: t.overdue, Icon: AlertCircle },
       { id: 'important', label: t.important, Icon: Star },
       { id: 'completed', label: t.completed, Icon: CheckCircle2 },
-    ],
-    [t.allTasks, t.today, t.important, t.completed],
-  );
+    ];
+    return allItems.filter(
+      (item) => item.id === 'all' || !hiddenSidebarItems.includes(item.id as SidebarHideableItem),
+    );
+  }, [t.allTasks, t.today, t.overdue, t.important, t.completed, hiddenSidebarItems]);
 
   return (
     <nav aria-label={t.allTasks} className="space-y-0.5">
       {smartItems.map(({ id, label, Icon }) => {
         const isActive = !isSettingsOpen && activeView.type === 'smart' && activeView.id === id;
-        const count = smartCounts[id];
+        const count = smartCounts[id] ?? 0;
+        const isOverdueAlert = id === 'overdue' && count > 0;
 
         if (compact) {
           return (
@@ -153,8 +160,12 @@ export function SidebarSmartViewsNav({
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
               title={showMenuCounts ? `${label} (${count})` : label}
-              className={`mx-auto flex h-9 w-9 cursor-pointer items-center justify-center ag-hover-crisp ${
-                isActive ? 'text-[var(--app-accent-text)]' : 'text-[var(--app-text-muted)]'
+              className={`relative mx-auto flex h-9 w-9 cursor-pointer items-center justify-center ag-hover-crisp ${
+                isActive
+                  ? 'text-[var(--app-accent-text)]'
+                  : isOverdueAlert
+                    ? 'text-red-500 dark:text-red-400'
+                    : 'text-[var(--app-text-muted)]'
               }`}
             >
               <Icon className="h-[18px] w-[18px] shrink-0" />
@@ -186,7 +197,9 @@ export function SidebarSmartViewsNav({
                 className={`h-4 w-4 shrink-0 ${
                   isActive
                     ? 'text-[var(--app-accent-text)]'
-                    : 'text-[var(--app-text-muted)] group-hover:text-[var(--app-text)]'
+                    : isOverdueAlert
+                      ? 'text-red-500 dark:text-red-400'
+                      : 'text-[var(--app-text-muted)] group-hover:text-[var(--app-text)]'
                 }`}
               />
               <span className="truncate whitespace-nowrap">{label}</span>
@@ -195,9 +208,11 @@ export function SidebarSmartViewsNav({
               <span
                 data-testid={`sidebar-smart-count-${id}`}
                 className={`shrink-0 font-mono-tabular text-xs transition-opacity duration-150 ${
-                  isActive
-                    ? 'font-semibold text-[var(--app-accent-text)]'
-                    : 'text-[var(--app-text-muted)]'
+                  isOverdueAlert && !isActive
+                    ? 'font-semibold text-red-500 dark:text-red-400'
+                    : isActive
+                      ? 'font-semibold text-[var(--app-accent-text)]'
+                      : 'text-[var(--app-text-muted)]'
                 }`}
               >
                 {count}

@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} жол",
   "generalSpellcheckTitle": "Емлені тексеру",
   "generalSpellcheckDesc": "Тапсырма атаулары мен жазбаларын терген кезде қате жазылған сөздердің астын сызу.",
+  "overdue": "Мерзімі өткен",
+  "navLayoutSectionTitle": "Шарлау және бүйірлік тақта",
+  "navLayoutModeLabel": "Шарлау орналасуы",
+  "navLayoutSidebar": "Классикалық бүйірлік тақта",
+  "navLayoutTabsTopBar": "Жоғарғы тақтадағы қойындылар (бүйірлік тақтадағы санаттар)",
+  "navLayoutCategoriesTopBar": "Жоғарғы тақтадағы санаттар (бүйірлік тақтадағы қойындылар)",
+  "searchBarModeLabel": "Іздеу батырмасының орны",
+  "searchBarModeSidebar": "Бүйірлік тақтадағы іздеу өрісі",
+  "searchBarModeTopBar": "Жоғарғы тақтадағы белгіше батырмасы (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Көрінетін мәзір элементтері",
+  "sidebarVisibleItemsDesc": "Бүйірлік тақтада және шарлау қойындыларында қай бөлімдер көрсетілетінін таңдаңыз.",
+  "clearCategoryScope": "Барлық санаттар",
+  "clearCategoryScopeTooltip": "Санат сүзгісін тазалау",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

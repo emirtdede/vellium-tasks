@@ -82,9 +82,12 @@ export type CloseBehavior = 'ask' | 'tray' | 'quit';
 export type ListDensity = 'compact' | 'comfortable' | 'spacious';
 export type WeekStartDay = 'monday' | 'sunday' | 'saturday';
 export type TimeFormatPreference = '24h' | '12h';
-export type DefaultStartupView = 'all' | 'today' | 'important';
+export type DefaultStartupView = 'all' | 'today' | 'overdue' | 'important';
 export type CompletedTaskBehavior = 'show' | 'bottom' | 'hide';
 export type TrashAutoPurgeDays = 0 | 7 | 30 | 90;
+export type SearchBarMode = 'sidebar' | 'topbar';
+export type NavLayoutMode = 'sidebar' | 'tabs-topbar' | 'categories-topbar';
+export type SidebarHideableItem = 'today' | 'overdue' | 'important' | 'completed' | 'categories';
 
 export type SettingsTabId =
   | 'appearance'
@@ -113,7 +116,7 @@ export type NotificationEventType =
 
 export type NotificationChannelsMap = Record<NotificationEventType, NotificationChannelMode>;
 
-export type SmartView = 'all' | 'today' | 'important' | 'completed';
+export type SmartView = 'all' | 'today' | 'overdue' | 'important' | 'completed';
 
 export type ActiveView = { type: 'smart'; id: SmartView } | { type: 'category'; id: string };
 
@@ -205,6 +208,9 @@ export interface AppSettings {
   strongFocusRing?: boolean;
   listDensity?: ListDensity;
   showMenuCounts?: boolean;
+  searchBarMode?: SearchBarMode;
+  navLayoutMode?: NavLayoutMode;
+  hiddenSidebarItems?: SidebarHideableItem[];
   closeBehavior?: CloseBehavior;
   launchAtStartup?: boolean;
   launchMinimizedToTray?: boolean;

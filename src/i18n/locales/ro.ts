@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} linii",
   "generalSpellcheckTitle": "Verificare ortografică",
   "generalSpellcheckDesc": "Subliniază cuvintele scrise greșit în timp ce tastezi titluri de sarcini și note.",
+  "overdue": "Întârziate",
+  "navLayoutSectionTitle": "Navigare și bară laterală",
+  "navLayoutModeLabel": "Dispunere navigare",
+  "navLayoutSidebar": "Bară laterală clasică",
+  "navLayoutTabsTopBar": "File în bara superioară (categorii în bara laterală)",
+  "navLayoutCategoriesTopBar": "Categorii în bara superioară (file în bara laterală)",
+  "searchBarModeLabel": "Poziția butonului de căutare",
+  "searchBarModeSidebar": "Casetă de căutare în bara laterală",
+  "searchBarModeTopBar": "Buton pictogramă în bara superioară (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Elemente de meniu vizibile",
+  "sidebarVisibleItemsDesc": "Alege ce secțiuni apar în bara laterală și în filele de navigare.",
+  "clearCategoryScope": "Toate categoriile",
+  "clearCategoryScopeTooltip": "Șterge filtrul de categorie",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

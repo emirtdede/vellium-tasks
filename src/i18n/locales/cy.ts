@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} llinell",
   "generalSpellcheckTitle": "Gwirydd sillafu",
   "generalSpellcheckDesc": "Tanlinellu geiriau wedi'u sillafu'n anghywir wrth deipio teitlau a nodiadau tasgau.",
+  "overdue": "Hwyr",
+  "navLayoutSectionTitle": "Llywio a'r bar ochr",
+  "navLayoutModeLabel": "Cynllun llywio",
+  "navLayoutSidebar": "Bar ochr clasurol",
+  "navLayoutTabsTopBar": "Tabiau yn y bar uchaf (categorïau yn y bar ochr)",
+  "navLayoutCategoriesTopBar": "Categorïau yn y bar uchaf (tabiau yn y bar ochr)",
+  "searchBarModeLabel": "Lleoliad y botwm chwilio",
+  "searchBarModeSidebar": "Blwch chwilio yn y bar ochr",
+  "searchBarModeTopBar": "Botwm eicon yn y bar uchaf (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Eitemau dewislen gweladwy",
+  "sidebarVisibleItemsDesc": "Dewiswch pa adrannau sy'n ymddangos yn y bar ochr a'r tabiau llywio.",
+  "clearCategoryScope": "Pob categori",
+  "clearCategoryScopeTooltip": "Clirio'r hidlydd categori",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

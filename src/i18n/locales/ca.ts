@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} línies",
   "generalSpellcheckTitle": "Corrector ortogràfic",
   "generalSpellcheckDesc": "Subratlla les paraules mal escrites mentre escrius títols i notes de tasques.",
+  "overdue": "Endarrerides",
+  "navLayoutSectionTitle": "Navegació i barra lateral",
+  "navLayoutModeLabel": "Disposició de la navegació",
+  "navLayoutSidebar": "Barra lateral clàssica",
+  "navLayoutTabsTopBar": "Pestanyes a la barra superior (categories a la barra lateral)",
+  "navLayoutCategoriesTopBar": "Categories a la barra superior (pestanyes a la barra lateral)",
+  "searchBarModeLabel": "Ubicació del botó de cerca",
+  "searchBarModeSidebar": "Quadre de cerca a la barra lateral",
+  "searchBarModeTopBar": "Botó d'icona a la barra superior (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Elements visibles del menú",
+  "sidebarVisibleItemsDesc": "Tria quines seccions apareixen a la barra lateral i a les pestanyes de navegació.",
+  "clearCategoryScope": "Totes les categories",
+  "clearCategoryScopeTooltip": "Esborra el filtre de categoria",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

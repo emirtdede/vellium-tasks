@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} வரிகள்",
   "generalSpellcheckTitle": "எழுத்துப்பிழை சரிபார்ப்பு",
   "generalSpellcheckDesc": "பணித் தலைப்புகள் மற்றும் குறிப்புகளைத் தட்டச்சு செய்யும்போது தவறாக எழுதப்பட்ட சொற்களின் கீழ் கோடிடு.",
+  "overdue": "தாமதமானவை",
+  "navLayoutSectionTitle": "வழிசெலுத்தல் மற்றும் பக்கப்பட்டி",
+  "navLayoutModeLabel": "வழிசெலுத்தல் தளவமைப்பு",
+  "navLayoutSidebar": "வழக்கமான பக்கப்பட்டி",
+  "navLayoutTabsTopBar": "மேல் பட்டியில் தாவல்கள் (பக்கப்பட்டியில் பிரிவுகள்)",
+  "navLayoutCategoriesTopBar": "மேல் பட்டியில் பிரிவுகள் (பக்கப்பட்டியில் தாவல்கள்)",
+  "searchBarModeLabel": "தேடல் பொத்தான் இடம்",
+  "searchBarModeSidebar": "பக்கப்பட்டியில் தேடல் பெட்டி",
+  "searchBarModeTopBar": "மேல் பட்டியில் சின்னப் பொத்தான் (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "தெரியும் மெனு உருப்படிகள்",
+  "sidebarVisibleItemsDesc": "பக்கப்பட்டி மற்றும் வழிசெலுத்தல் தாவல்களில் எந்தப் பகுதிகள் தோன்ற வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்.",
+  "clearCategoryScope": "அனைத்து பிரிவுகள்",
+  "clearCategoryScopeTooltip": "பிரிவு வடிகட்டியை அழி",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

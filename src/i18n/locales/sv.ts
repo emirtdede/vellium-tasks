@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} rader",
   "generalSpellcheckTitle": "Stavningskontroll",
   "generalSpellcheckDesc": "Stryk under felstavade ord när du skriver uppgiftstitlar och anteckningar.",
+  "overdue": "Försenade",
+  "navLayoutSectionTitle": "Navigering och sidofält",
+  "navLayoutModeLabel": "Navigeringslayout",
+  "navLayoutSidebar": "Klassiskt sidofält",
+  "navLayoutTabsTopBar": "Flikar i övre fältet (kategorier i sidofältet)",
+  "navLayoutCategoriesTopBar": "Kategorier i övre fältet (flikar i sidofältet)",
+  "searchBarModeLabel": "Sökknappens placering",
+  "searchBarModeSidebar": "Sökruta i sidofältet",
+  "searchBarModeTopBar": "Ikonknapp i övre fältet (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Synliga menyobjekt",
+  "sidebarVisibleItemsDesc": "Välj vilka avsnitt som visas i sidofältet och navigeringsflikarna.",
+  "clearCategoryScope": "Alla kategorier",
+  "clearCategoryScopeTooltip": "Rensa kategorifilter",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

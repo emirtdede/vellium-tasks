@@ -35,7 +35,12 @@ export function useServerSseSync({
     });
     const unsubNavView = window.agendameaWindow?.onNavigateSmartView?.((viewId) => {
       if (appLockStore.getState().locked) return;
-      if (viewId === 'today' || viewId === 'important' || viewId === 'all') {
+      if (
+        viewId === 'today' ||
+        viewId === 'overdue' ||
+        viewId === 'important' ||
+        viewId === 'all'
+      ) {
         if (launchViewOverriddenRef) launchViewOverriddenRef.current = true;
         workspaceUiStore.dismissModals();
         workspaceUiStore.setActiveView({ type: 'smart', id: viewId });
@@ -68,7 +73,10 @@ export function useServerSseSync({
           scheduleFocus(() => quickAddRef.current?.focus(), 80);
         } else if (
           intent.kind === 'navigateSmartView' &&
-          (intent.view === 'today' || intent.view === 'important' || intent.view === 'all')
+          (intent.view === 'today' ||
+            intent.view === 'overdue' ||
+            intent.view === 'important' ||
+            intent.view === 'all')
         ) {
           if (launchViewOverriddenRef) launchViewOverriddenRef.current = true;
           workspaceUiStore.dismissModals();
@@ -113,6 +121,7 @@ export function useServerSseSync({
 
       if (
         viewParam === 'today' ||
+        viewParam === 'overdue' ||
         viewParam === 'important' ||
         viewParam === 'completed' ||
         viewParam === 'all'

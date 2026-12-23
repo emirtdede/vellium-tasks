@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} рядки",
   "generalSpellcheckTitle": "Перевірка орфографії",
   "generalSpellcheckDesc": "Підкреслювати слова з помилками під час введення назв і нотаток завдань.",
+  "overdue": "Прострочені",
+  "navLayoutSectionTitle": "Навігація та бічна панель",
+  "navLayoutModeLabel": "Макет навігації",
+  "navLayoutSidebar": "Класична бічна панель",
+  "navLayoutTabsTopBar": "Вкладки на верхній панелі (категорії на бічній панелі)",
+  "navLayoutCategoriesTopBar": "Категорії на верхній панелі (вкладки на бічній панелі)",
+  "searchBarModeLabel": "Розташування кнопки пошуку",
+  "searchBarModeSidebar": "Поле пошуку на бічній панелі",
+  "searchBarModeTopBar": "Кнопка з піктограмою на верхній панелі (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Видимі елементи меню",
+  "sidebarVisibleItemsDesc": "Виберіть, які розділи відображаються на бічній панелі та у вкладках навігації.",
+  "clearCategoryScope": "Усі категорії",
+  "clearCategoryScopeTooltip": "Очистити фільтр категорій",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

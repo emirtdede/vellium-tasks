@@ -13,8 +13,11 @@ import type {
   LayoutMode,
   ListDensity,
   ModeThemeProfile,
+  NavLayoutMode,
   Priority,
   PriorityColors,
+  SearchBarMode,
+  SidebarHideableItem,
   TaskNoteLinesOption,
   TaskTitleLinesOption,
   ThemeId,
@@ -80,6 +83,9 @@ export interface PreferencesStoreState {
   appIconGradient: GradientSpec;
   listDensity: ListDensity;
   showMenuCounts: boolean;
+  searchBarMode: SearchBarMode;
+  navLayoutMode: NavLayoutMode;
+  hiddenSidebarItems: SidebarHideableItem[];
   zoomPercent: number;
   highContrast: boolean;
   reducedMotion: boolean;
@@ -124,6 +130,10 @@ export interface PreferencesStore extends SelectorStore<PreferencesStoreState> {
   setAppIconGradient: (spec: GradientSpec, activate?: boolean) => void;
   setListDensity: (density: ListDensity) => void;
   setShowMenuCounts: (enabled: boolean) => void;
+  setSearchBarMode: (mode: SearchBarMode) => void;
+  setNavLayoutMode: (mode: NavLayoutMode) => void;
+  setHiddenSidebarItems: (items: SidebarHideableItem[]) => void;
+  toggleSidebarItemVisibility: (item: SidebarHideableItem) => void;
   resetAppearance: () => void;
   resetAppIcon: () => void;
   resetWorkspaceDefaults: () => void;
@@ -288,6 +298,58 @@ function readInitialAppIcon(): {
   }
 }
 
+const VALID_HIDEABLE_SIDEBAR_ITEMS: readonly SidebarHideableItem[] = [
+  'today',
+  'overdue',
+  'important',
+  'completed',
+  'categories',
+] as const;
+
+function sanitizeSearchBarMode(raw: unknown): SearchBarMode {
+  return raw === 'topbar' ? 'topbar' : 'sidebar';
+}
+
+function sanitizeNavLayoutMode(raw: unknown): NavLayoutMode {
+  return raw === 'tabs-topbar' || raw === 'categories-topbar' ? raw : 'sidebar';
+}
+
+function sanitizeHiddenSidebarItems(raw: unknown): SidebarHideableItem[] {
+  if (!Array.isArray(raw)) return [];
+  const out: SidebarHideableItem[] = [];
+  for (const entry of raw) {
+    if (
+      typeof entry === 'string' &&
+      (VALID_HIDEABLE_SIDEBAR_ITEMS as readonly string[]).includes(entry) &&
+      !out.includes(entry as SidebarHideableItem)
+    ) {
+      out.push(entry as SidebarHideableItem);
+    }
+  }
+  return out;
+}
+
+function readInitialNavigationPreferences(): {
+  searchBarMode: SearchBarMode;
+  navLayoutMode: NavLayoutMode;
+  hiddenSidebarItems: SidebarHideableItem[];
+} {
+  try {
+    const rawHidden = localStorage.getItem('agendamea-hidden-sidebar-items');
+    return {
+      searchBarMode: sanitizeSearchBarMode(localStorage.getItem('agendamea-search-bar-mode')),
+      navLayoutMode: sanitizeNavLayoutMode(localStorage.getItem('agendamea-nav-layout-mode')),
+      hiddenSidebarItems: rawHidden ? sanitizeHiddenSidebarItems(JSON.parse(rawHidden)) : [],
+    };
+  } catch {
+    return {
+      searchBarMode: 'sidebar',
+      navLayoutMode: 'sidebar',
+      hiddenSidebarItems: [],
+    };
+  }
+}
+
 function readInitialSidebarCollapsed(): boolean {
   try {
     return localStorage.getItem('agendamea-sidebar-collapsed') === 'true';
@@ -384,6 +446,7 @@ function buildInitialPreferencesState(): PreferencesStoreState {
     customButtonTextColor: initialTheme.customButtonTextColor,
   });
   const uiStyle = readInitialUiStylePreferences(baselineProfile);
+  const navPrefs = readInitialNavigationPreferences();
   return {
     hydrated: false,
     themeMode: initialTheme.mode,
@@ -409,6 +472,9 @@ function buildInitialPreferencesState(): PreferencesStoreState {
     appIconGradient: initialAppIcon.appIconGradient,
     listDensity: initialAccessibility.listDensity,
     showMenuCounts: true,
+    searchBarMode: navPrefs.searchBarMode,
+    navLayoutMode: navPrefs.navLayoutMode,
+    hiddenSidebarItems: navPrefs.hiddenSidebarItems,
     zoomPercent: initialAccessibility.zoomPercent,
     highContrast: initialAccessibility.highContrast,
     reducedMotion: initialAccessibility.reducedMotion,
@@ -502,8 +568,12 @@ export function createPreferencesStore(
     customButtonTextColor: s.customButtonTextColor,
   });
 
+  const isColorDraggingNow = (): boolean =>
+    typeof document !== 'undefined' && document.documentElement.dataset.colorDragging === 'true';
+
   const buildActiveProfileMirror = (
     nextFields: Partial<ModeThemeProfile>,
+    skipStorage = false,
   ): {
     statePatch: Partial<PreferencesStoreState>;
     persistPatch: Partial<AppSettings>;
@@ -519,14 +589,18 @@ export function createPreferencesStore(
     };
     if (eff === 'dark') {
       markDirty('darkThemeProfile');
-      safeSetLocalStorage('agendamea-dark-theme-profile', JSON.stringify(updatedProfile));
+      if (!skipStorage) {
+        safeSetLocalStorage('agendamea-dark-theme-profile', JSON.stringify(updatedProfile));
+      }
       return {
         statePatch: { darkThemeProfile: updatedProfile },
         persistPatch: { darkThemeProfile: updatedProfile },
       };
     }
     markDirty('lightThemeProfile');
-    safeSetLocalStorage('agendamea-light-theme-profile', JSON.stringify(updatedProfile));
+    if (!skipStorage) {
+      safeSetLocalStorage('agendamea-light-theme-profile', JSON.stringify(updatedProfile));
+    }
     return {
       statePatch: { lightThemeProfile: updatedProfile },
       persistPatch: { lightThemeProfile: updatedProfile },
@@ -774,14 +848,33 @@ export function createPreferencesStore(
   const setCustomThemeColor = (rawHex: string): void => {
     const norm = normalizeHexColor(rawHex);
     if (!norm) return;
+    const dragging = isColorDraggingNow();
     themeDirty = true;
     markDirty('customThemeColor', 'themeId');
-    const mirror = buildActiveProfileMirror({ customThemeColor: norm, themeId: 'custom' });
+    const mirror = buildActiveProfileMirror(
+      { customThemeColor: norm, themeId: 'custom' },
+      dragging,
+    );
     base.patchState({ customThemeColor: norm, themeId: 'custom', ...mirror.statePatch });
-    safeSetLocalStorage('agendamea-custom-theme-color', norm);
+    if (!dragging) {
+      safeSetLocalStorage('agendamea-custom-theme-color', norm);
+    }
     if (customThemeSaveTimer !== null) clearTimeout(customThemeSaveTimer);
     customThemeSaveTimer = setTimeout(() => {
       customThemeSaveTimer = null;
+      safeSetLocalStorage('agendamea-custom-theme-color', norm);
+      if (mirror.persistPatch.darkThemeProfile) {
+        safeSetLocalStorage(
+          'agendamea-dark-theme-profile',
+          JSON.stringify(mirror.persistPatch.darkThemeProfile),
+        );
+      }
+      if (mirror.persistPatch.lightThemeProfile) {
+        safeSetLocalStorage(
+          'agendamea-light-theme-profile',
+          JSON.stringify(mirror.persistPatch.lightThemeProfile),
+        );
+      }
       void persistSettings({
         themeId: 'custom',
         customThemeColor: norm,
@@ -838,22 +931,30 @@ export function createPreferencesStore(
   const setCustomButtonTextColor = (rawHex: string): void => {
     const norm = normalizeHexColor(rawHex);
     if (!norm) return;
+    const dragging = isColorDraggingNow();
     themeDirty = true;
     markDirty('buttonTextColorMode', 'customButtonTextColor');
-    const mirror = buildActiveProfileMirror({
-      buttonTextColorMode: 'custom',
-      customButtonTextColor: norm,
-    });
+    const mirror = buildActiveProfileMirror(
+      {
+        buttonTextColorMode: 'custom',
+        customButtonTextColor: norm,
+      },
+      dragging,
+    );
     base.patchState({
       buttonTextColorMode: 'custom',
       customButtonTextColor: norm,
       ...mirror.statePatch,
     });
-    safeSetLocalStorage('agendamea-button-text-color-mode', 'custom');
-    safeSetLocalStorage('agendamea-custom-button-text-color', norm);
+    if (!dragging) {
+      safeSetLocalStorage('agendamea-button-text-color-mode', 'custom');
+      safeSetLocalStorage('agendamea-custom-button-text-color', norm);
+    }
     if (customButtonTextSaveTimer !== null) clearTimeout(customButtonTextSaveTimer);
     customButtonTextSaveTimer = setTimeout(() => {
       customButtonTextSaveTimer = null;
+      safeSetLocalStorage('agendamea-button-text-color-mode', 'custom');
+      safeSetLocalStorage('agendamea-custom-button-text-color', norm);
       void persistSettings({
         buttonTextColorMode: 'custom',
         customButtonTextColor: norm,
@@ -967,6 +1068,37 @@ export function createPreferencesStore(
     void persistSettings({ showMenuCounts: enabled }).catch(onError);
   };
 
+  const setSearchBarMode = (rawMode: SearchBarMode): void => {
+    const mode = sanitizeSearchBarMode(rawMode);
+    markDirty('searchBarMode');
+    base.patchState({ searchBarMode: mode });
+    safeSetLocalStorage('agendamea-search-bar-mode', mode);
+    void persistSettings({ searchBarMode: mode }).catch(onError);
+  };
+
+  const setNavLayoutMode = (rawMode: NavLayoutMode): void => {
+    const mode = sanitizeNavLayoutMode(rawMode);
+    markDirty('navLayoutMode');
+    base.patchState({ navLayoutMode: mode });
+    safeSetLocalStorage('agendamea-nav-layout-mode', mode);
+    void persistSettings({ navLayoutMode: mode }).catch(onError);
+  };
+
+  const setHiddenSidebarItems = (rawItems: SidebarHideableItem[]): void => {
+    const clean = sanitizeHiddenSidebarItems(rawItems);
+    markDirty('hiddenSidebarItems');
+    base.patchState({ hiddenSidebarItems: clean });
+    safeSetLocalStorage('agendamea-hidden-sidebar-items', JSON.stringify(clean));
+    void persistSettings({ hiddenSidebarItems: clean }).catch(onError);
+  };
+
+  const toggleSidebarItemVisibility = (item: SidebarHideableItem): void => {
+    const cur = base.getState().hiddenSidebarItems;
+    const exists = cur.includes(item);
+    const next = exists ? cur.filter((x) => x !== item) : [...cur, item];
+    setHiddenSidebarItems(next);
+  };
+
   const resetAppearance = (): void => {
     clearThemeTimers();
     themeDirty = true;
@@ -1064,6 +1196,9 @@ export function createPreferencesStore(
     markDirty(
       'listDensity',
       'showMenuCounts',
+      'searchBarMode',
+      'navLayoutMode',
+      'hiddenSidebarItems',
       'defaultStartupView',
       'defaultLayoutMode',
       'defaultPriority',
@@ -1077,6 +1212,9 @@ export function createPreferencesStore(
     base.patchState({
       listDensity: 'comfortable',
       showMenuCounts: true,
+      searchBarMode: 'sidebar',
+      navLayoutMode: 'sidebar',
+      hiddenSidebarItems: [],
       defaultStartupView: 'all',
       defaultLayoutMode: 'list',
       defaultPriority: 'normal',
@@ -1086,6 +1224,9 @@ export function createPreferencesStore(
       taskTitleLines: 0,
       taskNoteLines: 1,
     });
+    safeSetLocalStorage('agendamea-search-bar-mode', 'sidebar');
+    safeSetLocalStorage('agendamea-nav-layout-mode', 'sidebar');
+    safeSetLocalStorage('agendamea-hidden-sidebar-items', '[]');
     safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(defaultColors));
     safeSetLocalStorage('agendamea-spellcheck-enabled', 'true');
     safeSetLocalStorage('agendamea-task-title-lines', '0');
@@ -1093,6 +1234,9 @@ export function createPreferencesStore(
     void persistSettings({
       listDensity: 'comfortable',
       showMenuCounts: true,
+      searchBarMode: 'sidebar',
+      navLayoutMode: 'sidebar',
+      hiddenSidebarItems: [],
       defaultStartupView: 'all',
       defaultLayoutMode: 'list',
       defaultPriority: 'normal',
@@ -1579,6 +1723,21 @@ export function createPreferencesStore(
     if (typeof settings.showMenuCounts === 'boolean') {
       patch.showMenuCounts = settings.showMenuCounts;
     }
+    const nextSearchBarMode = sanitizeSearchBarMode(settings.searchBarMode);
+    patch.searchBarMode = nextSearchBarMode;
+    if (!dirtyFields.has('searchBarMode')) {
+      safeSetLocalStorage('agendamea-search-bar-mode', nextSearchBarMode);
+    }
+    const nextNavLayoutMode = sanitizeNavLayoutMode(settings.navLayoutMode);
+    patch.navLayoutMode = nextNavLayoutMode;
+    if (!dirtyFields.has('navLayoutMode')) {
+      safeSetLocalStorage('agendamea-nav-layout-mode', nextNavLayoutMode);
+    }
+    const nextHiddenSidebarItems = sanitizeHiddenSidebarItems(settings.hiddenSidebarItems);
+    patch.hiddenSidebarItems = nextHiddenSidebarItems;
+    if (!dirtyFields.has('hiddenSidebarItems')) {
+      safeSetLocalStorage('agendamea-hidden-sidebar-items', JSON.stringify(nextHiddenSidebarItems));
+    }
     if (settings.weekStartsOn) patch.weekStartsOn = settings.weekStartsOn;
     if (settings.timeFormat) patch.timeFormat = settings.timeFormat;
     if (settings.defaultStartupView) patch.defaultStartupView = settings.defaultStartupView;
@@ -1826,6 +1985,9 @@ export function createPreferencesStore(
     const restoredSpellcheck = settings.spellcheckEnabled !== false;
     const restoredTaskTitleLines = sanitizeTaskTitleLines(settings.taskTitleLines ?? 0);
     const restoredTaskNoteLines = sanitizeTaskNoteLines(settings.taskNoteLines ?? 1);
+    const restoredSearchBarMode = sanitizeSearchBarMode(settings.searchBarMode);
+    const restoredNavLayoutMode = sanitizeNavLayoutMode(settings.navLayoutMode);
+    const restoredHiddenSidebarItems = sanitizeHiddenSidebarItems(settings.hiddenSidebarItems);
     safeSetLocalStorage('agendamea-theme-mode', restoredThemeMode);
     safeSetLocalStorage('agendamea-theme-id', restoredThemeId);
     safeSetLocalStorage('agendamea-zoom-percent', String(restoredZoom));
@@ -1851,6 +2013,12 @@ export function createPreferencesStore(
     safeSetLocalStorage('agendamea-custom-icon-color', restoredCustomIconColor);
     safeSetLocalStorage('agendamea-app-icon-gradient', JSON.stringify(restoredAppIconGradient));
     safeSetLocalStorage('agendamea-list-density', restoredListDensity);
+    safeSetLocalStorage('agendamea-search-bar-mode', restoredSearchBarMode);
+    safeSetLocalStorage('agendamea-nav-layout-mode', restoredNavLayoutMode);
+    safeSetLocalStorage(
+      'agendamea-hidden-sidebar-items',
+      JSON.stringify(restoredHiddenSidebarItems),
+    );
     safeSetLocalStorage('agendamea-strong-focus-ring', String(Boolean(settings.strongFocusRing)));
     safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(restoredPriorityColors));
 
@@ -1879,6 +2047,9 @@ export function createPreferencesStore(
       appIconGradient: restoredAppIconGradient,
       listDensity: restoredListDensity,
       showMenuCounts: settings.showMenuCounts ?? true,
+      searchBarMode: restoredSearchBarMode,
+      navLayoutMode: restoredNavLayoutMode,
+      hiddenSidebarItems: restoredHiddenSidebarItems,
       zoomPercent: restoredZoom,
       highContrast: restoredHighContrast,
       reducedMotion: restoredReducedMotion,
@@ -1938,6 +2109,10 @@ export function createPreferencesStore(
     setAppIconGradient,
     setListDensity,
     setShowMenuCounts,
+    setSearchBarMode,
+    setNavLayoutMode,
+    setHiddenSidebarItems,
+    toggleSidebarItemVisibility,
     resetAppearance,
     resetAppIcon,
     resetWorkspaceDefaults,

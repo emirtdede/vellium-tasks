@@ -35,7 +35,7 @@ describe('Sidebar & Data Backup Settings Cards', () => {
           onSelectView={onSelectView}
           categories={CATS}
           counts={{
-            smart: { all: 4, today: 2, important: 1, completed: 3 },
+            smart: { all: 4, today: 2, overdue: 1, important: 1, completed: 3 },
             categories: { 'cat-1': 2 },
           }}
           isCollapsed={false}

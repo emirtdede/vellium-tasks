@@ -24,6 +24,7 @@ interface UseWorkspaceContextMenusOptions {
   todoContextMenu: { x: number; y: number; todo: Todo } | null;
   dayContextMenu: { x: number; y: number; dateStr: string } | null;
   activeView: ActiveView;
+  scopedCategoryId?: string | null;
   todayStr: string;
   intlLocale: string;
   t: UiDictionary;
@@ -57,6 +58,7 @@ export function useWorkspaceContextMenus({
   todoContextMenu,
   dayContextMenu,
   activeView,
+  scopedCategoryId = null,
   todayStr,
   intlLocale,
   t,
@@ -333,7 +335,8 @@ export function useWorkspaceContextMenus({
         label: `${t.ctxAddTaskHere} (${formattedDateLabel})`,
         icon: <CalendarPlus className="h-3.5 w-3.5" />,
         onSelect: () => {
-          const categoryId = activeView.type === 'category' ? activeView.id : null;
+          const categoryId =
+            scopedCategoryId ?? (activeView.type === 'category' ? activeView.id : null);
           void onAddTodo({
             title: t.addFirstTaskButton,
             priority: 'normal',
@@ -362,6 +365,7 @@ export function useWorkspaceContextMenus({
     t.ctxAddTaskHere,
     t.addFirstTaskButton,
     activeView,
+    scopedCategoryId,
     onAddTodo,
     onSelectTodoId,
   ]);

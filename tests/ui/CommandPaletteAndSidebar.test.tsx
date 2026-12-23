@@ -71,7 +71,7 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
           onSelectView={vi.fn()}
           categories={SAMPLE_CATEGORIES}
           counts={{
-            smart: { all: 2, today: 1, important: 1, completed: 0 },
+            smart: { all: 2, today: 1, overdue: 0, important: 1, completed: 0 },
             categories: { 'cat-work': 1 },
           }}
           isCollapsed={true}
@@ -112,7 +112,7 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
           todos={SAMPLE_TODOS}
           categories={SAMPLE_CATEGORIES}
           counts={{
-            smart: { all: 2, today: 1, important: 1, completed: 0 },
+            smart: { all: 2, today: 1, overdue: 0, important: 1, completed: 0 },
             categories: { 'cat-work': 1 },
           }}
           onNewTask={vi.fn()}
@@ -151,7 +151,7 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
           todos={SAMPLE_TODOS}
           categories={SAMPLE_CATEGORIES}
           counts={{
-            smart: { all: 2, today: 1, important: 1, completed: 0 },
+            smart: { all: 2, today: 1, overdue: 0, important: 1, completed: 0 },
             categories: { 'cat-work': 1 },
           }}
           onNewTask={vi.fn()}
@@ -177,7 +177,7 @@ describe('Sidebar Minimal Mode & Spotlight Command Palette', () => {
           todos={SAMPLE_TODOS}
           categories={SAMPLE_CATEGORIES}
           counts={{
-            smart: { all: 2, today: 1, important: 1, completed: 0 },
+            smart: { all: 2, today: 1, overdue: 0, important: 1, completed: 0 },
             categories: { 'cat-work': 1 },
           }}
           onNewTask={vi.fn()}

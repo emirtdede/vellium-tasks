@@ -76,6 +76,9 @@ pub const SETTING_KEYS: &[&str] = &[
     "strongFocusRing",
     "listDensity",
     "showMenuCounts",
+    "searchBarMode",
+    "navLayoutMode",
+    "hiddenSidebarItems",
     "closeBehavior",
     "launchAtStartup",
     "launchMinimizedToTray",
@@ -437,6 +440,24 @@ pub fn sanitize_notification_channels(val: &Value) -> BTreeMap<String, String> {
     out
 }
 
+pub const VALID_HIDEABLE_SIDEBAR_ITEMS: &[&str] =
+    &["today", "overdue", "important", "completed", "categories"];
+
+pub fn sanitize_hidden_sidebar_items(val: &Value) -> Vec<String> {
+    let mut out = Vec::new();
+    if let Some(arr) = val.as_array() {
+        for item in arr {
+            if let Some(s) = item.as_str()
+                && VALID_HIDEABLE_SIDEBAR_ITEMS.contains(&s)
+                && !out.iter().any(|existing| existing == s)
+            {
+                out.push(s.to_string());
+            }
+        }
+    }
+    out
+}
+
 fn parse_bool(raw: Option<&String>) -> bool {
     matches!(raw.map(String::as_str), Some("1" | "true"))
 }
@@ -713,6 +734,22 @@ pub fn read_settings_from_db(conn: &Connection) -> AppResult<AppSettings> {
             settings.show_menu_counts = Some(true);
         }
     }
+    if let Some(v) = map.get("searchBarMode")
+        && matches!(v.as_str(), "sidebar" | "topbar")
+    {
+        settings.search_bar_mode = Some(v.clone());
+    }
+    if let Some(v) = map.get("navLayoutMode")
+        && matches!(v.as_str(), "sidebar" | "tabs-topbar" | "categories-topbar")
+    {
+        settings.nav_layout_mode = Some(v.clone());
+    }
+    if let Some(raw) = map.get("hiddenSidebarItems")
+        && let Ok(parsed) = serde_json::from_str::<Value>(raw)
+        && parsed.is_array()
+    {
+        settings.hidden_sidebar_items = Some(sanitize_hidden_sidebar_items(&parsed));
+    }
     if let Some(v) = map.get("weekStartsOn")
         && matches!(v.as_str(), "monday" | "sunday" | "saturday")
     {
@@ -724,7 +761,7 @@ pub fn read_settings_from_db(conn: &Connection) -> AppResult<AppSettings> {
         settings.time_format = Some(v.clone());
     }
     if let Some(v) = map.get("defaultStartupView")
-        && matches!(v.as_str(), "all" | "today" | "important")
+        && matches!(v.as_str(), "all" | "today" | "overdue" | "important")
     {
         settings.default_startup_view = Some(v.clone());
     }
@@ -1054,6 +1091,26 @@ pub fn apply_settings_patch_to_db(conn: &Connection, patch: &Value) -> AppResult
         stmt.execute(params!["listDensity", d])?;
     }
 
+    if let Some(v) = obj.get("searchBarMode").and_then(|v| v.as_str())
+        && matches!(v, "sidebar" | "topbar")
+    {
+        stmt.execute(params!["searchBarMode", v])?;
+    }
+
+    if let Some(v) = obj.get("navLayoutMode").and_then(|v| v.as_str())
+        && matches!(v, "sidebar" | "tabs-topbar" | "categories-topbar")
+    {
+        stmt.execute(params!["navLayoutMode", v])?;
+    }
+
+    if let Some(items_val) = obj.get("hiddenSidebarItems")
+        && items_val.is_array()
+    {
+        let sanitized = sanitize_hidden_sidebar_items(items_val);
+        let json = serde_json::to_string(&sanitized).unwrap_or_else(|_| "[]".to_string());
+        stmt.execute(params!["hiddenSidebarItems", json])?;
+    }
+
     if let Some(v) = obj.get("weekStartsOn").and_then(|v| v.as_str())
         && matches!(v, "monday" | "sunday" | "saturday")
     {
@@ -1067,7 +1124,7 @@ pub fn apply_settings_patch_to_db(conn: &Connection, patch: &Value) -> AppResult
     }
 
     if let Some(v) = obj.get("defaultStartupView").and_then(|v| v.as_str())
-        && matches!(v, "all" | "today" | "important")
+        && matches!(v, "all" | "today" | "overdue" | "important")
     {
         stmt.execute(params!["defaultStartupView", v])?;
     }

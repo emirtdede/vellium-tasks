@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} sətir",
   "generalSpellcheckTitle": "Orfoqrafiya yoxlanışı",
   "generalSpellcheckDesc": "Tapşırıq başlıqlarını və qeydlərini yazarkən səhv yazılmış sözlərin altından xətt çəkin.",
+  "overdue": "Gecikmişlər",
+  "navLayoutSectionTitle": "Naviqasiya və yan panel",
+  "navLayoutModeLabel": "Naviqasiya düzülüşü",
+  "navLayoutSidebar": "Klassik yan panel",
+  "navLayoutTabsTopBar": "Vərəqlər üst paneldə (kateqoriyalar yan paneldə)",
+  "navLayoutCategoriesTopBar": "Kateqoriyalar üst paneldə (vərəqlər yan paneldə)",
+  "searchBarModeLabel": "Axtarış düyməsinin yeri",
+  "searchBarModeSidebar": "Yan paneldə axtarış qutusu",
+  "searchBarModeTopBar": "Üst paneldə nişan düyməsi (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "Görünən menyu elementləri",
+  "sidebarVisibleItemsDesc": "Yan paneldə və naviqasiya vərəqlərində hansı bölmələrin göstəriləcəyini seçin.",
+  "clearCategoryScope": "Bütün kateqoriyalar",
+  "clearCategoryScopeTooltip": "Kateqoriya filtrini təmizlə",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {

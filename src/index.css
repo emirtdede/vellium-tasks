@@ -129,6 +129,11 @@
       color 180ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
+  html[data-color-dragging="true"],
+  html[data-color-dragging="true"] body {
+    transition: none !important;
+  }
+
   .dark body {
     letter-spacing: 0.008em;
   }
@@ -236,6 +241,15 @@
 }
 
 /* Minimal Scrollbars (Zero OS arrows) */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -1182,6 +1196,8 @@ html.dark[data-theme-backdrop-active="true"]:not(.high-contrast) {
     rgba(255, 255, 255, 0.07)
   ) !important;
   --accent-soft: color-mix(in srgb, var(--app-accent) 24%, rgba(255, 255, 255, 0.07)) !important;
+  --app-surface-hover: rgba(255, 255, 255, 0.11) !important;
+  --surface-hover: rgba(255, 255, 255, 0.11) !important;
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast) {
@@ -1202,6 +1218,8 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contr
     rgba(255, 255, 255, 0.56)
   ) !important;
   --accent-soft: color-mix(in srgb, var(--app-accent) 15%, rgba(255, 255, 255, 0.56)) !important;
+  --app-surface-hover: rgba(15, 23, 42, 0.08) !important;
+  --surface-hover: rgba(15, 23, 42, 0.08) !important;
 }
 
 /* Main Shell: Exact PixelPerch Windows 11 Composition Glass (HostBackdropBrush + tint lives in WinRT;

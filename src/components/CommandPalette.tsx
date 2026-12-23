@@ -1,4 +1,5 @@
 import {
+  AlertCircle,
   Bell,
   Calendar,
   Check,
@@ -66,7 +67,7 @@ interface CommandPaletteProps {
   todos: Todo[];
   categories: Category[];
   counts: {
-    smart: Record<'all' | 'today' | 'important' | 'completed', number>;
+    smart: Record<'all' | 'today' | 'overdue' | 'important' | 'completed', number>;
     categories: Record<string, number>;
   };
   onNewTask: () => void;
@@ -342,6 +343,15 @@ export function CommandPalette({
         badge: prefs.showMenuCounts ? String(counts.smart.today) : undefined,
         icon: <Sun className="h-[15px] w-[15px]" />,
         onSelect: () => onSelectView({ type: 'smart', id: 'today' }),
+      },
+      {
+        id: 'nav-overdue',
+        group: 'navigation',
+        title: t.overdue,
+        keywords: 'overdue late expired geciken gecikmis',
+        badge: prefs.showMenuCounts ? String(counts.smart.overdue) : undefined,
+        icon: <AlertCircle className="h-[15px] w-[15px]" />,
+        onSelect: () => onSelectView({ type: 'smart', id: 'overdue' }),
       },
       {
         id: 'nav-important',
@@ -623,6 +633,7 @@ export function CommandPalette({
     counts.smart.all,
     counts.smart.completed,
     counts.smart.important,
+    counts.smart.overdue,
     counts.smart.today,
     getThemeDisplayName,
     mounted,

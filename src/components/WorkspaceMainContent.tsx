@@ -36,6 +36,8 @@ export type WorkspaceMainContentUiSlice = Pick<
 interface WorkspaceMainContentProps {
   ui: WorkspaceMainContentUiSlice;
   activeCategory: Category | null | undefined;
+  scopedCategoryId?: string | null;
+  smartViewLabel?: string;
   categories: Category[];
   categoryMap: Map<string, Category>;
   visibleTodos: Todo[];
@@ -55,6 +57,7 @@ interface WorkspaceMainContentProps {
   quickAddRef: React.RefObject<HTMLTextAreaElement | null>;
   draggedTodoId: string | null;
   todoDropTarget: { id: string; position: 'before' | 'after' } | null;
+  onClearCategoryScope?: () => void;
   onRetryLoad: () => void;
   onDismissLoadError: () => void;
   onAddTodo: (payload: {
@@ -94,6 +97,8 @@ interface WorkspaceMainContentProps {
 export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
   ui,
   activeCategory,
+  scopedCategoryId = null,
+  smartViewLabel,
   categories,
   categoryMap,
   visibleTodos,
@@ -113,6 +118,7 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
   quickAddRef,
   draggedTodoId,
   todoDropTarget,
+  onClearCategoryScope,
   onRetryLoad,
   onDismissLoadError,
   onAddTodo,
@@ -142,16 +148,18 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
   const { t } = useI18n();
   const [canvasCtxMenu, setCanvasCtxMenu] = useState<{ x: number; y: number } | null>(null);
 
+  const effectiveCategoryId =
+    scopedCategoryId ?? (ui.activeView.type === 'category' ? ui.activeView.id : null);
+
   const handleQuickCreateInBoard = useCallback(
     (preset: { priority?: Priority; dueDate?: string | null; important?: boolean }) => {
-      const categoryId = ui.activeView.type === 'category' ? ui.activeView.id : null;
       void onAddTodo({
         title: t.addFirstTaskButton,
         priority: preset.priority ?? 'normal',
         startDate: null,
         dueDate: preset.dueDate ?? null,
         dueTime: null,
-        categoryId,
+        categoryId: effectiveCategoryId,
         important: Boolean(preset.important),
       })
         .then((created) => {
@@ -168,7 +176,7 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
           // Error toast already handled by onAddTodo
         });
     },
-    [onAddTodo, onSelectTodo, t.addFirstTaskButton, ui.activeView],
+    [effectiveCategoryId, onAddTodo, onSelectTodo, t.addFirstTaskButton],
   );
 
   const handleClearTagFilter = useCallback(() => {
@@ -210,11 +218,29 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
     >
       <div className="mx-auto w-full max-w-[840px] space-y-5">
         <div className="space-y-1">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
             {activeCategory && <ColorDot color={activeCategory.color} size="md" />}
             <h1 className="truncate font-display text-2xl font-bold tracking-tight text-[var(--app-text)]">
-              {viewTitle}
+              {activeCategory ? activeCategory.name : viewTitle}
             </h1>
+            {activeCategory && smartViewLabel && (
+              <span className="inline-flex items-center rounded-md border border-[var(--app-border)] bg-[var(--app-surface)] px-2 py-0.5 text-xs font-medium text-[var(--app-text-muted)]">
+                {smartViewLabel}
+              </span>
+            )}
+            {activeCategory && onClearCategoryScope && (
+              <button
+                type="button"
+                data-testid="workspace-clear-category-scope"
+                onClick={onClearCategoryScope}
+                title={t.clearCategoryScopeTooltip}
+                aria-label={t.clearCategoryScopeTooltip}
+                className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-[var(--app-border)] bg-[var(--app-surface)] px-2 text-[11px] font-medium text-[var(--app-text-muted)] transition-colors hover:bg-[var(--app-surface-hover)] hover:text-[var(--app-text)]"
+              >
+                <X className="h-3 w-3 shrink-0" />
+                <span>{t.clearCategoryScope}</span>
+              </button>
+            )}
           </div>
 
           <div className="flex items-baseline justify-between gap-3">
@@ -266,7 +292,7 @@ export const WorkspaceMainContent = React.memo(function WorkspaceMainContent({
             inputRef={quickAddRef}
             categories={categories}
             todayStr={todayStr}
-            defaultCategoryId={ui.activeView.type === 'category' ? ui.activeView.id : null}
+            defaultCategoryId={effectiveCategoryId}
             defaultImportant={ui.activeView.type === 'smart' && ui.activeView.id === 'important'}
             defaultDueDate={
               ui.activeView.type === 'smart' && ui.activeView.id === 'today' ? todayStr : null

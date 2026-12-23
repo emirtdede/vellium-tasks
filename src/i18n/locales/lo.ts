@@ -901,6 +901,19 @@ export const dict: UiDictionary = {
   "generalLinesCount": "{n} ແຖວ",
   "generalSpellcheckTitle": "ກວດສອບການສະກົດຄຳ",
   "generalSpellcheckDesc": "ຂີດເສັ້ນໃຕ້ຄຳທີ່ສະກົດຜິດໃນຂະນະທີ່ພິມຊື່ວຽກ ແລະ ບັນທຶກ.",
+  "overdue": "ກາຍກຳນົດ",
+  "navLayoutSectionTitle": "ການນຳທາງ ແລະ ແຖບຂ້າງ",
+  "navLayoutModeLabel": "ໂຄງຮ່າງການນຳທາງ",
+  "navLayoutSidebar": "ແຖບຂ້າງແບບຄລາສສິກ",
+  "navLayoutTabsTopBar": "ແທັບໃນແຖບດ້ານເທິງ (ໝວດໝູ່ໃນແຖບຂ້າງ)",
+  "navLayoutCategoriesTopBar": "ໝວດໝູ່ໃນແຖບດ້ານເທິງ (ແທັບໃນແຖບຂ້າງ)",
+  "searchBarModeLabel": "ຕຳແໜ່ງປຸ່ມຄົ້ນຫາ",
+  "searchBarModeSidebar": "ຊ່ອງຄົ້ນຫາໃນແຖບຂ້າງ",
+  "searchBarModeTopBar": "ປຸ່ມໄອຄອນໃນແຖບດ້ານເທິງ (Ctrl+K)",
+  "sidebarVisibleItemsTitle": "ລາຍການເມນູທີ່ສະແດງ",
+  "sidebarVisibleItemsDesc": "ເລືອກພາກສ່ວນທີ່ຈະສະແດງໃນແຖບຂ້າງ ແລະ ແທັບການນຳທາງ.",
+  "clearCategoryScope": "ໝວດໝູ່ທັງໝົດ",
+  "clearCategoryScopeTooltip": "ລ້າງຕົວກອງໝວດໝູ່",
 };
 
 export const legal: Record<LegalDocId, LegalDocumentContent> = {
