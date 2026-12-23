@@ -968,3 +968,8 @@ pub fn match_priority_pair(w1: &str, w2: &str) -> Option<(PrioritySignal, bool)>
         _ => None,
     }
 }
+
+/// Returns true if a folded token is a trailing Turkish weekday filler (`salı günü`).
+pub fn is_weekday_day_suffix(folded: &str) -> bool {
+    matches!(folded, "gunu" | "gun" | "gune" | "gunku" | "gununde")
+}

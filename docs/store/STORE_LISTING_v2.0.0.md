@@ -15,11 +15,11 @@
 
 ### Short Description
 
-Plan your day with calm focus. A fast, private Windows task manager with List, Kanban, Calendar, instant smart date capture, offline spellcheck, optional PIN lock, and 73 languages.
+Plan your day with calm focus. A fast, private Windows task manager with List, Kanban, Calendar, instant quick-syntax capture, optional PIN lock, Windows 11 Glass & Mica, and 73 languages.
 
 ### Release Notes (`v2.0.0`)
 
-Welcome to Vellium Tasks v2.0.0 (formerly Agendamea)! Rebuilt from the ground up as a lightweight native Windows desktop app with faster startup, ultra-low memory usage, instant smart task capture (type dates, exact times, priorities, and #tags naturally in 73 languages), smart category suggestions learned privately from your own tasks, offline Windows spell checking for notes and tasks, optional Windows 11 Voice Typing (Win + H) on supported languages, Windows 11 Glass (Acrylic) and Mica translucency with 24 gradients and custom button text colors, a refreshed Calendar with fast month and year jumping, enhanced Trash search and selective restore, and automatic zero-loss data upgrade from previous versions.
+Welcome to Vellium Tasks v2.0.0 (formerly Agendamea)! Rebuilt from the ground up as a lightweight native Windows desktop app with faster startup, ultra-low memory usage, instant multi-line quick-syntax task capture (dates, exact times, priorities, #tags, and instant @category picker across 73 languages), Windows 11 Glass (Acrylic) and Mica translucency with 24 gradients and custom button text colors, a refreshed Calendar with fast month and year jumping, enhanced Trash search and selective restore, and automatic zero-loss data upgrade from previous versions.
 
 ### Full Description
 
@@ -32,11 +32,10 @@ PLAN YOUR DAY YOUR WAY
 - Search tasks, switch views, or run actions in a split second with the Command Palette (Ctrl+K).
 - Recover deleted items anytime from Trash with search, filtering, sorting, selective restore, and quick Undo.
 
-INSTANT SMART CAPTURE, SPELL CHECK & VOICE TYPING
+INSTANT QUICK-SYNTAX CAPTURE
 
-- Type naturally like "Next Monday 1:30pm review report p1 #work" and Vellium Tasks instantly detects the date, exact time, priority, tags, and suggests a matching category completely offline with zero AI downloads.
-- Proofread a single note or scan all notes and tasks in batch using the built-in offline Windows dictionary, always with a clear preview and 1-click Undo before anything changes.
-- On languages supported by Windows 11 Voice Typing, click the microphone button (or press Win + H) to speak directly into the task box using Windows built-in dictation.
+- Type quick-syntax like "Next Monday 1:30pm review report p1 #work" in the auto-growing multi-line box and Vellium Tasks instantly detects the date, exact time, priority, and #tags completely offline with 1-click removable chips.
+- Type "@" followed by any part of a category name for instant keyboard autocomplete without lifting your hands.
 
 STAY FOCUSED & PROTECT PRIVATE PLANS
 
@@ -56,11 +55,11 @@ TAILORED WINDOWS 11 DESIGN & SAFE BACKUPS
 
 ### Kısa Açıklama
 
-Gününüzü sakin ve odaklı planlayın. Liste, Kanban, Takvim, anlık akıllı tarih yakalama, çevrimdışı yazım denetimi, isteğe bağlı PIN kilidi ve 73 dil desteğiyle hızlı Windows görev yöneticisi.
+Gününüzü sakin ve odaklı planlayın. Liste, Kanban, Takvim, hızlı görev yakalama, isteğe bağlı PIN kilidi, Windows 11 Cam ve Mica yüzeyleri ve 73 dil desteğiyle hızlı Windows görev yöneticisi.
 
 ### Sürüm Notları (`v2.0.0`)
 
-Vellium Tasks v2.0.0'a hoş geldiniz (eski adıyla Agendamea)! Daha hızlı açılış ve çok daha düşük bellek tüketimiyle yerel Windows uygulaması olarak baştan geliştirildi. Doğal dilde anlık akıllı tarih, saat, öncelik ve #etiket yakalama, kendi görevlerinizden yerelde öğrenen akıllı kategori önerileri, çevrimdışı Windows sözlüğüyle tekli ve toplu not yazım denetimi, desteklenen dillerde Windows 11 Sesle Yazma (Win + H) kısayolu, Windows 11 Cam (Acrylic) ve Mica saydamlığı, 24 gradyan teması, özelleştirilebilir buton yazı ve öncelik renkleri, hızlı ay/yıl geçişli Takvim, 73 dil desteği ve önceki sürümden sıfır veri kaybıyla otomatik geçiş sunar.
+Vellium Tasks v2.0.0'a hoş geldiniz (eski adıyla Agendamea)! Daha hızlı açılış ve çok daha düşük bellek tüketimiyle yerel Windows uygulaması olarak baştan geliştirildi. Çok satırlı hızlı görev yakalama (tarih, saat, öncelik, #etiket ve anında @kategori seçici), Windows 11 Cam (Acrylic) ve Mica saydamlığı, 24 gradyan teması, özelleştirilebilir buton yazı ve öncelik renkleri, hızlı ay/yıl geçişli Takvim, 73 dil desteği ve önceki sürümden sıfır veri kaybıyla otomatik geçiş sunar.
 
 ### Tam Açıklama
 
@@ -73,11 +72,10 @@ GÜNÜNÜZÜ KENDİ TARZINIZDA PLANLAYIN
 - Komut Paleti (Ctrl+K) ile görev arayın, görünümler arasında geçin veya hızlı eylemleri anında çalıştırın.
 - Silinen kayıtları Çöp Kutusu içinde arama, filtreleme, sıralama, seçici geri yükleme ve hızlı Geri Al ile dilediğiniz zaman kurtarın.
 
-ANLIK AKILLI YAKALAMA, YAZIM DENETİMİ VE SESLE YAZMA
+ANLIK HIZLI GÖREV YAKALAMA
 
-- "Gelecek Pazartesi 1.30'da önemli toplantım #iş" şeklinde doğal yazın; Vellium Tasks tarih, saat, öncelik ve etiketleri milisaniyeler içinde çevrimdışı olarak yakalasın ve görev geçmişinize göre uygun kategoriyi önersin.
-- Tek bir notu veya tüm notlarınızı çevrimdışı Windows sözlüğü ile toplu olarak tarayın; siz onaylamadan hiçbir kayıt değişmez ve tek tıkla geri alınabilir.
-- Windows 11 Sesle Yazma'nın desteklediği dillerde mikrofon simgesine tıklayarak (veya Win + H ile) doğrudan görev kutusuna konuşarak yazın.
+- Çok satırlı görev kutusuna "Gelecek Pazartesi 13:30 önemli toplantım p1 #iş" şeklinde yazın; Vellium Tasks tarih, saat, öncelik ve etiketleri milisaniyeler içinde tamamen çevrimdışı olarak yakalasın ve tek tıkla kaldırılabilir etiketler sunsun.
+- "@" yazarak herhangi bir kategoriyi klavyeden ayrılmadan anında filtreleyip seçin.
 
 ODAKTA KALIN VE ÖZEL PLANLARINIZI KORUYUN
 
@@ -95,8 +93,8 @@ WINDOWS 11 TASARIMI VE GÜVENLİ YEDEKLER
 
 ## Certification Notes (Partner Center)
 
-1. **`rescap:runFullTrust`:** Native Tauri v2 + Rust Windows desktop app with WebView2, bundled SQLite WAL (`rusqlite`), native Windows 11 Acrylic/Mica backdrop, system tray, native Windows COM `ISpellChecker` offline spellcheck, and zero-AI deterministic Rust NLP parsing.
-2. **Zero Microphone Capability Required:** Audio capture is no longer performed by the app. Optional Windows 11 Voice Typing is delegated to the OS-native Voice Typing shell (`Win + H` / `CoreInputViewKind::Dictation`) only on Microsoft-supported locales.
+1. **`rescap:runFullTrust`:** Native Tauri v2 + Rust Windows desktop app with WebView2, bundled SQLite WAL (`rusqlite`), native Windows 11 Acrylic/Mica backdrop, system tray, and deterministic `< 1 ms` offline Rust quick-syntax parser.
+2. **Zero Microphone Capability Required:** Audio capture is never performed by the app.
 3. **Store Policy 10.2.2 / 10.2.7 / 10.8.7:** In-app self-updater downloads and top-bar GitHub/Sponsor buttons are automatically disabled in Microsoft Store builds via Win32 `GetCurrentPackageFullName`.
 4. **Seamless Upgrade from `v1.1.0` (`Vellium.Agendamea`):** Keeps identical Package Identity Name (`Vellium.Agendamea`) and Publisher (`CN=1DDB196A-421B-4090-8DC2-62C1AD43C8F0`) while displaying `Vellium Tasks` everywhere to users, and atomically migrates `%APPDATA%\agendamea\agendamea.db` to `%APPDATA%\vellium-tasks\vellium-tasks.db` with `PRAGMA quick_check` verification and zero data loss.
 5. **`windows.startupTask` (`VelliumTasksStartup`):** `Enabled="false"` by default; strictly opt-in.

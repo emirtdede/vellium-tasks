@@ -54,7 +54,7 @@
 <div align="center">
   <img src="assets/vellium-tasks-logo.svg" alt="Vellium Tasks Logo" width="108" height="108" />
   <h3>Vellium Tasks - Fast, Offline-First Daily Planner for Windows</h3>
-  <p><em>List, Kanban &amp; Calendar · Instant Smart Date Capture · Offline Spell Check · Windows 11 Glass &amp; Mica · 73 Languages</em></p>
+  <p><em>List, Kanban &amp; Calendar · Instant Quick-Syntax Capture · Windows 11 Glass &amp; Mica · 73 Languages</em></p>
   <p><strong>Free, Ad-Free &amp; Account-Free &bull; Published by <a href="https://vellium.dev">Vellium</a></strong></p>
 </div>
 
@@ -69,7 +69,7 @@ There are **no accounts to create**, **no subscriptions**, **no ads**, and **no 
 <div align="center">
   <br />
   <img src="assets/screenshots/workspace-glass-dark.png" alt="Vellium Tasks workspace in Dark Glass Ocean theme with live Smart Capture chips and task details" width="100%" />
-  <p><em>Instant offline date, time, priority, tag, and category extraction with native Windows 11 Glass.</em></p>
+  <p><em>Instant offline date, time, priority, #tag, and @category capture with native Windows 11 Glass.</em></p>
 </div>
 
 |                                             Kanban Board                                             |                                                   Monthly Calendar                                                   |
@@ -87,15 +87,13 @@ There are **no accounts to create**, **no subscriptions**, **no ads**, and **no 
 
 ### <img src="assets/icons/bolt.svg" width="18" height="18" align="absmiddle" alt="" /> Plan Naturally in Seconds
 
-- **Instant Smart Capture:** Type naturally, such as `Next Monday 1:30pm client meeting p1 #work` or `Tomorrow very important call`, and Vellium Tasks instantly extracts the date, exact time, priority, tags, and suggests a matching category with 1-click removable chips.
+- **Instant Smart Capture:** Type quick-syntax like `Next Monday 1:30pm client meeting p1 #work @Work` or `Tomorrow 14:30 review report`, and Vellium Tasks instantly extracts the date, exact time, priority, and `#tags` with 1-click removable chips, plus instant `@category` autocomplete in a multi-line input.
 - **Three Clean Views:** Switch smoothly between **List**, **Kanban Board** (grouped by priority or status), and **Monthly Calendar** with quick Month and Year jumping.
-- **Spotlight Command Palette (`Ctrl+K`):** Find any task, jump to any view, toggle themes, or run proofreading actions without lifting your hands from the keyboard.
-- **Windows 11 Voice Typing (`Win + H`):** On languages supported by Windows 11 Voice Typing, click the microphone button to speak tasks straight into the input box using built-in Windows dictation, with a built-in guide you can reopen anytime.
+- **Spotlight Command Palette (`Ctrl+K`):** Find any task, jump to any view, toggle themes, or run quick actions without lifting your hands from the keyboard.
 
-### <img src="assets/icons/templates.svg" width="18" height="18" align="absmiddle" alt="" /> Stay Organized & Proofread Effortlessly
+### <img src="assets/icons/templates.svg" width="18" height="18" align="absmiddle" alt="" /> Stay Organized Effortlessly
 
-- **Smart Category Suggestions:** Learns privately from your own tasks on your device to suggest categories as you type, without ever overriding your manual choice.
-- **Offline Spell Check & Batch Proofreading:** Check spelling in a single note or scan all tasks and notes together using the built-in Windows dictionary. Every suggestion is previewed before applying and supports 1-click Undo.
+- **Multi-Select, Shortcuts & Quick Categories:** Filter and pick categories with `@category`, organize tasks with custom colors, subtasks, pins, `#tags`, and full keyboard shortcuts.
 - **Focused Notifications:** Choose from preset notification profiles, set Quiet Hours and Daily Digest, and receive timely Windows reminders without notification spam.
 - **Safe Trash & Undo:** Accidentally deleted a task or category? Search, filter, and selectively restore items from Trash anytime.
 
@@ -152,7 +150,7 @@ Vellium Tasks is open-source under the MIT License and engineered with **Tauri v
 <div align="center">
   <img src="assets/vellium-tasks-logo.svg" alt="Vellium Tasks Logosu" width="108" height="108" />
   <h3>Vellium Tasks - Windows için Hızlı ve Gizlilik Odaklı Günlük Görev Yöneticisi</h3>
-  <p><em>Liste, Kanban ve Takvim · Anlık Akıllı Tarih Yakalama · Çevrimdışı Yazım Denetimi · Windows 11 Cam ve Mica · 73 Dil</em></p>
+  <p><em>Liste, Kanban ve Takvim · Hızlı Görev Yakalama · Windows 11 Cam ve Mica · 73 Dil</em></p>
   <p><strong>Ücretsiz, Reklamsız ve Hesapsız &bull; Yayıncı: <a href="https://vellium.dev">Vellium</a></strong></p>
 </div>
 
@@ -167,7 +165,7 @@ Vellium Tasks is open-source under the MIT License and engineered with **Tauri v
 <div align="center">
   <br />
   <img src="assets/screenshots/workspace-glass-dark.png" alt="Vellium Tasks koyu cam okyanus temasında canlı akıllı görev yakalama ve detay paneli" width="100%" />
-  <p><em>Doğal Windows 11 Cam yüzeyinde anlık çevrimdışı tarih, saat, öncelik, etiket ve kategori yakalama.</em></p>
+  <p><em>Doğal Windows 11 Cam yüzeyinde anlık çevrimdışı tarih, saat, öncelik, #etiket ve @kategori yakalama.</em></p>
 </div>
 
 |                                               Kanban Panosu                                               |                                                 Aylık Takvim                                                 |
@@ -185,15 +183,13 @@ Vellium Tasks is open-source under the MIT License and engineered with **Tauri v
 
 ### <img src="assets/icons/bolt.svg" width="18" height="18" align="absmiddle" alt="" /> Saniyeler İçinde Doğal Planlama
 
-- **Anlık Akıllı Yakalama:** `"Gelecek Pazartesi 1.30'da toplantım"` veya `"Yarın çok önemli bir görüşmem var #iş"` gibi doğal cümleler yazın; Vellium Tasks tarih, saat, öncelik ve etiketleri anında çevrimdışı olarak yakalasın ve tek tıkla kaldırılabilir akıllı etiketler sunsun.
+- **Anlık Hızlı Yakalama:** Çok satırlı görev kutusuna `"Gelecek Pazartesi 13:30 toplantım p1 #iş"` yazın veya `@` tuşuyla kategorinizi anında seçin; Vellium Tasks tarih, saat, öncelik ve etiketleri tamamen çevrimdışı olarak yakalasın ve tek tıkla kaldırılabilir akıllı etiketler sunsun.
 - **Üç Sade Görünüm:** **Liste**, **Kanban Panosu** (öncelik veya duruma göre) ve hızlı ay/yıl geçişli **Aylık Takvim** görünümleri arasında zahmetsizce geçin.
-- **Komut Paleti (`Ctrl+K`):** Ellerinizi klavyeden kaldırmadan görev arayın, görünümler arasında atlayın, temayı değiştirin veya yazım denetimini başlatın.
-- **Windows 11 Sesle Yazma (`Win + H`):** Windows 11 Sesle Yazma'nın desteklediği dillerde (Türkçe dahil) mikrofon simgesine basarak görev kutusuna doğrudan konuşarak yazın; gerektiğinde istediğiniz zaman yeniden açılabilen yerleşik rehbere ulaşın.
+- **Komut Paleti (`Ctrl+K`):** Ellerinizi klavyeden kaldırmadan görev arayın, görünümler arasında atlayın, temayı değiştirin veya hızlı eylemleri çalıştırın.
 
-### <img src="assets/icons/templates.svg" width="18" height="18" align="absmiddle" alt="" /> Zahmetsiz Düzen ve Yazım Denetimi
+### <img src="assets/icons/templates.svg" width="18" height="18" align="absmiddle" alt="" /> Zahmetsiz Düzen ve Kontrol
 
-- **Akıllı Kategori Önerileri:** Kendi görev geçmişinizden tamamen cihaz içinde öğrenerek yazdığınız göreve uygun kategoriyi önerir; manuel seçiminizi asla bozmaz.
-- **Çevrimdışı Tekli ve Toplu Yazım Denetimi:** Yerleşik Windows sözlüğüyle tek bir notu ya da tüm görev ve notlarınızı topluca tarayın. Siz onaylamadan hiçbir kayıt değişmez ve yapılan düzeltmeler tek tıkla geri alınabilir.
+- **Hızlı Kategoriler, Etiketler ve Alt Görevler:** `@kategori` seçicisi, özel renkli kategoriler, sabitlenen görevler, `#etiketler`, alt görevler ve tam klavye kısayollarıyla düzenli kalın.
 - **Spam Korumalı Bildirimler:** Odak Modu, Sessiz Saatler ve Günlük Özet profilleriyle yalnızca önemli hatırlatmaları zamanında alın.
 - **Güvenli Çöp Kutusu ve Geri Alma:** Yanlışlıkla silinen görev veya kategorileri arama ve filtreleme ile dilediğiniz zaman geri yükleyin.
 

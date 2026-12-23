@@ -52,7 +52,7 @@ interface WorkspaceMainContentProps {
   loadError: string | null;
   oneDrivePrompt: OneDriveStatus | null;
   isRestoringOneDrivePrompt: boolean;
-  quickAddRef: React.RefObject<HTMLInputElement | null>;
+  quickAddRef: React.RefObject<HTMLTextAreaElement | null>;
   draggedTodoId: string | null;
   todoDropTarget: { id: string; position: 'before' | 'after' } | null;
   onRetryLoad: () => void;

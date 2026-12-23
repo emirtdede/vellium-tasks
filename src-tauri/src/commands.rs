@@ -1248,7 +1248,7 @@ pub async fn cmd_updater_quit_and_install(
 }
 
 // ============================================================================
-// Pure-Rust NLP Task Parser, Adaptive Category Classifier & Native Spellcheck
+// Pure-Rust Deterministic Keyboard Quick-Capture Parser (< 1 ms, Zero AI)
 // ============================================================================
 
 #[tauri::command]
@@ -1264,69 +1264,10 @@ pub fn cmd_nlp_parse_task(
             "Input exceeds 600 characters.".to_string(),
         ));
     }
-    let (categories, todos) = state.db.get_nlp_corpus()?;
-    Ok(crate::nlp::parse_and_classify_task(
+    Ok(crate::nlp::parse_task_quick_syntax(
         trimmed,
         today_iso.as_deref(),
-        &categories,
-        &todos,
     ))
-}
-
-#[tauri::command]
-pub async fn cmd_nlp_spellcheck_text(
-    state: State<'_, AppState>,
-    text: String,
-    language: String,
-) -> AppResult<crate::nlp::spellcheck::SpellcheckTextResult> {
-    state.app_lock.ensure_unlocked()?;
-    if text.chars().count() > 12_000 {
-        return Err(AppError::Validation(
-            "Text exceeds 12,000 characters.".to_string(),
-        ));
-    }
-    let (categories, _) = state.db.get_nlp_corpus()?;
-    let protected: Vec<String> = categories.into_iter().map(|c| c.name).collect();
-    tokio::task::spawn_blocking(move || {
-        crate::nlp::spellcheck::check_text(&text, &language, &protected)
-    })
-    .await
-    .map_err(|e| AppError::Internal(e.to_string()))
-}
-
-#[tauri::command]
-pub async fn cmd_nlp_spellcheck_batch(
-    state: State<'_, AppState>,
-    language: String,
-    max_todos: Option<usize>,
-) -> AppResult<crate::nlp::spellcheck::BatchSpellcheckResult> {
-    state.app_lock.ensure_unlocked()?;
-    let (categories, todos) = state.db.get_nlp_corpus()?;
-    let limit = max_todos.unwrap_or(250).clamp(1, 250);
-    tokio::task::spawn_blocking(move || {
-        crate::nlp::spellcheck::check_batch(&todos, &categories, &language, limit)
-    })
-    .await
-    .map_err(|e| AppError::Internal(e.to_string()))
-}
-
-#[tauri::command]
-pub fn cmd_dictation_status(
-    state: State<'_, AppState>,
-    language: String,
-) -> AppResult<crate::dictation::DictationStatus> {
-    state.app_lock.ensure_unlocked()?;
-    Ok(crate::dictation::get_dictation_status(&language))
-}
-
-#[tauri::command]
-pub fn cmd_dictation_launch(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    language: String,
-) -> AppResult<crate::dictation::DictationLaunchResult> {
-    state.app_lock.ensure_unlocked()?;
-    Ok(crate::dictation::launch_windows_dictation(&app, &language))
 }
 
 #[cfg(test)]

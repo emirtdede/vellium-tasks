@@ -14,7 +14,7 @@ This directory collects the architecture, keyboard accessibility, localization, 
 
 ### `architecture/`
 
-System architecture, Tauri v2 + Rust migration ADR, pure-Rust NLP/classifier/spellcheck core, IPC security boundaries, SQLite WAL schema, folder sync protocol, and keyboard navigation:
+System architecture, Tauri v2 + Rust migration ADR, pure-Rust quick-syntax parser, IPC security boundaries, SQLite WAL schema, folder sync protocol, and keyboard navigation:
 
 - [`architecture/ARCHITECTURE.md`](architecture/ARCHITECTURE.md)
 - [`architecture/ADR-001-tauri-v2-rust-migration.md`](architecture/ADR-001-tauri-v2-rust-migration.md)

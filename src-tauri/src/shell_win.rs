@@ -299,8 +299,7 @@ pub(crate) fn is_trusted_webview_origin(uri: &str) -> bool {
 /// Hardens WebView2 desktop shell UX so the app behaves 100% as a native Windows desktop product:
 /// - Suppresses every raw `http://tauri.localhost wants to...` Edge permission bubble via
 ///   `ICoreWebView2::add_PermissionRequested` (permits only Clipboard Read on our own app origin;
-///   explicitly denies all other permissions including camera/microphone & any untrusted origin,
-///   because dictation is handled natively by Windows 11 OS Voice Typing).
+///   explicitly denies all other permissions including camera/microphone & any untrusted origin).
 /// - Disables Edge status bar, script dialogs (`tauri.localhost says:`), password autosave,
 ///   general autofill, browser accelerator keys (`F5`/`Ctrl+P`/`Ctrl+S`/`Ctrl+F`/`F12`),
 ///   DevTools in release builds, pinch-to-zoom viewport shifting, and swipe navigation.

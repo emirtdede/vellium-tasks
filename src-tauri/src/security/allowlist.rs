@@ -10,10 +10,7 @@ pub fn is_allowed_external_url(raw_url: &str) -> bool {
         return false;
     }
     let lower = trimmed.to_ascii_lowercase();
-    if matches!(
-        lower.as_str(),
-        "ms-settings:notifications" | "ms-settings:privacy-speech" | "ms-settings:regionlanguage"
-    ) {
+    if lower == "ms-settings:notifications" {
         return true;
     }
     const STORE_PDP: &str = "ms-windows-store://pdp/?productid=9mt5x1ngzjxz";
@@ -280,8 +277,8 @@ mod tests {
             "ms-windows-store://pdp/?ProductId=9MT5X1NGZJXZevil"
         ));
         assert!(is_allowed_external_url("ms-settings:notifications"));
-        assert!(is_allowed_external_url("ms-settings:privacy-speech"));
-        assert!(is_allowed_external_url("ms-settings:regionlanguage"));
+        assert!(!is_allowed_external_url("ms-settings:privacy-speech"));
+        assert!(!is_allowed_external_url("ms-settings:regionlanguage"));
         assert!(!is_allowed_external_url("ms-settings:developers"));
         assert!(is_allowed_external_url(
             "ms-windows-store://pdp/?ProductId=9MT5X1NGZJXZ&mode=mini"

@@ -1,8 +1,7 @@
-import { Check, Flag, LayoutList, Mic, Palette, RotateCcw, Sliders, X } from 'lucide-react';
+import { Check, Flag, LayoutList, Palette, RotateCcw, Sliders, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 import { useI18n } from '../../i18n/I18nContext';
-import { workspaceUiStore } from '../../store/workspaceUiStore';
 import type {
   CompletedTaskBehavior,
   DefaultStartupView,
@@ -11,7 +10,6 @@ import type {
   Priority,
   PriorityColors,
 } from '../../types';
-import { isWindowsDictationSupported } from '../../utils/dictationSupport';
 import {
   DEFAULT_PRIORITY_COLORS,
   getContrastingForeground,
@@ -63,8 +61,7 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
   onChangeCompletedTaskBehavior,
   onResetWorkspace,
 }: GeneralSettingsTabProps) {
-  const { t, lang, getCategoryColorDisplayName } = useI18n();
-  const dictationSupported = isWindowsDictationSupported(lang);
+  const { t, getCategoryColorDisplayName } = useI18n();
   const [activeSpectrum, setActiveSpectrum] = useState<Priority | null>(null);
   const spectrumPresence = useAnimatedPresence<Priority>(activeSpectrum, 240);
   const displayedSpectrum = spectrumPresence.retainedValue;
@@ -474,36 +471,6 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
           </div>
         </div>
       </section>
-
-      {dictationSupported && (
-        <section
-          aria-label={t.dictationSettingsRowTitle}
-          data-setting-id="general-dictation-guide"
-          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 sm:p-5"
-        >
-          <div className="flex items-start gap-3 min-w-0 flex-1">
-            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-accent-text)]">
-              <Mic className="h-4 w-4" />
-            </span>
-            <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-[var(--app-text)]">
-                {t.dictationSettingsRowTitle}
-              </h3>
-              <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">
-                {t.dictationSettingsRowDesc}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            data-testid="settings-open-dictation-guide-btn"
-            onClick={() => workspaceUiStore.setIsDictationGuideOpen(true)}
-            className="shrink-0 cursor-pointer rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--app-text)] transition-colors ag-hover-crisp"
-          >
-            {t.dictationSettingsOpenGuideBtn}
-          </button>
-        </section>
-      )}
     </div>
   );
 });

@@ -4,7 +4,7 @@ import { appLockStore } from '../store/appLockStore';
 import { workspaceUiStore } from '../store/workspaceUiStore';
 
 interface UseServerSseSyncOptions {
-  quickAddRef: RefObject<HTMLInputElement | null>;
+  quickAddRef: RefObject<HTMLTextAreaElement | null>;
   launchViewOverriddenRef?: { current: boolean };
   isAppLocked?: boolean;
   scheduleFocus: (fn: () => void, delayMs: number) => void;

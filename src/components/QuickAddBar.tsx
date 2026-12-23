@@ -6,11 +6,8 @@ import {
   Flag,
   Folder,
   Hash,
-  HelpCircle,
-  Mic,
   Plus,
   Search,
-  Sparkles,
   Star,
   X,
 } from 'lucide-react';
@@ -18,12 +15,9 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from 'react-dom';
 import { api } from '../api/client';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
-import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useI18n } from '../i18n/I18nContext';
 import { usePreferencesSelector } from '../store/preferencesStore';
-import { workspaceUiStore } from '../store/workspaceUiStore';
 import type { Category, ParsedTaskResult, Priority } from '../types';
-import { isWindowsDictationSupported } from '../utils/dictationSupport';
 import { createClientId } from '../utils/id';
 import {
   addDaysToDateString,
@@ -35,7 +29,7 @@ import { ColorDot } from './ColorDot';
 import { DatePickerField } from './DatePickerField';
 
 interface QuickAddBarProps {
-  inputRef: React.RefObject<HTMLInputElement | null>;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
   categories: Category[];
   todayStr: string;
   defaultCategoryId: string | null;
@@ -56,7 +50,27 @@ interface QuickAddBarProps {
   }) => Promise<unknown>;
 }
 
+interface AtCategoryMatch {
+  start: number;
+  end: number;
+  query: string;
+}
+
 const PRIORITY_CYCLE: Priority[] = ['normal', 'high', 'low'];
+
+function findAtCategoryMention(text: string, caret: number): AtCategoryMatch | null {
+  const safeCaret = Math.max(0, Math.min(caret, text.length));
+  const before = text.slice(0, safeCaret);
+  const match = /(^|\s)@([^\s@]*)$/.exec(before);
+  if (!match) return null;
+  const leadingSpaceLen = match[1]?.length ?? 0;
+  const start = match.index + leadingSpaceLen;
+  return {
+    start,
+    end: safeCaret,
+    query: match[2] ?? '',
+  };
+}
 
 export const QuickAddBar = React.memo(function QuickAddBar({
   inputRef,
@@ -67,10 +81,13 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   defaultDueDate,
   onAdd,
 }: QuickAddBarProps) {
-  const { t, lang, meta } = useI18n();
+  const { t, meta } = useI18n();
   const defaultPriority = usePreferencesSelector((s) => s.defaultPriority, Object.is);
   const timeFormat = usePreferencesSelector((s) => s.timeFormat, Object.is);
   const [title, setTitle] = useState('');
+  const [caretPos, setCaretPos] = useState(0);
+  const [atDismissedKey, setAtDismissedKey] = useState<string | null>(null);
+  const [atHighlightedIdx, setAtHighlightedIdx] = useState(0);
   const [priority, setPriority] = useState<Priority>(defaultPriority);
   const [priorityManuallySet, setPriorityManuallySet] = useState(false);
   const [nlpResult, setNlpResult] = useState<ParsedTaskResult | null>(null);
@@ -79,13 +96,9 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     time?: boolean;
     priority?: boolean;
     important?: boolean;
-    category?: boolean;
     tags?: string[];
   }>({});
   const nlpSeqRef = useRef(0);
-  const dictationGuideAutoShownRef = useRef(false);
-  const dictationSupported = useMemo(() => isWindowsDictationSupported(lang), [lang]);
-  const isOnline = useOnlineStatus();
 
   useEffect(() => {
     setPriority(defaultPriority);
@@ -110,8 +123,17 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     top: number;
     origin: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   }>({ left: 0, top: 0, origin: 'top-left' });
+  const [atMenuPos, setAtMenuPos] = useState<{
+    left: number;
+    top: number;
+    origin: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  }>({ left: 0, top: 0, origin: 'top-left' });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const formRef = useRef<HTMLFormElement>(null);
+  const textareaRowRef = useRef<HTMLDivElement>(null);
+  const atPortalRef = useRef<HTMLDivElement>(null);
+  const atListRef = useRef<HTMLDivElement>(null);
   const catMenuRef = useRef<HTMLDivElement>(null);
   const catPortalRef = useRef<HTMLDivElement>(null);
   const catListRef = useRef<HTMLDivElement>(null);
@@ -131,7 +153,19 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     };
   }, []);
 
-  // Live < 1 ms Pure-Rust deterministic NLP & Adaptive Category Classifier (80ms debounced)
+  // Auto-grow multi-line task input so long titles stay cleanly visible
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    if (!title) {
+      el.style.height = '';
+      return;
+    }
+    el.style.height = `${Math.min(Math.max(el.scrollHeight, 24), 144)}px`;
+  }, [title, inputRef]);
+
+  // Live < 1 ms Pure-Rust deterministic quick-syntax parser (80ms debounced)
   useEffect(() => {
     const trimmed = title.trim();
     if (trimmed.length < 2) {
@@ -157,29 +191,59 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     return () => window.clearTimeout(timer);
   }, [title, todayStr]);
 
-  const handleTriggerWindowsDictation = useCallback(async () => {
-    if (!dictationSupported) return;
-    inputRef.current?.focus();
-    if (!isOnline) {
-      workspaceUiStore.setIsDictationGuideOpen(true);
-      return;
-    }
-    try {
-      const status = await api.getDictationStatus(lang);
-      if (!isMountedRef.current) return;
-      if (status.onlineSpeechEnabled === false && !dictationGuideAutoShownRef.current) {
-        dictationGuideAutoShownRef.current = true;
-        workspaceUiStore.setIsDictationGuideOpen(true);
-        return;
-      }
-      await api.launchDictation(lang);
-    } catch {
-      /* ignore */
-    }
-  }, [dictationSupported, inputRef, isOnline, lang]);
-
   const effectiveCategoryId = categoryOverride !== undefined ? categoryOverride : defaultCategoryId;
   const effectiveDueDate = dueDateOverride !== undefined ? dueDateOverride : defaultDueDate;
+
+  // Deterministic `@category` autocomplete match at cursor
+  const atMention = useMemo(() => {
+    if (categories.length === 0) return null;
+    return findAtCategoryMention(title, caretPos);
+  }, [categories.length, title, caretPos]);
+
+  const atMentionKey = atMention ? `${atMention.start}:${atMention.query}` : null;
+
+  const atMentionMatches = useMemo(() => {
+    if (!atMention) return [];
+    const q = atMention.query.trim();
+    if (!q) return categories;
+    return categories.filter((cat) => matchesLocaleQuery(cat.name, q));
+  }, [atMention, categories]);
+
+  const isAtMenuOpen = Boolean(
+    atMention && atMentionKey !== atDismissedKey && atMentionMatches.length > 0,
+  );
+
+  useEffect(() => {
+    void atMentionKey;
+    setAtHighlightedIdx(0);
+  }, [atMentionKey]);
+
+  const selectAtCategory = useCallback(
+    (cat: Category) => {
+      if (!atMention) return;
+      const before = title.slice(0, atMention.start);
+      const after = title.slice(atMention.end);
+      const needsSingleSpace =
+        before.length > 0 && after.length > 0 && !/\s$/.test(before) && !/^\s/.test(after);
+      const trimmedBefore =
+        before.endsWith(' ') && after.startsWith(' ') ? before.slice(0, -1) : before;
+      const nextTitle = `${trimmedBefore}${needsSingleSpace ? ' ' : ''}${after}`;
+      const nextCaret = trimmedBefore.length + (needsSingleSpace ? 1 : 0);
+
+      setCategoryOverride(cat.id);
+      setTitle(nextTitle);
+      setCaretPos(nextCaret);
+      setAtDismissedKey(null);
+      window.requestAnimationFrame(() => {
+        const el = inputRef.current;
+        if (el) {
+          el.focus();
+          el.setSelectionRange(nextCaret, nextCaret);
+        }
+      });
+    },
+    [atMention, inputRef, title],
+  );
 
   const showCatSearch = categories.length > 8;
   const filteredCatEntries = useMemo(() => {
@@ -246,6 +310,11 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     if (next) setCatMenuPos(next);
   }, [computePortalPos]);
 
+  const updateAtMenuPos = useCallback(() => {
+    const next = computePortalPos(textareaRowRef.current, atPortalRef.current, 240, 220);
+    if (next) setAtMenuPos(next);
+  }, [computePortalPos]);
+
   useLayoutEffect(() => {
     if (!isDatePopoverOpen) return;
     updateDatePopoverPos();
@@ -261,6 +330,49 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     const raf = window.requestAnimationFrame(updateCatMenuPos);
     return () => window.cancelAnimationFrame(raf);
   }, [isCatMenuOpen, filteredCatCount, updateCatMenuPos]);
+
+  const atMatchCount = atMentionMatches.length;
+  useLayoutEffect(() => {
+    if (!isAtMenuOpen) return;
+    void atMatchCount;
+    updateAtMenuPos();
+    const raf = window.requestAnimationFrame(updateAtMenuPos);
+    return () => window.cancelAnimationFrame(raf);
+  }, [isAtMenuOpen, atMatchCount, updateAtMenuPos]);
+
+  useEffect(() => {
+    if (!isAtMenuOpen) return;
+    const itemEl = atListRef.current?.querySelector<HTMLElement>(
+      `[data-at-idx="${atHighlightedIdx}"]`,
+    );
+    itemEl?.scrollIntoView?.({ block: 'nearest' });
+  }, [isAtMenuOpen, atHighlightedIdx]);
+
+  useEffect(() => {
+    if (!isAtMenuOpen) return;
+    const handleOutsideAt = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      if (
+        target &&
+        !textareaRowRef.current?.contains(target) &&
+        !atPortalRef.current?.contains(target)
+      ) {
+        setAtDismissedKey(atMentionKey);
+      }
+    };
+    const handleViewportChange = (e?: Event) => {
+      if (e?.target instanceof Node && atPortalRef.current?.contains(e.target)) return;
+      updateAtMenuPos();
+    };
+    document.addEventListener('mousedown', handleOutsideAt, true);
+    window.addEventListener('resize', handleViewportChange);
+    window.addEventListener('scroll', handleViewportChange, true);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideAt, true);
+      window.removeEventListener('resize', handleViewportChange);
+      window.removeEventListener('scroll', handleViewportChange, true);
+    };
+  }, [isAtMenuOpen, atMentionKey, updateAtMenuPos]);
 
   useEffect(() => {
     if (!isCatMenuOpen) {
@@ -409,24 +521,14 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     const imp = !dismissedNlp.important && nlpResult.important && !defaultImportant;
     const dismissedTags = new Set(dismissedNlp.tags ?? []);
     const tags = nlpResult.tags.filter((tg) => !dismissedTags.has(tg));
-    const suggestedCategory =
-      !dismissedNlp.category &&
-      categoryOverride === undefined &&
-      nlpResult.suggestedCategoryId &&
-      nlpResult.suggestedCategoryName &&
-      nlpResult.suggestedCategoryId !== effectiveCategoryId
-        ? { id: nlpResult.suggestedCategoryId, name: nlpResult.suggestedCategoryName }
-        : null;
-    const hasAppliedMetadata = Boolean(dueDate || dueTimeVal || prio || imp || tags.length > 0);
-    const hasAnyChip = hasAppliedMetadata || Boolean(suggestedCategory);
+    const hasAnyChip = Boolean(dueDate || dueTimeVal || prio || imp || tags.length > 0);
     return {
-      cleanTitle: hasAppliedMetadata ? nlpResult.cleanTitle : trimmed,
+      cleanTitle: hasAnyChip ? nlpResult.cleanTitle : trimmed,
       dueDate,
       dueTime: dueTimeVal,
       priority: prio,
       important: imp,
       tags,
-      suggestedCategory,
       hasAnyChip,
     };
   }, [
@@ -438,12 +540,9 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     dueTime,
     priorityManuallySet,
     defaultImportant,
-    categoryOverride,
-    effectiveCategoryId,
   ]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitCurrentTask = useCallback(async () => {
     if (isSubmittingRef.current) return;
     const trimmed = title.trim();
     if (!trimmed) return;
@@ -456,14 +555,14 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     const finalDueTime = activeNlp?.dueTime ?? dueTime;
     const finalPriority = activeNlp?.priority ?? priority;
     const finalImportant = defaultImportant || Boolean(activeNlp?.important);
-    const finalTitle = activeNlp?.cleanTitle || trimmed;
+    const finalTitle = (activeNlp?.cleanTitle || trimmed).replace(/\s*\r?\n\s*/g, ' ').trim();
     const finalTags = activeNlp && activeNlp.tags.length > 0 ? activeNlp.tags : undefined;
     const normalizedDates = normalizeDateRange(startDate, finalDueDate);
 
     try {
       await onAdd({
         id,
-        title: finalTitle,
+        title: finalTitle || trimmed,
         priority: finalPriority,
         startDate: normalizedDates.startDate,
         dueDate: normalizedDates.dueDate,
@@ -477,6 +576,8 @@ export const QuickAddBar = React.memo(function QuickAddBar({
       setNlpResult(null);
       setDismissedNlp({});
       setTitle('');
+      setCaretPos(0);
+      setAtDismissedKey(null);
       setPriority(defaultPriority);
       setPriorityManuallySet(false);
       setStartDate(null);
@@ -493,6 +594,22 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         setIsSubmitting(false);
       }
     }
+  }, [
+    title,
+    activeNlp,
+    effectiveDueDate,
+    dueTime,
+    priority,
+    defaultImportant,
+    effectiveCategoryId,
+    startDate,
+    onAdd,
+    defaultPriority,
+  ]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void submitCurrentTask();
   };
 
   const cyclePriority = () => {
@@ -551,60 +668,79 @@ export const QuickAddBar = React.memo(function QuickAddBar({
     priority === 'high' ? t.priorityHigh : priority === 'low' ? t.priorityLow : t.priorityNormal;
   const datePopoverPresence = useAnimatedPresence(isDatePopoverOpen, 140);
   const catMenuPresence = useAnimatedPresence(isCatMenuOpen, 140);
+  const atMenuPresence = useAnimatedPresence(isAtMenuOpen, 120);
 
   return (
     <form
+      ref={formRef}
       onSubmit={handleSubmit}
       className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] transition-colors duration-150 focus-within:border-[var(--app-border-strong)]"
     >
-      <div className="flex items-center gap-2.5 px-3.5 py-2.5 @[520px]:gap-3 @[520px]:px-4 @[520px]:py-3">
-        <Plus className="h-5 w-5 shrink-0 text-[var(--app-accent-text)]" aria-hidden="true" />
-        <input
+      <div
+        ref={textareaRowRef}
+        className="flex items-start gap-2.5 px-3.5 py-2.5 @[520px]:gap-3 @[520px]:px-4 @[520px]:py-3"
+      >
+        <Plus
+          className="mt-1.5 h-5 w-5 shrink-0 text-[var(--app-accent-text)]"
+          aria-hidden="true"
+        />
+        <textarea
           ref={inputRef}
-          type="text"
+          rows={1}
           value={title}
           onChange={(e) => {
-            setTitle(e.target.value);
-            if (!e.target.value.trim()) setDismissedNlp({});
+            const nextVal = e.target.value;
+            setTitle(nextVal);
+            setCaretPos(e.target.selectionStart ?? nextVal.length);
+            if (!nextVal.trim()) setDismissedNlp({});
+          }}
+          onClick={(e) => setCaretPos(e.currentTarget.selectionStart ?? title.length)}
+          onKeyUp={(e) => setCaretPos(e.currentTarget.selectionStart ?? title.length)}
+          onSelect={(e) => setCaretPos(e.currentTarget.selectionStart ?? title.length)}
+          onKeyDown={(e) => {
+            if (isAtMenuOpen && atMentionMatches.length > 0) {
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setAtHighlightedIdx((prev) => (prev + 1) % atMentionMatches.length);
+                return;
+              }
+              if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setAtHighlightedIdx(
+                  (prev) => (prev - 1 + atMentionMatches.length) % atMentionMatches.length,
+                );
+                return;
+              }
+              if (
+                (e.key === 'Enter' || e.key === 'Tab') &&
+                !e.shiftKey &&
+                !e.nativeEvent.isComposing
+              ) {
+                const picked = atMentionMatches[atHighlightedIdx] ?? atMentionMatches[0];
+                if (picked) {
+                  e.preventDefault();
+                  selectAtCategory(picked);
+                  return;
+                }
+              }
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                setAtDismissedKey(atMentionKey);
+                return;
+              }
+            }
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              void submitCurrentTask();
+            }
           }}
           maxLength={300}
           placeholder={t.addTaskPlaceholder}
           aria-label={t.addTaskPlaceholder}
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] focus:outline-none"
+          aria-autocomplete={categories.length > 0 ? 'list' : undefined}
+          className="min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1 text-[15px] leading-6 text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] focus:outline-none"
         />
-        {dictationSupported && (
-          <div className="flex shrink-0 items-center gap-0.5">
-            <button
-              type="button"
-              data-testid="quickadd-dictation-btn"
-              data-offline={!isOnline ? 'true' : 'false'}
-              onClick={() => void handleTriggerWindowsDictation()}
-              aria-label={isOnline ? t.dictationButtonTitle : t.dictationOfflineTooltip}
-              title={isOnline ? t.dictationButtonTitle : t.dictationOfflineTooltip}
-              className={`relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--app-text-muted)] transition-colors ag-hover-crisp ${
-                !isOnline ? 'opacity-55' : ''
-              }`}
-            >
-              <Mic className="h-4 w-4" />
-              {!isOnline && (
-                <span
-                  aria-hidden="true"
-                  className="absolute right-1.5 bottom-1.5 h-1.5 w-1.5 rounded-full bg-amber-500 ring-1 ring-[var(--app-bg)]"
-                />
-              )}
-            </button>
-            <button
-              type="button"
-              data-testid="quickadd-dictation-help-btn"
-              onClick={() => workspaceUiStore.setIsDictationGuideOpen(true)}
-              aria-label={t.dictationHelpButtonTitle}
-              title={t.dictationHelpButtonTitle}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[var(--app-text-muted)]/75 transition-colors ag-hover-crisp"
-            >
-              <HelpCircle className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
         <button
           type="submit"
           disabled={!title.trim() || isSubmitting}
@@ -615,7 +751,68 @@ export const QuickAddBar = React.memo(function QuickAddBar({
         </button>
       </div>
 
-      {/* Live < 1 ms Pure-Rust NLP Smart Chips (1-click dismissible, single unified submit) */}
+      {/* Deterministic `@category` Inline Autocomplete Popover */}
+      {atMenuPresence.shouldRender &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={atPortalRef}
+            role="listbox"
+            aria-label={t.categories}
+            data-testid="quickadd-at-category-menu"
+            data-menu-origin={atMenuPos.origin}
+            style={{
+              position: 'fixed',
+              left: `${atMenuPos.left}px`,
+              top: `${atMenuPos.top}px`,
+              zIndex: 115,
+            }}
+            className={`app-menu-surface ag-menu-panel min-w-[220px] max-w-[min(300px,calc(100vw-16px))] ${
+              atMenuPresence.isClosing
+                ? 'animate-context-menu-out pointer-events-none'
+                : 'animate-context-menu'
+            }`}
+          >
+            <div
+              ref={atListRef}
+              className="max-h-[min(14rem,calc(100vh-120px))] space-y-0.5 overflow-y-auto p-1.5"
+            >
+              {atMentionMatches.map((cat, idx) => {
+                const selected = effectiveCategoryId === cat.id;
+                const highlighted = idx === atHighlightedIdx;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    data-testid={`at-category-option-${cat.id}`}
+                    data-at-idx={idx}
+                    data-selected={selected ? 'true' : undefined}
+                    data-highlighted={highlighted ? 'true' : undefined}
+                    onMouseEnter={() => setAtHighlightedIdx(idx)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => selectAtCategory(cat)}
+                    className="ag-menu-item font-medium"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <ColorDot color={cat.color} size="xs" />
+                      <span className="truncate" title={cat.name}>
+                        {cat.name}
+                      </span>
+                    </span>
+                    {selected && (
+                      <Check className="ms-2 h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>,
+          document.body,
+        )}
+
+      {/* Live < 1 ms Pure-Rust Quick-Syntax Chips (1-click dismissible) */}
       <div className="ag-collapse" data-open={activeNlp?.hasAnyChip ? 'true' : 'false'}>
         <div className="ag-collapse-inner">
           {activeNlp?.hasAnyChip && (
@@ -733,42 +930,6 @@ export const QuickAddBar = React.memo(function QuickAddBar({
                   </button>
                 </span>
               ))}
-
-              {activeNlp.suggestedCategory && (
-                <span
-                  data-testid="nlp-chip-category"
-                  className="inline-flex items-center gap-1 rounded-md border border-[var(--app-accent)]/40 bg-[var(--app-bg)] px-2 py-0.5 font-medium text-[var(--app-text)]"
-                >
-                  <button
-                    type="button"
-                    data-testid="nlp-chip-category-accept"
-                    onClick={() => {
-                      if (activeNlp.suggestedCategory) {
-                        setCategoryOverride(activeNlp.suggestedCategory.id);
-                      }
-                      inputRef.current?.focus();
-                    }}
-                    className="inline-flex cursor-pointer items-center gap-1 hover:text-[var(--app-accent-text)]"
-                  >
-                    <Sparkles className="h-3 w-3 shrink-0 text-[var(--app-accent-text)]" />
-                    <span>
-                      {t.nlpSuggestedCategory.replace('{name}', activeNlp.suggestedCategory.name)}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="nlp-chip-category-dismiss"
-                    onClick={() => {
-                      setDismissedNlp((prev) => ({ ...prev, category: true }));
-                      inputRef.current?.focus();
-                    }}
-                    aria-label={t.nlpDismissChip}
-                    className="ms-0.5 cursor-pointer text-[var(--app-text-muted)] hover:text-[var(--app-text)]"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
             </div>
           )}
         </div>

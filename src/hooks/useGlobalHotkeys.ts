@@ -8,7 +8,7 @@ import { matchesShortcutEvent } from '../utils/shortcuts';
 import { getNextZoomPreset, getPrevZoomPreset, resolveEffectiveThemeMode } from '../utils/themes';
 
 interface UseGlobalHotkeysOptions {
-  quickAddRef: RefObject<HTMLInputElement | null>;
+  quickAddRef: RefObject<HTMLTextAreaElement | null>;
   focusSidebarSearch: () => void;
   openCommandPalette: () => void;
   keyboardReorderRef: RefObject<((direction: 'up' | 'down') => void) | null>;

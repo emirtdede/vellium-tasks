@@ -58,12 +58,6 @@ const AppLockScreen = lazy(() =>
 const SettingsModal = lazy(() =>
   import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })),
 );
-const DictationGuideModal = lazy(() =>
-  import('./components/DictationGuideModal').then((m) => ({ default: m.DictationGuideModal })),
-);
-const BatchSpellcheckModal = lazy(() =>
-  import('./components/BatchSpellcheckModal').then((m) => ({ default: m.BatchSpellcheckModal })),
-);
 const CommandPalette = lazy(() =>
   import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette })),
 );
@@ -101,8 +95,6 @@ export default function App() {
     isWelcomeOpen: s.isWelcomeOpen,
     isCommandPaletteOpen: s.isCommandPaletteOpen,
     isCloseModalOpen: s.isCloseModalOpen,
-    isDictationGuideOpen: s.isDictationGuideOpen,
-    isSpellcheckModalOpen: s.isSpellcheckModalOpen,
     isMobileSidebarOpen: s.isMobileSidebarOpen,
     externalLinkModal: s.externalLinkModal,
     todoContextMenu: s.todoContextMenu,
@@ -136,7 +128,7 @@ export default function App() {
   } = useToast();
   const { todayStr, todayFormatted } = useTodayDate(langMeta.intlLocale);
 
-  const quickAddRef = useRef<HTMLInputElement>(null);
+  const quickAddRef = useRef<HTMLTextAreaElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const keyboardReorderRef = useRef<((direction: 'up' | 'down') => void) | null>(null);
   const launchViewOverriddenRef = useRef(false);
@@ -897,20 +889,6 @@ export default function App() {
   const handleCloseModalCancel = useCallback(() => {
     workspaceUiStore.setIsCloseModalOpen(false);
   }, []);
-  const handleCloseDictationGuide = useCallback(() => {
-    workspaceUiStore.setIsDictationGuideOpen(false);
-  }, []);
-  const handleStartDictationFromGuide = useCallback(() => {
-    workspaceUiStore.setIsSettingsOpen(false);
-    workspaceUiStore.setIsDictationGuideOpen(false);
-    scheduleFocus(() => {
-      quickAddRef.current?.focus();
-      void api.launchDictation(langRef.current);
-    }, 60);
-  }, [scheduleFocus, langRef]);
-  const handleCloseSpellcheckModal = useCallback(() => {
-    workspaceUiStore.setIsSpellcheckModalOpen(false);
-  }, []);
   const handleCloseModalSelectActionSync = useCallback(
     (action: 'tray' | 'quit', remember: boolean) => {
       void handleCloseModalSelectAction(action, remember);
@@ -971,8 +949,6 @@ export default function App() {
   const welcomeOpen = ui.isWelcomeOpen && !workspace.oneDrivePrompt && !ui.isSettingsOpen;
   const welcomePresence = useAnimatedPresence(welcomeOpen, 175);
   const closeModalPresence = useAnimatedPresence(ui.isCloseModalOpen, 175);
-  const dictationGuidePresence = useAnimatedPresence(ui.isDictationGuideOpen, 175);
-  const spellcheckModalPresence = useAnimatedPresence(ui.isSpellcheckModalOpen, 175);
 
   // Memoized callbacks so BulkSelectionBar's React.memo boundary is never invalidated on render
   const {
@@ -1242,25 +1218,6 @@ export default function App() {
             isClosing={closeModalPresence.isClosing}
             onSelectAction={handleCloseModalSelectActionSync}
             onCancel={handleCloseModalCancel}
-          />
-        </Suspense>
-      )}
-      {dictationGuidePresence.shouldRender && (
-        <Suspense fallback={null}>
-          <DictationGuideModal
-            isClosing={dictationGuidePresence.isClosing}
-            onClose={handleCloseDictationGuide}
-            onStartDictation={handleStartDictationFromGuide}
-          />
-        </Suspense>
-      )}
-      {spellcheckModalPresence.shouldRender && (
-        <Suspense fallback={null}>
-          <BatchSpellcheckModal
-            isClosing={spellcheckModalPresence.isClosing}
-            onClose={handleCloseSpellcheckModal}
-            onUpdateTodo={workspaceHandleUpdateTodo}
-            onNotifyInfo={handleWindowNotify}
           />
         </Suspense>
       )}

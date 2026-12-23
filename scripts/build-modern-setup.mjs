@@ -21,7 +21,10 @@ const setupPublishDir = path.join(
   'publish',
 );
 const stubExePath = path.join(setupPublishDir, 'Agendamea.Setup.exe');
-const tauriReleaseDir = path.join(rootDir, 'src-tauri', 'target', 'release');
+const cargoTargetDir = process.env.CARGO_TARGET_DIR
+  ? path.resolve(process.env.CARGO_TARGET_DIR)
+  : path.join(rootDir, 'src-tauri', 'target');
+const tauriReleaseDir = path.join(cargoTargetDir, 'release');
 const tauriExePath = path.join(tauriReleaseDir, 'VelliumTasks.exe');
 const stageDir = path.join(rootDir, 'release', 'tauri-stage');
 const finalSetupExe = path.join(rootDir, 'release', `VelliumTasks-Setup-${version}-win-x64.exe`);
@@ -55,20 +58,13 @@ if (!fs.existsSync(tauriExePath)) {
   throw new Error(`Tauri release binary not found at ${tauriExePath}`);
 }
 
-// 3. Stage clean Tauri desktop runtime payload (VelliumTasks.exe + any sidecar runtime DLLs)
+// 3. Stage clean Tauri desktop runtime payload (VelliumTasks.exe + optional WebView2Loader.dll)
 fs.rmSync(stageDir, { recursive: true, force: true });
 fs.mkdirSync(stageDir, { recursive: true });
 fs.copyFileSync(tauriExePath, path.join(stageDir, 'VelliumTasks.exe'));
-for (const entry of fs.readdirSync(tauriReleaseDir, { withFileTypes: true })) {
-  const lower = entry.name.toLowerCase();
-  if (
-    entry.isFile() &&
-    lower.endsWith('.dll') &&
-    lower !== 'vellium_tasks_lib.dll' &&
-    lower !== 'agendamea_lib.dll'
-  ) {
-    fs.copyFileSync(path.join(tauriReleaseDir, entry.name), path.join(stageDir, entry.name));
-  }
+const webview2Dll = path.join(tauriReleaseDir, 'WebView2Loader.dll');
+if (fs.existsSync(webview2Dll)) {
+  fs.copyFileSync(webview2Dll, path.join(stageDir, 'WebView2Loader.dll'));
 }
 
 // 4. Publish native .NET 10 WPF single-file self-contained 640x420 monochrome setup stub

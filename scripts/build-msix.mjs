@@ -10,7 +10,10 @@ const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8
 const version = pkg.version || '2.0.0';
 const msixVersion = `${version.split('.').slice(0, 3).join('.')}.0`;
 
-const tauriReleaseDir = path.join(rootDir, 'src-tauri', 'target', 'release');
+const cargoTargetDir = process.env.CARGO_TARGET_DIR
+  ? path.resolve(process.env.CARGO_TARGET_DIR)
+  : path.join(rootDir, 'src-tauri', 'target');
+const tauriReleaseDir = path.join(cargoTargetDir, 'release');
 const tauriExePath = path.join(tauriReleaseDir, 'VelliumTasks.exe');
 const storeAssetsSrcDir = path.join(rootDir, 'assets', 'store', 'appx');
 const stageDir = path.join(rootDir, 'release', 'msix-stage');
@@ -69,16 +72,9 @@ fs.mkdirSync(stageAppDir, { recursive: true });
 fs.mkdirSync(stageAssetsDir, { recursive: true });
 
 fs.copyFileSync(tauriExePath, path.join(stageAppDir, 'VelliumTasks.exe'));
-for (const entry of fs.readdirSync(tauriReleaseDir, { withFileTypes: true })) {
-  const lower = entry.name.toLowerCase();
-  if (
-    entry.isFile() &&
-    lower.endsWith('.dll') &&
-    lower !== 'vellium_tasks_lib.dll' &&
-    lower !== 'agendamea_lib.dll'
-  ) {
-    fs.copyFileSync(path.join(tauriReleaseDir, entry.name), path.join(stageAppDir, entry.name));
-  }
+const webview2Dll = path.join(tauriReleaseDir, 'WebView2Loader.dll');
+if (fs.existsSync(webview2Dll)) {
+  fs.copyFileSync(webview2Dll, path.join(stageAppDir, 'WebView2Loader.dll'));
 }
 
 for (const entry of fs.readdirSync(storeAssetsSrcDir, { withFileTypes: true })) {

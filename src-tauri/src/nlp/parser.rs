@@ -7,9 +7,9 @@ use time::{Date, Duration, Month, Weekday};
 use super::lexicon::{
     OffsetUnit, PrioritySignal, RelativeDayKind, TimePeriodKind, is_clock_trigger,
     is_half_past_word, is_measurement_or_currency_unit, is_next_modifier, is_offset_after_word,
-    is_offset_in_word, is_quarter_past_word, is_this_modifier, match_month, match_offset_unit,
-    match_priority_pair, match_priority_single, match_relative_day_pair, match_relative_day_single,
-    match_time_period, match_weekday,
+    is_offset_in_word, is_quarter_past_word, is_this_modifier, is_weekday_day_suffix, match_month,
+    match_offset_unit, match_priority_pair, match_priority_single, match_relative_day_pair,
+    match_relative_day_single, match_time_period, match_weekday,
 };
 use super::normalize::{Token, fold_text, split_apostrophe_suffix, tokenize};
 
@@ -365,7 +365,7 @@ fn parse_small_number(folded: &str) -> Option<i64> {
     }
 }
 
-/// Main entry point: parses any task string in `< 1 ms` using strictly deterministic Rust rules.
+/// Main entry point: parses typed quick-syntax in `< 1 ms` using strictly deterministic Rust rules.
 pub fn parse_task_text(input: &str, today: Date) -> ParsedTaskDraft {
     let tokens = tokenize(input);
     let n = tokens.len();
@@ -596,7 +596,7 @@ pub fn parse_task_text(input: &str, today: Date) -> ParsedTaskDraft {
             }
         }
 
-        // 3f. `[gelecek/next/bu/this] <Weekday>` (e.g. `Gelecek Pazartesi`, `Next Monday`, `Bu Cuma`)
+        // 3f. `[gelecek/next/bu/this] <Weekday> [günü]` (e.g. `Gelecek Pazartesi`, `gelecek salı günü`, `Next Monday`)
         if i + 1 < n
             && !consumed[i + 1]
             && (is_next_modifier(&tokens[i].folded) || is_this_modifier(&tokens[i].folded))
@@ -604,10 +604,18 @@ pub fn parse_task_text(input: &str, today: Date) -> ParsedTaskDraft {
         {
             let is_next = is_next_modifier(&tokens[i].folded);
             let d = next_weekday_date(today, wd, is_next);
+            let mut end_idx = i + 1;
+            if end_idx + 1 < n
+                && !consumed[end_idx + 1]
+                && is_weekday_day_suffix(&tokens[end_idx + 1].folded)
+            {
+                end_idx += 1;
+            }
             due_date = Some(d);
-            date_span_range = Some((tokens[i].start_byte, tokens[i + 1].end_byte));
-            consumed[i] = true;
-            consumed[i + 1] = true;
+            date_span_range = Some((tokens[i].start_byte, tokens[end_idx].end_byte));
+            for c in &mut consumed[i..=end_idx] {
+                *c = true;
+            }
             break;
         }
 
@@ -657,14 +665,23 @@ pub fn parse_task_text(input: &str, today: Date) -> ParsedTaskDraft {
             break;
         }
 
-        // 3i. Standalone weekday (`Pazartesi`, `Cuma`, `Friday`)
+        // 3i. Standalone weekday (`Pazartesi`, `Salı günü`, `Cuma`, `Friday`)
         if let Some(wd) = match_weekday(&tokens[i].folded) {
             // Avoid matching common homonym "pazar" when clearly shopping context ("pazardan", "pazara git")
             let is_tr_market_context = tokens[i].folded == "pazardan";
             if !is_tr_market_context {
+                let mut end_idx = i;
+                if end_idx + 1 < n
+                    && !consumed[end_idx + 1]
+                    && is_weekday_day_suffix(&tokens[end_idx + 1].folded)
+                {
+                    end_idx += 1;
+                }
                 due_date = Some(next_weekday_date(today, wd, false));
-                date_span_range = Some((tokens[i].start_byte, tokens[i].end_byte));
-                consumed[i] = true;
+                date_span_range = Some((tokens[i].start_byte, tokens[end_idx].end_byte));
+                for c in &mut consumed[i..=end_idx] {
+                    *c = true;
+                }
                 break;
             }
         }
@@ -686,12 +703,11 @@ pub fn parse_task_text(input: &str, today: Date) -> ParsedTaskDraft {
             detected_period = Some((TimePeriodKind::Afternoon, idx));
             break;
         }
-        if let Some(period) = match_time_period(&tokens[idx].folded) {
-            // Do not hijack standalone "am"/"pm" before we check if it follows a clock token
-            if !matches!(tokens[idx].folded.as_str(), "am" | "pm") {
-                detected_period = Some((period, idx));
-                break;
-            }
+        if let Some(period) = match_time_period(&tokens[idx].folded)
+            && !matches!(tokens[idx].folded.as_str(), "am" | "pm")
+        {
+            detected_period = Some((period, idx));
+            break;
         }
     }
 
@@ -715,8 +731,10 @@ pub fn parse_task_text(input: &str, today: Date) -> ParsedTaskDraft {
             None
         };
 
-        if let Some(mut clk) = parse_clock_token(&tokens[i], next_tok, prev_trigger_idx.is_some()) {
-            let mut span_start_idx = prev_trigger_idx.unwrap_or(i);
+        let parsed_clock = if let Some(mut clk) =
+            parse_clock_token(&tokens[i], next_tok, prev_trigger_idx.is_some())
+        {
+            let span_start_idx = prev_trigger_idx.unwrap_or(i);
             let mut span_end_idx = i;
 
             // Check following `buçuk` / `çeyrek` (`saat 2 buçuk` -> 14:30, `2 buçukta` -> 14:30)
@@ -735,8 +753,13 @@ pub fn parse_task_text(input: &str, today: Date) -> ParsedTaskDraft {
                 clk.minute = 15;
                 span_end_idx = i + 1;
             }
+            Some((clk, span_start_idx, span_end_idx))
+        } else {
+            None
+        };
 
-            // Check separate trailing `am` / `pm` token (`5:30 pm`)
+        if let Some((clk, mut span_start_idx, mut span_end_idx)) = parsed_clock {
+            // Check separate trailing `am` / `pm` token (`5:30 pm`, `five pm`, `one thirty pm`)
             let mut period_to_use = clk.explicit_ampm;
             if period_to_use.is_none() && span_end_idx + 1 < n && !consumed[span_end_idx + 1] {
                 match tokens[span_end_idx + 1].folded.as_str() {
