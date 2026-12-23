@@ -67,23 +67,23 @@
 
 .dark {
   color-scheme: dark;
-  --app-bg: #000000;
-  --app-surface: #0a0a0c;
-  --app-surface-muted: #141417;
-  --app-surface-hover: #1c1c21;
-  --app-border: #27272a;
-  --app-border-strong: #3f3f46;
-  --app-menu-border: #3f3f46;
-  --app-text: #fafafa;
-  --app-text-secondary: #d4d4d8;
-  --app-text-muted: #a1a1aa;
-  --app-accent: #fafafa;
-  --app-accent-hover: #ffffff;
+  --app-bg: #09090b;
+  --app-surface: #111114;
+  --app-surface-muted: #18181c;
+  --app-surface-hover: #202026;
+  --app-border: #222228;
+  --app-border-strong: #32323a;
+  --app-menu-border: #32323a;
+  --app-text: #f4f4f6;
+  --app-text-secondary: #d4d4dc;
+  --app-text-muted: #9a9aa6;
+  --app-accent: #d4d4dc;
+  --app-accent-hover: #e4e4ec;
   --app-accent-fg: #09090b;
-  --app-accent-soft: #27272a;
-  --app-accent-ring: rgba(250, 250, 250, 0.28);
-  --app-accent-text: #fafafa;
-  --app-accent-gradient: linear-gradient(135deg, #fafafa, #ffffff);
+  --app-accent-soft: #1f1f26;
+  --app-accent-ring: rgba(212, 212, 220, 0.28);
+  --app-accent-text: #e4e4ec;
+  --app-accent-gradient: linear-gradient(135deg, #d4d4dc, #e4e4ec);
   --app-bg-gradient: none;
   --app-surface-gradient: none;
 
@@ -107,6 +107,10 @@
 }
 
 @layer base {
+  html {
+    font-size: var(--app-root-font-size, 16px);
+  }
+
   html,
   body {
     background-color: var(--app-bg);
@@ -1158,40 +1162,40 @@ html[data-theme-backdrop-active="true"]:not(.high-contrast) [data-gradient-canva
 }
 
 /* Pure neutral glass tokens (borders, text contrast, translucent accent pills).
-   Must carry !important so active DWM glass overrides the opaque fallback hex inline styles
+   Must carry !important so active DWM/Composition glass overrides the opaque fallback hex inline styles
    written to documentElement by applyThemeToDocument() (which remain active when OS transparency is OFF). */
 html.dark[data-theme-backdrop-active="true"]:not(.high-contrast) {
-  --app-border: rgba(255, 255, 255, 0.12) !important;
-  --app-border-strong: rgba(255, 255, 255, 0.22) !important;
-  --app-menu-border: rgba(255, 255, 255, 0.22) !important;
-  --border: rgba(255, 255, 255, 0.12) !important;
-  --border-strong: rgba(255, 255, 255, 0.22) !important;
-  --app-text: #fafafa !important;
-  --app-text-secondary: rgba(244, 244, 248, 0.92) !important;
-  --app-text-muted: rgba(228, 230, 238, 0.8) !important;
-  --text-primary: #fafafa !important;
-  --text-secondary: rgba(244, 244, 248, 0.92) !important;
-  --text-muted: rgba(228, 230, 238, 0.8) !important;
+  --app-border: rgba(255, 255, 255, 0.09) !important;
+  --app-border-strong: rgba(255, 255, 255, 0.16) !important;
+  --app-menu-border: rgba(255, 255, 255, 0.16) !important;
+  --border: rgba(255, 255, 255, 0.09) !important;
+  --border-strong: rgba(255, 255, 255, 0.16) !important;
+  --app-text: #f6f6f8 !important;
+  --app-text-secondary: rgba(244, 244, 248, 0.9) !important;
+  --app-text-muted: rgba(228, 230, 238, 0.72) !important;
+  --text-primary: #f6f6f8 !important;
+  --text-secondary: rgba(244, 244, 248, 0.9) !important;
+  --text-muted: rgba(228, 230, 238, 0.72) !important;
   --app-accent-soft: color-mix(
     in srgb,
     var(--app-accent) 24%,
-    rgba(255, 255, 255, 0.08)
+    rgba(255, 255, 255, 0.07)
   ) !important;
-  --accent-soft: color-mix(in srgb, var(--app-accent) 24%, rgba(255, 255, 255, 0.08)) !important;
+  --accent-soft: color-mix(in srgb, var(--app-accent) 24%, rgba(255, 255, 255, 0.07)) !important;
 }
 
 html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast) {
-  --app-border: rgba(15, 23, 42, 0.11) !important;
-  --app-border-strong: rgba(15, 23, 42, 0.2) !important;
-  --app-menu-border: rgba(15, 23, 42, 0.2) !important;
-  --border: rgba(15, 23, 42, 0.11) !important;
-  --border-strong: rgba(15, 23, 42, 0.2) !important;
-  --app-text: #09090b !important;
-  --app-text-secondary: rgba(15, 23, 42, 0.86) !important;
-  --app-text-muted: rgba(15, 23, 42, 0.7) !important;
-  --text-primary: #09090b !important;
-  --text-secondary: rgba(15, 23, 42, 0.86) !important;
-  --text-muted: rgba(15, 23, 42, 0.7) !important;
+  --app-border: rgba(0, 0, 0, 0.08) !important;
+  --app-border-strong: rgba(0, 0, 0, 0.16) !important;
+  --app-menu-border: rgba(0, 0, 0, 0.16) !important;
+  --border: rgba(0, 0, 0, 0.08) !important;
+  --border-strong: rgba(0, 0, 0, 0.16) !important;
+  --app-text: #1c1c1e !important;
+  --app-text-secondary: rgba(28, 28, 30, 0.84) !important;
+  --app-text-muted: rgba(28, 28, 30, 0.64) !important;
+  --text-primary: #1c1c1e !important;
+  --text-secondary: rgba(28, 28, 30, 0.84) !important;
+  --text-muted: rgba(28, 28, 30, 0.64) !important;
   --app-accent-soft: color-mix(
     in srgb,
     var(--app-accent) 15%,
@@ -1200,40 +1204,41 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contr
   --accent-soft: color-mix(in srgb, var(--app-accent) 15%, rgba(255, 255, 255, 0.56)) !important;
 }
 
-/* Main Shell: Pure Neutral Acrylic Dark (balanced smoked glass even over bright Windows 11 wallpapers) */
+/* Main Shell: Exact PixelPerch Windows 11 Composition Glass (HostBackdropBrush + tint lives in WinRT;
+   header and main stay 100% clear so zero double-fog dims the live desktop blur) */
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
   :is(header:not([data-gradient-transparent="true"]), main) {
-  background-color: rgba(14, 15, 19, 0.56);
+  background-color: transparent;
   background-image: none !important;
 }
 
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(.high-contrast)
   aside:not([data-gradient-feathered]) {
-  background-color: rgba(14, 15, 19, 0.58);
+  background-color: rgba(255, 255, 255, 0.025);
   background-image: none !important;
   border-color: var(--app-border);
 }
 
-/* Main Shell: Pure Neutral Mica Dark */
+/* Main Shell: Pure Neutral Mica Dark (PixelPerch Settings style: clear shell over DWMSBT_MAINWINDOW) */
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
   :is(header:not([data-gradient-transparent="true"]), main) {
-  background-color: rgba(16, 17, 21, 0.34);
+  background-color: transparent;
   background-image: none !important;
 }
 
 html.dark[data-theme-backdrop-active="true"][data-theme-backdrop="mica"]:not(.high-contrast)
   aside:not([data-gradient-feathered]) {
-  background-color: rgba(16, 17, 21, 0.36);
+  background-color: rgba(255, 255, 255, 0.025);
   background-image: none !important;
   border-color: var(--app-border);
 }
 
-/* Main Shell: Pure Neutral Acrylic Light */
+/* Main Shell: Exact PixelPerch Windows 11 Composition Glass Light */
 html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-backdrop="acrylic"]:not(
     .high-contrast
   )
   :is(header:not([data-gradient-transparent="true"]), main) {
-  background-color: rgba(250, 251, 253, 0.54);
+  background-color: transparent;
   background-image: none !important;
 }
 
@@ -1241,7 +1246,7 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
     .high-contrast
   )
   aside:not([data-gradient-feathered]) {
-  background-color: rgba(248, 250, 253, 0.52);
+  background-color: rgba(255, 255, 255, 0.16);
   background-image: none !important;
   border-color: var(--app-border);
 }
@@ -1251,7 +1256,7 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
     .high-contrast
   )
   :is(header:not([data-gradient-transparent="true"]), main) {
-  background-color: rgba(251, 252, 254, 0.36);
+  background-color: transparent;
   background-image: none !important;
 }
 
@@ -1259,12 +1264,25 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-theme-back
     .high-contrast
   )
   aside:not([data-gradient-feathered]) {
-  background-color: rgba(249, 250, 253, 0.34);
+  background-color: rgba(255, 255, 255, 0.16);
   background-image: none !important;
   border-color: var(--app-border);
 }
 
-/* Dark Glass Cards, Nested Surfaces & Recessed Inputs (pure neutral frost, zero opaque slabs) */
+/* Optional non-translucent solid sidebar rail when user turns OFF "Translucent Sidebar" */
+html.dark[data-theme-backdrop-active="true"][data-translucent-sidebar="false"]:not(.high-contrast)
+  aside:not([data-gradient-feathered]) {
+  background-color: #16161a !important;
+}
+
+html[data-theme-mode="light"][data-theme-backdrop-active="true"][data-translucent-sidebar="false"]:not(
+    .high-contrast
+  )
+  aside:not([data-gradient-feathered]) {
+  background-color: #f3f3f6 !important;
+}
+
+/* Dark Glass Cards, Nested Surfaces & Recessed Inputs (Exact PixelPerch CARD_FILL: rgba(255,255,255,0.05)) */
 html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
   :is(
     main,
@@ -1288,7 +1306,7 @@ html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
   ):not([data-gradient-transparent="true"]):not([data-gradient-feathered]):not(aside):not(
     header
   ):not(main) {
-  background-color: rgba(255, 255, 255, 0.055);
+  background-color: rgba(255, 255, 255, 0.05);
   background-image: none;
 }
 
@@ -1315,7 +1333,7 @@ html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
   ):not([data-gradient-transparent="true"]):not([data-gradient-feathered]):not(aside):not(
     header
   ):not(main) {
-  background-color: rgba(255, 255, 255, 0.045);
+  background-color: rgba(255, 255, 255, 0.04);
   background-image: none;
 }
 
@@ -1343,7 +1361,7 @@ html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
   ):not([data-modal-surface="true"]):not(.app-menu-surface):not(.app-menu-surface-up):not(
     .ag-menu-panel
   ):not([data-gradient-transparent="true"]) {
-  background-color: rgba(255, 255, 255, 0.085);
+  background-color: rgba(255, 255, 255, 0.08);
   background-image: none;
 }
 
@@ -1355,7 +1373,7 @@ html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
     select,
     textarea:not(.bg-transparent)
   ) {
-  background-color: rgba(0, 0, 0, 0.24);
+  background-color: rgba(0, 0, 0, 0.22);
   background-image: none;
 }
 
@@ -1365,7 +1383,7 @@ html.dark[data-theme-backdrop-active="true"]:not(.high-contrast)
   background-color: transparent;
 }
 
-/* Light Glass Cards, Nested Surfaces & Recessed Inputs (pure neutral frost, zero opaque slabs) */
+/* Light Glass Cards, Nested Surfaces & Recessed Inputs (Exact PixelPerch CARD_FILL_LIGHT: rgba(255,255,255,0.70)) */
 html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contrast)
   :is(
     main,
@@ -1389,7 +1407,7 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contr
   ):not([data-gradient-transparent="true"]):not([data-gradient-feathered]):not(aside):not(
     header
   ):not(main) {
-  background-color: rgba(255, 255, 255, 0.5);
+  background-color: rgba(255, 255, 255, 0.7);
   background-image: none;
 }
 
@@ -1416,7 +1434,7 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contr
   ):not([data-gradient-transparent="true"]):not([data-gradient-feathered]):not(aside):not(
     header
   ):not(main) {
-  background-color: rgba(255, 255, 255, 0.66);
+  background-color: rgba(255, 255, 255, 0.76);
   background-image: none;
 }
 
@@ -1444,7 +1462,7 @@ html[data-theme-mode="light"][data-theme-backdrop-active="true"]:not(.high-contr
   ):not([data-modal-surface="true"]):not(.app-menu-surface):not(.app-menu-surface-up):not(
     .ag-menu-panel
   ):not([data-gradient-transparent="true"]) {
-  background-color: rgba(15, 23, 42, 0.055);
+  background-color: rgba(0, 0, 0, 0.05);
   background-image: none;
 }
 
@@ -1768,6 +1786,18 @@ html.strong-focus-ring [role="slider"]:focus-visible,
 html.strong-focus-ring [tabindex="0"]:focus-visible {
   outline: 3px solid var(--app-accent) !important;
   outline-offset: 2px !important;
+}
+
+html.no-pointer-cursors button,
+html.no-pointer-cursors [role="button"],
+html.no-pointer-cursors [role="tab"],
+html.no-pointer-cursors [role="menuitem"],
+html.no-pointer-cursors [role="option"],
+html.no-pointer-cursors [role="switch"],
+html.no-pointer-cursors select,
+html.no-pointer-cursors label,
+html.no-pointer-cursors .cursor-pointer {
+  cursor: default !important;
 }
 
 html[data-density="compact"] .ag-todo-row {

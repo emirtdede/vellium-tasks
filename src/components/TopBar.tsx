@@ -4,6 +4,8 @@ import {
   Bell,
   Heart,
   Lock,
+  Mail,
+  MailOpen,
   PanelLeft,
   Settings,
   Trash2,
@@ -210,9 +212,6 @@ export const TopBar = memo(function TopBar({
   const handleToggleNotifications = useCallback(() => {
     const next = !workspaceUiStore.getState().isNotificationsOpen;
     workspaceUiStore.setIsNotificationsOpen(next);
-    if (next) {
-      notificationStore.markAllInboxRead();
-    }
   }, []);
 
   const handleMinimize = useCallback(async () => {
@@ -306,19 +305,32 @@ export const TopBar = memo(function TopBar({
                 </span>
               </div>
               {notifState.inbox.length > 0 && (
-                <button
-                  type="button"
-                  data-testid="window-notifications-clear-btn"
-                  onClick={() => {
-                    workspaceUiStore.setIsNotificationsOpen(false);
-                    setConfirmClearInbox(true);
-                  }}
-                  aria-label={t.clearDate}
-                  title={t.clearDate}
-                  className="flex h-6 w-6 cursor-pointer items-center justify-center text-[var(--app-text-muted)] ag-hover-danger-glow"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                <div className="flex shrink-0 items-center gap-0.5">
+                  <button
+                    type="button"
+                    data-testid="window-notifications-mark-all-read-btn"
+                    disabled={unreadCount === 0}
+                    onClick={() => notificationStore.markAllInboxRead()}
+                    aria-label={t.notificationsMarkAllRead}
+                    title={t.notificationsMarkAllRead}
+                    className="flex h-6 w-6 cursor-pointer items-center justify-center text-[var(--app-text-muted)] ag-hover-crisp disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <MailOpen className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="window-notifications-clear-btn"
+                    onClick={() => {
+                      workspaceUiStore.setIsNotificationsOpen(false);
+                      setConfirmClearInbox(true);
+                    }}
+                    aria-label={t.clearDate}
+                    title={t.clearDate}
+                    className="flex h-6 w-6 cursor-pointer items-center justify-center text-[var(--app-text-muted)] ag-hover-danger-glow"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               )}
             </div>
 
@@ -347,49 +359,85 @@ export const TopBar = memo(function TopBar({
                     }
                   })();
                   const isError = item.variant === 'error';
+                  const toggleLabel = item.read
+                    ? t.notificationsMarkUnread
+                    : t.notificationsMarkRead;
                   return (
-                    <button
+                    <div
                       key={item.id}
-                      type="button"
-                      role="menuitem"
-                      data-testid={`window-notif-item-${item.id}`}
-                      onClick={() => {
-                        notificationStore.markInboxRead(item.id);
-                        if (item.todoId && onFocusTodo) {
-                          onFocusTodo(item.todoId);
-                        }
-                        workspaceUiStore.setIsNotificationsOpen(false);
-                      }}
-                      className={`ag-menu-item items-start py-2 ${
-                        isError ? 'ag-menu-item-danger' : ''
+                      data-read={item.read ? 'true' : 'false'}
+                      className={`group flex items-start gap-1 rounded-md transition-colors ${
+                        !item.read ? 'bg-[var(--app-accent-soft)]/55' : ''
                       }`}
                     >
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className={`truncate text-xs font-medium ${
-                              isError ? 'text-current' : 'text-[var(--app-text)]'
-                            }`}
-                          >
-                            {item.title}
-                          </span>
-                          {timeLabel && (
-                            <span className="shrink-0 font-mono-tabular text-[10.5px] text-[var(--app-text-muted)]">
-                              {timeLabel}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        data-testid={`window-notif-item-${item.id}`}
+                        onClick={() => {
+                          notificationStore.markInboxRead(item.id);
+                          if (item.todoId && onFocusTodo) {
+                            onFocusTodo(item.todoId);
+                          }
+                          workspaceUiStore.setIsNotificationsOpen(false);
+                        }}
+                        className={`ag-menu-item min-w-0 flex-1 items-start py-2 ${
+                          isError ? 'ag-menu-item-danger' : ''
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`truncate text-xs ${
+                                !item.read ? 'font-semibold' : 'font-normal opacity-80'
+                              } ${isError ? 'text-current' : 'text-[var(--app-text)]'}`}
+                            >
+                              {item.title}
                             </span>
+                            {timeLabel && (
+                              <span className="shrink-0 font-mono-tabular text-[10.5px] text-[var(--app-text-muted)]">
+                                {timeLabel}
+                              </span>
+                            )}
+                          </div>
+                          {item.body && (
+                            <p
+                              className={`line-clamp-2 text-[11px] leading-snug ${
+                                isError
+                                  ? 'text-current opacity-80'
+                                  : item.read
+                                    ? 'text-[var(--app-text-muted)] opacity-80'
+                                    : 'text-[var(--app-text-muted)]'
+                              }`}
+                            >
+                              {item.body}
+                            </p>
                           )}
                         </div>
-                        {item.body && (
-                          <p
-                            className={`line-clamp-2 text-[11px] leading-snug ${
-                              isError ? 'text-current opacity-80' : 'text-[var(--app-text-muted)]'
-                            }`}
-                          >
-                            {item.body}
-                          </p>
+                      </button>
+                      <button
+                        type="button"
+                        data-testid={`window-notif-toggle-read-${item.id}`}
+                        aria-label={toggleLabel}
+                        title={toggleLabel}
+                        aria-pressed={item.read}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          notificationStore.toggleInboxRead(item.id);
+                        }}
+                        className={`mt-1.5 me-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors ${
+                          item.read
+                            ? 'text-[var(--app-text-muted)] opacity-75 hover:opacity-100 ag-hover-crisp'
+                            : 'text-[var(--app-accent-text)] ag-hover-crisp'
+                        }`}
+                      >
+                        {item.read ? (
+                          <MailOpen className="h-3.5 w-3.5" />
+                        ) : (
+                          <Mail className="h-3.5 w-3.5" />
                         )}
-                      </div>
-                    </button>
+                      </button>
+                    </div>
                   );
                 })
               )}

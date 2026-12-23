@@ -1,4 +1,4 @@
-import { Check, Flag, LayoutList, Palette, RotateCcw, Sliders, X } from 'lucide-react';
+import { AlignLeft, Check, Flag, LayoutList, Palette, RotateCcw, Sliders, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 import { useI18n } from '../../i18n/I18nContext';
@@ -9,6 +9,8 @@ import type {
   ListDensity,
   Priority,
   PriorityColors,
+  TaskNoteLinesOption,
+  TaskTitleLinesOption,
 } from '../../types';
 import {
   DEFAULT_PRIORITY_COLORS,
@@ -30,6 +32,9 @@ interface GeneralSettingsTabProps {
   defaultPriority: Priority;
   priorityColors?: PriorityColors;
   completedTaskBehavior: CompletedTaskBehavior;
+  taskTitleLines?: TaskTitleLinesOption;
+  taskNoteLines?: TaskNoteLinesOption;
+  spellcheckEnabled?: boolean;
   onChangeListDensity: (density: ListDensity) => void;
   onToggleShowMenuCounts: (enabled: boolean) => void;
   onChangeDefaultStartupView: (view: DefaultStartupView) => void;
@@ -38,6 +43,9 @@ interface GeneralSettingsTabProps {
   onChangePriorityColor?: (priority: Priority, hex: string) => void;
   onResetPriorityColors?: () => void;
   onChangeCompletedTaskBehavior: (behavior: CompletedTaskBehavior) => void;
+  onChangeTaskTitleLines?: (lines: TaskTitleLinesOption) => void;
+  onChangeTaskNoteLines?: (lines: TaskNoteLinesOption) => void;
+  onToggleSpellcheckEnabled?: (enabled: boolean) => void;
   onResetWorkspace: () => void;
 }
 
@@ -51,6 +59,9 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
   defaultPriority,
   priorityColors = DEFAULT_PRIORITY_COLORS,
   completedTaskBehavior,
+  taskTitleLines = 0,
+  taskNoteLines = 1,
+  spellcheckEnabled = true,
   onChangeListDensity,
   onToggleShowMenuCounts,
   onChangeDefaultStartupView,
@@ -59,6 +70,9 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
   onChangePriorityColor,
   onResetPriorityColors,
   onChangeCompletedTaskBehavior,
+  onChangeTaskTitleLines,
+  onChangeTaskNoteLines,
+  onToggleSpellcheckEnabled,
   onResetWorkspace,
 }: GeneralSettingsTabProps) {
   const { t, getCategoryColorDisplayName } = useI18n();
@@ -181,6 +195,88 @@ export const GeneralSettingsTab = React.memo(function GeneralSettingsTab({
             onChange={onToggleShowMenuCounts}
             label={t.showMenuCountsTitle}
             testId="appearance-show-menu-counts-toggle"
+          />
+        </div>
+      </section>
+
+      {/* Card 1.5: Task Text, Note Preview Lines & Spell Check */}
+      <section
+        aria-label={t.generalTextDisplayTitle}
+        data-setting-id="general-text-display"
+        data-testid="general-text-display-card"
+        className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] divide-y divide-[var(--app-border)]"
+      >
+        <div className="p-4 sm:p-5 space-y-4">
+          <div className="flex items-center gap-2">
+            <AlignLeft className="h-4 w-4 text-[var(--app-accent-text)] shrink-0" />
+            <h3 className="text-sm font-semibold text-[var(--app-text)]">
+              {t.generalTextDisplayTitle}
+            </h3>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 @[460px]:grid-cols-2">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="general-task-title-lines"
+                className="block text-xs font-medium text-[var(--app-text-muted)]"
+              >
+                {t.generalTaskTitleLinesLabel}
+              </label>
+              <SelectField
+                id="general-task-title-lines"
+                data-testid="general-task-title-lines-select"
+                value={String(taskTitleLines)}
+                onChange={(e) =>
+                  onChangeTaskTitleLines?.(Number(e.target.value) as TaskTitleLinesOption)
+                }
+                wrapperClassName="w-full"
+              >
+                <option value="0">{t.generalLinesFull}</option>
+                <option value="1">{t.generalLinesOne}</option>
+                <option value="2">{t.generalLinesCount.replace('{n}', '2')}</option>
+                <option value="3">{t.generalLinesCount.replace('{n}', '3')}</option>
+              </SelectField>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="general-task-note-lines"
+                className="block text-xs font-medium text-[var(--app-text-muted)]"
+              >
+                {t.generalTaskNoteLinesLabel}
+              </label>
+              <SelectField
+                id="general-task-note-lines"
+                data-testid="general-task-note-lines-select"
+                value={String(taskNoteLines)}
+                onChange={(e) =>
+                  onChangeTaskNoteLines?.(Number(e.target.value) as TaskNoteLinesOption)
+                }
+                wrapperClassName="w-full"
+              >
+                <option value="-1">{t.generalLinesHidden}</option>
+                <option value="1">{t.generalLinesOne}</option>
+                <option value="2">{t.generalLinesCount.replace('{n}', '2')}</option>
+                <option value="3">{t.generalLinesCount.replace('{n}', '3')}</option>
+                <option value="0">{t.generalLinesFull}</option>
+              </SelectField>
+            </div>
+          </div>
+        </div>
+
+        <div
+          data-setting-id="general-spellcheck"
+          className="flex items-center justify-between gap-4 p-4 sm:px-5"
+        >
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-[var(--app-text)]">{t.generalSpellcheckTitle}</p>
+            <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">{t.generalSpellcheckDesc}</p>
+          </div>
+          <ToggleSwitch
+            checked={spellcheckEnabled}
+            onChange={(next) => onToggleSpellcheckEnabled?.(next)}
+            label={t.generalSpellcheckTitle}
+            testId="general-spellcheck-toggle"
           />
         </div>
       </section>

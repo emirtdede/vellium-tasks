@@ -4,7 +4,7 @@ use rusqlite::{Connection, params};
 use serde_json::Value;
 
 use crate::error::AppResult;
-use crate::models::{AppSettings, GradientSpec, PriorityColors};
+use crate::models::{AppSettings, GradientSpec, ModeThemeProfile, PriorityColors};
 
 pub const VALID_LANGUAGES: &[&str] = &[
     "tr", "en", "de", "fr", "es", "it", "pt", "pt-BR", "ru", "ja", "ko", "zh-CN", "zh-TW", "ar",
@@ -55,6 +55,16 @@ pub const SETTING_KEYS: &[&str] = &[
     "themeGradient",
     "buttonTextColorMode",
     "customButtonTextColor",
+    "separateLightDarkThemes",
+    "lightThemeProfile",
+    "darkThemeProfile",
+    "uiFontFamily",
+    "uiFontSize",
+    "translucentSidebar",
+    "usePointerCursors",
+    "spellcheckEnabled",
+    "taskTitleLines",
+    "taskNoteLines",
     "appIconId",
     "appIconMode",
     "appIconPresetId",
@@ -151,6 +161,59 @@ pub fn sanitize_priority_colors_value(val: &Value) -> PriorityColors {
             .and_then(normalize_hex_color)
             .unwrap_or(def.low),
     }
+}
+
+pub fn sanitize_mode_theme_profile(val: &Value) -> Option<ModeThemeProfile> {
+    let obj = val.as_object()?;
+    let raw_theme_id = obj
+        .get("themeId")
+        .and_then(|v| v.as_str())
+        .unwrap_or("gradient");
+    let theme_id = match raw_theme_id.trim() {
+        "backdrop-acrylic" | "backdrop-mica" => "palette-black".to_string(),
+        other => normalize_theme_id(other),
+    };
+    let window_backdrop = match obj.get("windowBackdrop").and_then(|v| v.as_str()) {
+        Some("none") => "none",
+        Some("mica") => "mica",
+        _ => "acrylic",
+    }
+    .to_string();
+    let custom_theme_color = obj
+        .get("customThemeColor")
+        .and_then(|v| v.as_str())
+        .and_then(normalize_hex_color)
+        .unwrap_or_else(|| "#1d4ed8".to_string());
+    let theme_gradient = obj
+        .get("themeGradient")
+        .and_then(sanitize_gradient_spec)
+        .unwrap_or_else(|| GradientSpec {
+            from: "#3b82f6".to_string(),
+            to: "#14b8a6".to_string(),
+            stops: Some(vec!["#3b82f6".to_string(), "#14b8a6".to_string()]),
+            angle: Some(135),
+        });
+    let button_text_color_mode = match obj.get("buttonTextColorMode").and_then(|v| v.as_str()) {
+        Some("white") => "white",
+        Some("black") => "black",
+        Some("custom") => "custom",
+        _ => "auto",
+    }
+    .to_string();
+    let custom_button_text_color = obj
+        .get("customButtonTextColor")
+        .and_then(|v| v.as_str())
+        .and_then(normalize_hex_color)
+        .unwrap_or_else(|| "#000000".to_string());
+
+    Some(ModeThemeProfile {
+        theme_id,
+        window_backdrop,
+        custom_theme_color,
+        theme_gradient,
+        button_text_color_mode,
+        custom_button_text_color,
+    })
 }
 
 pub fn sanitize_gradient_spec(val: &Value) -> Option<GradientSpec> {
@@ -465,6 +528,54 @@ pub fn read_settings_from_db(conn: &Connection) -> AppResult<AppSettings> {
         settings.custom_button_text_color = Some(hex);
     }
 
+    if let Some(raw) = map.get("separateLightDarkThemes") {
+        settings.separate_light_dark_themes = Some(raw == "1" || raw == "true");
+    }
+    if let Some(raw) = map.get("lightThemeProfile")
+        && let Ok(parsed) = serde_json::from_str::<Value>(raw)
+    {
+        settings.light_theme_profile = sanitize_mode_theme_profile(&parsed);
+    }
+    if let Some(raw) = map.get("darkThemeProfile")
+        && let Ok(parsed) = serde_json::from_str::<Value>(raw)
+    {
+        settings.dark_theme_profile = sanitize_mode_theme_profile(&parsed);
+    }
+    if let Some(v) = map.get("uiFontFamily")
+        && matches!(
+            v.as_str(),
+            "default" | "system" | "segoe" | "serif" | "mono"
+        )
+    {
+        settings.ui_font_family = Some(v.clone());
+    }
+    if let Some(raw) = map.get("uiFontSize")
+        && let Ok(n) = raw.parse::<i32>()
+    {
+        settings.ui_font_size = Some(n.clamp(12, 18));
+    }
+    if let Some(raw) = map.get("translucentSidebar") {
+        settings.translucent_sidebar = Some(raw == "1" || raw == "true");
+    }
+    if let Some(raw) = map.get("usePointerCursors") {
+        settings.use_pointer_cursors = Some(raw == "1" || raw == "true");
+    }
+    if let Some(raw) = map.get("spellcheckEnabled") {
+        settings.spellcheck_enabled = Some(raw == "1" || raw == "true");
+    }
+    if let Some(raw) = map.get("taskTitleLines")
+        && let Ok(n) = raw.parse::<i32>()
+        && matches!(n, 0..=3)
+    {
+        settings.task_title_lines = Some(n);
+    }
+    if let Some(raw) = map.get("taskNoteLines")
+        && let Ok(n) = raw.parse::<i32>()
+        && matches!(n, -1..=3)
+    {
+        settings.task_note_lines = Some(n);
+    }
+
     if let Some(mode) = map.get("appIconMode")
         && matches!(
             mode.as_str(),
@@ -768,6 +879,43 @@ pub fn apply_settings_patch_to_db(conn: &Connection, patch: &Value) -> AppResult
         stmt.execute(params!["customButtonTextColor", hex])?;
     }
 
+    if let Some(profile_val) = obj.get("lightThemeProfile")
+        && let Some(profile) = sanitize_mode_theme_profile(profile_val)
+    {
+        let json = serde_json::to_string(&profile).unwrap_or_default();
+        stmt.execute(params!["lightThemeProfile", json])?;
+    }
+
+    if let Some(profile_val) = obj.get("darkThemeProfile")
+        && let Some(profile) = sanitize_mode_theme_profile(profile_val)
+    {
+        let json = serde_json::to_string(&profile).unwrap_or_default();
+        stmt.execute(params!["darkThemeProfile", json])?;
+    }
+
+    if let Some(font) = obj.get("uiFontFamily").and_then(|v| v.as_str())
+        && matches!(font, "default" | "system" | "segoe" | "serif" | "mono")
+    {
+        stmt.execute(params!["uiFontFamily", font])?;
+    }
+
+    if let Some(size) = obj.get("uiFontSize").and_then(|v| v.as_i64()) {
+        let clamped = size.clamp(12, 18);
+        stmt.execute(params!["uiFontSize", clamped.to_string()])?;
+    }
+
+    if let Some(lines) = obj.get("taskTitleLines").and_then(|v| v.as_i64())
+        && matches!(lines, 0..=3)
+    {
+        stmt.execute(params!["taskTitleLines", lines.to_string()])?;
+    }
+
+    if let Some(lines) = obj.get("taskNoteLines").and_then(|v| v.as_i64())
+        && matches!(lines, -1..=3)
+    {
+        stmt.execute(params!["taskNoteLines", lines.to_string()])?;
+    }
+
     if let Some(mode) = obj.get("appIconMode").and_then(|v| v.as_str())
         && matches!(mode, "match-theme" | "preset" | "gradient" | "custom")
     {
@@ -821,6 +969,10 @@ pub fn apply_settings_patch_to_db(conn: &Connection, patch: &Value) -> AppResult
         "quietHoursEnabled",
         "notificationSoundEnabled",
         "dailyDigestEnabled",
+        "separateLightDarkThemes",
+        "translucentSidebar",
+        "usePointerCursors",
+        "spellcheckEnabled",
     ];
     for field in bool_fields {
         if let Some(flag) = obj.get(field).and_then(|v| v.as_bool()) {

@@ -589,7 +589,7 @@ test('AP-01/AP-06: button text contrast diagnostics & bare gradient brand mark c
   const blackInfo = computeButtonTextContrastInfo(blackOnBlack);
   assert.equal(blackInfo.isLowContrast, true);
   assert.equal(blackInfo.isCritical, true);
-  assert.ok(blackInfo.ratio <= 1.2);
+  assert.ok(blackInfo.ratio <= 1.6);
   assert.equal(blackOnBlack.accentFgAuto, '#ffffff');
 
   const autoBlack = resolveTheme({

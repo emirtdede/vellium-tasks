@@ -98,7 +98,6 @@ export function TodoSubtaskList({
                 ref={editInputRef}
                 type="text"
                 value={editingSubtaskTitle}
-                maxLength={200}
                 aria-label={sub.title}
                 onChange={(e) => onChangeEditSubtaskTitle(e.target.value)}
                 onBlur={() => onCommitEditSubtask(sub)}
@@ -145,7 +144,6 @@ export function TodoSubtaskList({
           value={newSubtaskTitle}
           onChange={(e) => onChangeNewSubtaskTitle(e.target.value)}
           disabled={isAddingSubtask}
-          maxLength={200}
           aria-label={t.addSubtaskPlaceholder}
           placeholder={t.addSubtaskPlaceholder}
           className="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-3 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--border-strong)] focus:outline-none disabled:opacity-60"

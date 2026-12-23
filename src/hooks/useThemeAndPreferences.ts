@@ -12,6 +12,7 @@ import {
   applyAppIconToDocument,
   applyPriorityColorsToDocument,
   applyThemeToDocument,
+  applyUiStylePreferencesToDocument,
   resolveAppIcon,
   resolveTheme,
   setDocumentBackdropApplied,
@@ -46,6 +47,7 @@ export function useThemeAndPreferences() {
     let prevDesktopIconKey = '';
     let prevPriorityColorsKey = '';
     let prevA11yKey = '';
+    let prevUiStyleKey = '';
     let prevCloseBehavior = '';
     let systemMql: MediaQueryList | null = null;
 
@@ -177,6 +179,17 @@ export function useThemeAndPreferences() {
         });
       }
 
+      const uiStyleKey = `${s.uiFontFamily}|${s.uiFontSize}|${s.translucentSidebar ? '1' : '0'}|${s.usePointerCursors ? '1' : '0'}`;
+      if (uiStyleKey !== prevUiStyleKey) {
+        prevUiStyleKey = uiStyleKey;
+        applyUiStylePreferencesToDocument({
+          uiFontFamily: s.uiFontFamily,
+          uiFontSize: s.uiFontSize,
+          translucentSidebar: s.translucentSidebar,
+          usePointerCursors: s.usePointerCursors,
+        });
+      }
+
       if (s.hydrated && s.closeBehavior !== prevCloseBehavior) {
         prevCloseBehavior = s.closeBehavior;
         void window.agendameaWindow?.setCloseBehavior?.(s.closeBehavior)?.catch(() => {
@@ -187,6 +200,7 @@ export function useThemeAndPreferences() {
 
     const onSystemColorSchemeChange = () => {
       if (preferencesStore.getState().themeMode === 'system') {
+        preferencesStore.applySystemModeProfileIfSeparate();
         applyIconAndTheme(true);
       }
     };

@@ -1,6 +1,7 @@
 import { Check, Copy, Pencil, Pin, Star, Trash2, X } from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18nContext';
+import { usePreferencesSelector } from '../store/preferencesStore';
 import type { Category, Subtask, Todo, TodoPatch } from '../types';
 import { getCachedDateTimeFormatter } from '../utils/intlCache';
 import { addDaysToDateString, sanitizeTags } from '../utils/todoLogic';
@@ -58,6 +59,7 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
   onDeleteSubtask,
 }: TodoDetailPanelProps) {
   const { t, meta } = useI18n();
+  const spellcheckEnabled = usePreferencesSelector((s) => s.spellcheckEnabled, Object.is);
   const [title, setTitle] = useState(todo.title);
   const [notes, setNotes] = useState(todo.notes);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
@@ -417,12 +419,11 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
                 flushChangesFor(todo.id, title, notes);
               }
             }}
-            maxLength={300}
-            spellCheck
+            spellCheck={spellcheckEnabled}
             lang={meta.intlLocale}
             aria-label={t.taskTitlePlaceholder}
             placeholder={t.taskTitlePlaceholder}
-            className={`block w-full resize-none overflow-hidden bg-transparent font-display text-lg font-semibold leading-snug text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none break-words ${
+            className={`block w-full resize-none overflow-hidden bg-transparent font-display text-lg font-semibold leading-snug text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none break-words [overflow-wrap:anywhere] ${
               todo.completed ? 'line-through text-[var(--text-muted)]' : ''
             }`}
           />
@@ -437,8 +438,7 @@ export const TodoDetailPanel = React.memo(function TodoDetailPanel({
             }}
             onBlur={() => flushChangesFor(todo.id, title, notes)}
             rows={3}
-            maxLength={10000}
-            spellCheck
+            spellCheck={spellcheckEnabled}
             lang={meta.intlLocale}
             aria-label={t.notesPlaceholder}
             placeholder={t.notesPlaceholder}

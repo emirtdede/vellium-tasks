@@ -913,6 +913,30 @@ export interface UiDictionary {
   priorityColorsDesc: string;
   nlpDismissChip: string;
   nlpImportantChip: string;
+  colorMonochrome: string;
+  notificationsMarkAllRead: string;
+  notificationsMarkRead: string;
+  notificationsMarkUnread: string;
+  appearanceSeparateModesTitle: string;
+  appearanceSeparateModesDesc: string;
+  appearanceFontDefault: string;
+  appearanceFontSegoe: string;
+  appearanceFontSerif: string;
+  appearanceFontSizeTitle: string;
+  appearanceFontSizeDesc: string;
+  appearanceTranslucentSidebarTitle: string;
+  appearanceTranslucentSidebarDesc: string;
+  appearancePointerCursorsTitle: string;
+  appearancePointerCursorsDesc: string;
+  generalTextDisplayTitle: string;
+  generalTaskTitleLinesLabel: string;
+  generalTaskNoteLinesLabel: string;
+  generalLinesFull: string;
+  generalLinesHidden: string;
+  generalLinesOne: string;
+  generalLinesCount: string;
+  generalSpellcheckTitle: string;
+  generalSpellcheckDesc: string;
 }
 
 export type LegalDocId = 'privacy' | 'terms' | 'gdpr' | 'opensource' | 'accessibility';

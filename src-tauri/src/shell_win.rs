@@ -1,6 +1,6 @@
 use std::path::Path;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use tauri::{AppHandle, Emitter, Manager};
@@ -384,10 +384,294 @@ pub fn configure_webview2_desktop_ux(win: &tauri::WebviewWindow) {
     }
 }
 
-/// Applies official Windows 11 DWM backdrop materials (`DWMWA_SYSTEMBACKDROP_TYPE`: Acrylic / Mica)
-/// using exclusively MSIX/WACK-approved `dwmapi.dll` APIs and toggles WebView2 alpha transparency
-/// dynamically at runtime. Safely falls back to an opaque theme on Windows 10 or when OS
-/// transparency effects are disabled.
+#[cfg(windows)]
+static MAIN_UI_THREAD_ID: AtomicU32 = AtomicU32::new(0);
+
+/// Records the Win32 main UI thread ID during Tauri setup so WinRT Composition
+/// (`DispatcherQueueController`, `Compositor`, `DesktopWindowTarget`) always runs on the STA UI thread.
+pub fn record_main_ui_thread_id() {
+    #[cfg(windows)]
+    {
+        use windows::Win32::System::Threading::GetCurrentThreadId;
+        MAIN_UI_THREAD_ID.store(unsafe { GetCurrentThreadId() }, Ordering::SeqCst);
+    }
+}
+
+#[cfg(windows)]
+fn is_on_main_ui_thread() -> bool {
+    use windows::Win32::System::Threading::GetCurrentThreadId;
+    let recorded = MAIN_UI_THREAD_ID.load(Ordering::SeqCst);
+    recorded == 0 || recorded == unsafe { GetCurrentThreadId() }
+}
+
+#[cfg(windows)]
+pub fn windows_build_number() -> u32 {
+    static BUILD: OnceLock<u32> = OnceLock::new();
+    *BUILD.get_or_init(|| {
+        use windows::Win32::System::Registry::{
+            HKEY, HKEY_LOCAL_MACHINE, KEY_READ, REG_SZ, RegCloseKey, RegOpenKeyExW,
+            RegQueryValueExW,
+        };
+        use windows::core::w;
+
+        let mut hkey = HKEY::default();
+        let open_res = unsafe {
+            RegOpenKeyExW(
+                HKEY_LOCAL_MACHINE,
+                w!("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion"),
+                Some(0),
+                KEY_READ,
+                &mut hkey,
+            )
+        };
+        if open_res.is_err() {
+            return 0;
+        }
+        let mut buf = [0u16; 64];
+        let mut byte_len = (buf.len() * 2) as u32;
+        let mut reg_type = REG_SZ;
+        let ok = unsafe {
+            RegQueryValueExW(
+                hkey,
+                w!("CurrentBuildNumber"),
+                None,
+                Some(&mut reg_type),
+                Some(buf.as_mut_ptr() as *mut u8),
+                Some(&mut byte_len),
+            )
+        };
+        let _ = unsafe { RegCloseKey(hkey) };
+        if ok.is_ok() && byte_len >= 2 {
+            let count = (byte_len as usize / 2).min(buf.len());
+            let trimmed: Vec<u16> = buf[..count]
+                .iter()
+                .take_while(|&&c| c != 0)
+                .copied()
+                .collect();
+            String::from_utf16_lossy(&trimmed)
+                .trim()
+                .parse::<u32>()
+                .unwrap_or(0)
+        } else {
+            0
+        }
+    })
+}
+
+#[cfg(windows)]
+pub fn is_windows_11() -> bool {
+    windows_build_number() >= 22000
+}
+
+#[cfg(windows)]
+struct PixelPerchGlassHost {
+    hwnd: isize,
+    compositor: windows::UI::Composition::Compositor,
+    target: windows::UI::Composition::Desktop::DesktopWindowTarget,
+    tint_visual: windows::UI::Composition::SpriteVisual,
+}
+
+#[cfg(windows)]
+thread_local! {
+    static WINRT_DISPATCHER_QUEUE: std::cell::RefCell<Option<windows::System::DispatcherQueueController>> =
+        const { std::cell::RefCell::new(None) };
+    static PIXELPERCH_GLASS_HOST: std::cell::RefCell<Option<PixelPerchGlassHost>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Ensures the current STA UI thread has a WinRT `DispatcherQueue` for `Windows.UI.Composition`.
+#[cfg(windows)]
+fn ensure_winrt_dispatcher_queue() -> bool {
+    use windows::System::DispatcherQueue;
+    use windows::Win32::System::WinRT::{
+        CreateDispatcherQueueController, DQTAT_COM_STA, DQTYPE_THREAD_CURRENT,
+        DispatcherQueueOptions,
+    };
+
+    if DispatcherQueue::GetForCurrentThread().is_ok() {
+        return true;
+    }
+
+    WINRT_DISPATCHER_QUEUE.with(|slot| {
+        if slot.borrow().is_some() {
+            return true;
+        }
+        let opts = DispatcherQueueOptions {
+            dwSize: std::mem::size_of::<DispatcherQueueOptions>() as u32,
+            threadType: DQTYPE_THREAD_CURRENT,
+            apartmentType: DQTAT_COM_STA,
+        };
+        match unsafe { CreateDispatcherQueueController(opts) } {
+            Ok(controller) => {
+                *slot.borrow_mut() = Some(controller);
+                true
+            }
+            Err(_) => DispatcherQueue::GetForCurrentThread().is_ok(),
+        }
+    })
+}
+
+/// Exact PixelPerch glass tint colors (`Rgba(0x1C, 0x1C, 0x1E, 0x80)` dark, `Rgba(0xF2, 0xF2, 0xF7, 0xB3)` light).
+#[cfg(windows)]
+fn pixelperch_glass_tint(effective_dark: bool) -> windows::UI::Color {
+    if effective_dark {
+        windows::UI::Color {
+            A: 0x80,
+            R: 0x1C,
+            G: 0x1C,
+            B: 0x1E,
+        }
+    } else {
+        windows::UI::Color {
+            A: 0xB3,
+            R: 0xF2,
+            G: 0xF2,
+            B: 0xF7,
+        }
+    }
+}
+
+/// Attaches (or updates in-place) PixelPerch's exact Windows 11 `HostBackdropBrush` + tint
+/// `Windows.UI.Composition` visual tree strictly beneath WebView2 (`isTopmost = false`).
+#[cfg(windows)]
+fn apply_pixelperch_glass_on_ui_thread(
+    hwnd: windows::Win32::Foundation::HWND,
+    effective_dark: bool,
+) -> bool {
+    use windows::UI::Composition::{CompositionBrush, Compositor};
+    use windows::Win32::Graphics::Dwm::{
+        DWM_SYSTEMBACKDROP_TYPE, DWMSBT_NONE, DWMWA_SYSTEMBACKDROP_TYPE,
+        DWMWA_USE_HOSTBACKDROPBRUSH, DwmExtendFrameIntoClientArea, DwmSetWindowAttribute,
+    };
+    use windows::Win32::System::WinRT::Composition::ICompositorDesktopInterop;
+    use windows::Win32::UI::Controls::MARGINS;
+    use windows::core::{BOOL, Interface};
+    use windows_numerics::Vector2;
+
+    if !is_windows_11() || !ensure_winrt_dispatcher_queue() {
+        return false;
+    }
+
+    unsafe {
+        let none_sbt: DWM_SYSTEMBACKDROP_TYPE = DWMSBT_NONE;
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_SYSTEMBACKDROP_TYPE,
+            (&none_sbt as *const DWM_SYSTEMBACKDROP_TYPE).cast(),
+            std::mem::size_of::<DWM_SYSTEMBACKDROP_TYPE>() as u32,
+        );
+        // Desktop windows must opt in before the compositor's HostBackdropBrush shows live blur.
+        let on = BOOL(1);
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_USE_HOSTBACKDROPBRUSH,
+            (&on as *const BOOL).cast(),
+            std::mem::size_of::<BOOL>() as u32,
+        );
+        let full_glass = MARGINS {
+            cxLeftWidth: -1,
+            cxRightWidth: -1,
+            cyTopHeight: -1,
+            cyBottomHeight: -1,
+        };
+        let _ = DwmExtendFrameIntoClientArea(hwnd, &full_glass);
+    }
+
+    let tint_color = pixelperch_glass_tint(effective_dark);
+    let raw_id = hwnd.0 as isize;
+
+    PIXELPERCH_GLASS_HOST.with(|slot| {
+        if let Some(ref host) = *slot.borrow()
+            && host.hwnd == raw_id
+            && let Ok(brush) = host.compositor.CreateColorBrushWithColor(tint_color)
+            && let Ok(comp_brush) = brush.cast::<CompositionBrush>()
+            && host.tint_visual.SetBrush(&comp_brush).is_ok()
+        {
+            return true;
+        }
+
+        // Clear any stale host bound to a previous HWND before building a fresh visual tree.
+        if let Some(old) = slot.borrow_mut().take() {
+            let _ = old
+                .target
+                .SetRoot(None::<&windows::UI::Composition::Visual>);
+        }
+
+        let built = (|| -> windows::core::Result<PixelPerchGlassHost> {
+            let compositor = Compositor::new()?;
+            let interop: ICompositorDesktopInterop = compositor.cast()?;
+            // `false` places the composition target strictly beneath child HWNDs (WebView2).
+            let target = unsafe { interop.CreateDesktopWindowTarget(hwnd, false)? };
+
+            let root = compositor.CreateContainerVisual()?;
+            let full = Vector2 { X: 1.0, Y: 1.0 };
+            root.SetRelativeSizeAdjustment(full)?;
+            target.SetRoot(&root)?;
+
+            let backdrop_visual = compositor.CreateSpriteVisual()?;
+            backdrop_visual.SetRelativeSizeAdjustment(full)?;
+            let host_brush: CompositionBrush = compositor.CreateHostBackdropBrush()?.cast()?;
+            backdrop_visual.SetBrush(&host_brush)?;
+
+            let tint_visual = compositor.CreateSpriteVisual()?;
+            tint_visual.SetRelativeSizeAdjustment(full)?;
+            let tint_brush: CompositionBrush =
+                compositor.CreateColorBrushWithColor(tint_color)?.cast()?;
+            tint_visual.SetBrush(&tint_brush)?;
+
+            let kids = root.Children()?;
+            kids.InsertAtTop(&backdrop_visual)?;
+            kids.InsertAtTop(&tint_visual)?;
+
+            Ok(PixelPerchGlassHost {
+                hwnd: raw_id,
+                compositor,
+                target,
+                tint_visual,
+            })
+        })();
+
+        match built {
+            Ok(host) => {
+                *slot.borrow_mut() = Some(host);
+                true
+            }
+            Err(_) => false,
+        }
+    })
+}
+
+/// Detaches any active PixelPerch `DesktopWindowTarget` cleanly when switching to Mica/Opaque
+/// or before destroying the window during tray sleep.
+#[cfg(windows)]
+fn detach_pixelperch_glass_on_ui_thread(hwnd: Option<windows::Win32::Foundation::HWND>) {
+    use windows::Win32::Graphics::Dwm::{DWMWA_USE_HOSTBACKDROPBRUSH, DwmSetWindowAttribute};
+    use windows::core::BOOL;
+
+    PIXELPERCH_GLASS_HOST.with(|slot| {
+        if let Some(old) = slot.borrow_mut().take() {
+            let _ = old
+                .target
+                .SetRoot(None::<&windows::UI::Composition::Visual>);
+        }
+    });
+
+    if let Some(h) = hwnd {
+        unsafe {
+            let off = BOOL(0);
+            let _ = DwmSetWindowAttribute(
+                h,
+                DWMWA_USE_HOSTBACKDROPBRUSH,
+                (&off as *const BOOL).cast(),
+                std::mem::size_of::<BOOL>() as u32,
+            );
+        }
+    }
+}
+
+/// Applies PixelPerch-grade Windows 11 glass (`Windows.UI.Composition` `HostBackdropBrush` + tint)
+/// for `"acrylic"`, native Windows 11 Mica (`DWMSBT_MAINWINDOW`) for `"mica"`, or clean opaque
+/// framing for `"none"`, dynamically toggling WebView2 alpha transparency at runtime.
 pub fn apply_window_backdrop(
     win: &tauri::WebviewWindow,
     backdrop: &str,
@@ -396,95 +680,27 @@ pub fn apply_window_backdrop(
 ) -> bool {
     #[cfg(windows)]
     {
-        use windows::Win32::Foundation::HWND;
-        use windows::Win32::Graphics::Dwm::{
-            DWM_SYSTEMBACKDROP_TYPE, DWM_WINDOW_CORNER_PREFERENCE, DWMSBT_MAINWINDOW, DWMSBT_NONE,
-            DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_USE_IMMERSIVE_DARK_MODE,
-            DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DONOTROUND, DWMWCP_ROUND,
-            DwmExtendFrameIntoClientArea, DwmSetWindowAttribute,
-        };
-        use windows::Win32::UI::Controls::MARGINS;
-
-        let is_max = win.is_maximized().unwrap_or(false) || win.is_fullscreen().unwrap_or(false);
-        install_frameless_window_subclass(win);
-
-        let Ok(raw_hwnd) = win.hwnd() else {
-            return false;
-        };
-        let hwnd = HWND(raw_hwnd.0);
-
-        let dark_flag: u32 = u32::from(effective_dark);
-        let corner_pref: DWM_WINDOW_CORNER_PREFERENCE = if is_max {
-            DWMWCP_DONOTROUND
-        } else {
-            DWMWCP_ROUND
-        };
-
-        unsafe {
-            let _ = DwmSetWindowAttribute(
-                hwnd,
-                DWMWA_USE_IMMERSIVE_DARK_MODE,
-                (&dark_flag as *const u32).cast(),
-                std::mem::size_of::<u32>() as u32,
-            );
-            let _ = DwmSetWindowAttribute(
-                hwnd,
-                DWMWA_WINDOW_CORNER_PREFERENCE,
-                (&corner_pref as *const DWM_WINDOW_CORNER_PREFERENCE).cast(),
-                std::mem::size_of::<DWM_WINDOW_CORNER_PREFERENCE>() as u32,
-            );
-        }
-
-        let target_kind: Option<DWM_SYSTEMBACKDROP_TYPE> = match backdrop {
-            "acrylic" if is_windows_transparency_enabled() => Some(DWMSBT_TRANSIENTWINDOW),
-            "mica" if is_windows_transparency_enabled() => Some(DWMSBT_MAINWINDOW),
-            _ => None,
-        };
-
-        if let Some(sbt) = target_kind {
-            let applied = unsafe {
-                DwmSetWindowAttribute(
-                    hwnd,
-                    DWMWA_SYSTEMBACKDROP_TYPE,
-                    (&sbt as *const DWM_SYSTEMBACKDROP_TYPE).cast(),
-                    std::mem::size_of::<DWM_SYSTEMBACKDROP_TYPE>() as u32,
-                )
+        if !is_on_main_ui_thread() {
+            let win_clone = win.clone();
+            let backdrop_owned = backdrop.to_string();
+            let (tx, rx) = std::sync::mpsc::sync_channel::<bool>(1);
+            if win
+                .run_on_main_thread(move || {
+                    let ok = apply_window_backdrop_on_ui_thread(
+                        &win_clone,
+                        &backdrop_owned,
+                        effective_dark,
+                        fallback_bg,
+                    );
+                    let _ = tx.send(ok);
+                })
                 .is_ok()
-            };
-            if applied {
-                let full_glass = MARGINS {
-                    cxLeftWidth: -1,
-                    cxRightWidth: -1,
-                    cyTopHeight: -1,
-                    cyBottomHeight: -1,
-                };
-                unsafe {
-                    let _ = DwmExtendFrameIntoClientArea(hwnd, &full_glass);
-                }
-                let _ = win.set_background_color(Some(tauri::window::Color(0, 0, 0, 0)));
-                return true;
+            {
+                return rx.recv().unwrap_or(false);
             }
+            return false;
         }
-
-        // Clear backdrop cleanly and restore opaque WebView2 background + native drop shadow
-        unsafe {
-            let none_sbt: DWM_SYSTEMBACKDROP_TYPE = DWMSBT_NONE;
-            let _ = DwmSetWindowAttribute(
-                hwnd,
-                DWMWA_SYSTEMBACKDROP_TYPE,
-                (&none_sbt as *const DWM_SYSTEMBACKDROP_TYPE).cast(),
-                std::mem::size_of::<DWM_SYSTEMBACKDROP_TYPE>() as u32,
-            );
-            let shadow_inset = MARGINS {
-                cxLeftWidth: 0,
-                cxRightWidth: 0,
-                cyTopHeight: 1,
-                cyBottomHeight: 0,
-            };
-            let _ = DwmExtendFrameIntoClientArea(hwnd, &shadow_inset);
-        }
-        let _ = win.set_background_color(Some(fallback_bg));
-        false
+        apply_window_backdrop_on_ui_thread(win, backdrop, effective_dark, fallback_bg)
     }
 
     #[cfg(not(windows))]
@@ -492,6 +708,135 @@ pub fn apply_window_backdrop(
         let _ = (win, backdrop, effective_dark, fallback_bg);
         false
     }
+}
+
+#[cfg(windows)]
+fn apply_window_backdrop_on_ui_thread(
+    win: &tauri::WebviewWindow,
+    backdrop: &str,
+    effective_dark: bool,
+    fallback_bg: tauri::window::Color,
+) -> bool {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::Graphics::Dwm::{
+        DWM_SYSTEMBACKDROP_TYPE, DWM_WINDOW_CORNER_PREFERENCE, DWMSBT_MAINWINDOW, DWMSBT_NONE,
+        DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_USE_IMMERSIVE_DARK_MODE,
+        DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DONOTROUND, DWMWCP_ROUND,
+        DwmExtendFrameIntoClientArea, DwmSetWindowAttribute,
+    };
+    use windows::Win32::UI::Controls::MARGINS;
+
+    let is_max = win.is_maximized().unwrap_or(false) || win.is_fullscreen().unwrap_or(false);
+    install_frameless_window_subclass(win);
+
+    let Ok(raw_hwnd) = win.hwnd() else {
+        return false;
+    };
+    let hwnd = HWND(raw_hwnd.0);
+
+    let dark_flag: u32 = u32::from(effective_dark);
+    let corner_pref: DWM_WINDOW_CORNER_PREFERENCE = if is_max {
+        DWMWCP_DONOTROUND
+    } else {
+        DWMWCP_ROUND
+    };
+
+    unsafe {
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_USE_IMMERSIVE_DARK_MODE,
+            (&dark_flag as *const u32).cast(),
+            std::mem::size_of::<u32>() as u32,
+        );
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_WINDOW_CORNER_PREFERENCE,
+            (&corner_pref as *const DWM_WINDOW_CORNER_PREFERENCE).cast(),
+            std::mem::size_of::<DWM_WINDOW_CORNER_PREFERENCE>() as u32,
+        );
+    }
+
+    let transparency_ok = is_windows_transparency_enabled();
+
+    // 1. Glass ("acrylic"): PixelPerch's exact Windows 11 Composition HostBackdropBrush + tint.
+    //    Falls back cleanly to DWM DWMSBT_TRANSIENTWINDOW if Composition initialization fails.
+    if backdrop == "acrylic" && transparency_ok {
+        if apply_pixelperch_glass_on_ui_thread(hwnd, effective_dark) {
+            let _ = win.set_background_color(Some(tauri::window::Color(0, 0, 0, 0)));
+            return true;
+        }
+        let sbt: DWM_SYSTEMBACKDROP_TYPE = DWMSBT_TRANSIENTWINDOW;
+        let fallback_ok = unsafe {
+            DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_SYSTEMBACKDROP_TYPE,
+                (&sbt as *const DWM_SYSTEMBACKDROP_TYPE).cast(),
+                std::mem::size_of::<DWM_SYSTEMBACKDROP_TYPE>() as u32,
+            )
+            .is_ok()
+        };
+        if fallback_ok {
+            let full_glass = MARGINS {
+                cxLeftWidth: -1,
+                cxRightWidth: -1,
+                cyTopHeight: -1,
+                cyBottomHeight: -1,
+            };
+            unsafe {
+                let _ = DwmExtendFrameIntoClientArea(hwnd, &full_glass);
+            }
+            let _ = win.set_background_color(Some(tauri::window::Color(0, 0, 0, 0)));
+            return true;
+        }
+    }
+
+    // 2. Mica ("mica"): native Windows 11 DWMSBT_MAINWINDOW (PixelPerch Settings style).
+    detach_pixelperch_glass_on_ui_thread(Some(hwnd));
+    if backdrop == "mica" && transparency_ok && is_windows_11() {
+        let sbt: DWM_SYSTEMBACKDROP_TYPE = DWMSBT_MAINWINDOW;
+        let applied = unsafe {
+            DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_SYSTEMBACKDROP_TYPE,
+                (&sbt as *const DWM_SYSTEMBACKDROP_TYPE).cast(),
+                std::mem::size_of::<DWM_SYSTEMBACKDROP_TYPE>() as u32,
+            )
+            .is_ok()
+        };
+        if applied {
+            let full_glass = MARGINS {
+                cxLeftWidth: -1,
+                cxRightWidth: -1,
+                cyTopHeight: -1,
+                cyBottomHeight: -1,
+            };
+            unsafe {
+                let _ = DwmExtendFrameIntoClientArea(hwnd, &full_glass);
+            }
+            let _ = win.set_background_color(Some(tauri::window::Color(0, 0, 0, 0)));
+            return true;
+        }
+    }
+
+    // 3. Opaque ("none") or Windows 10 / Transparency disabled: restore clean opaque surface.
+    unsafe {
+        let none_sbt: DWM_SYSTEMBACKDROP_TYPE = DWMSBT_NONE;
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_SYSTEMBACKDROP_TYPE,
+            (&none_sbt as *const DWM_SYSTEMBACKDROP_TYPE).cast(),
+            std::mem::size_of::<DWM_SYSTEMBACKDROP_TYPE>() as u32,
+        );
+        let shadow_inset = MARGINS {
+            cxLeftWidth: 0,
+            cxRightWidth: 0,
+            cyTopHeight: 1,
+            cyBottomHeight: 0,
+        };
+        let _ = DwmExtendFrameIntoClientArea(hwnd, &shadow_inset);
+    }
+    let _ = win.set_background_color(Some(fallback_bg));
+    false
 }
 
 #[cfg(windows)]
@@ -670,6 +1015,14 @@ pub fn clear_window_taskbar_properties(win: &tauri::WebviewWindow) {
 
         if let Ok(raw_hwnd) = win.hwnd() {
             let hwnd = HWND(raw_hwnd.0);
+            if is_on_main_ui_thread() {
+                detach_pixelperch_glass_on_ui_thread(Some(hwnd));
+            } else {
+                let raw_ptr = raw_hwnd.0 as isize;
+                let _ = win.run_on_main_thread(move || {
+                    detach_pixelperch_glass_on_ui_thread(Some(HWND(raw_ptr as *mut _)));
+                });
+            }
             unsafe {
                 let _ = SendMessageW(
                     hwnd,

@@ -6,9 +6,13 @@ import type {
   EffectiveThemeMode,
   GradientAngle,
   GradientSpec,
+  ModeThemeProfile,
   PriorityColors,
+  TaskNoteLinesOption,
+  TaskTitleLinesOption,
   ThemeId,
   ThemeMode,
+  UiFontFamily,
   WindowBackdropKind,
 } from '../types';
 import { BRAND_EMBLEM_PATHS_512 } from './brandEmblemPaths';
@@ -151,6 +155,11 @@ export const COLOR_THEME_PRESETS: readonly ColorThemePreset[] = [
   { id: 'cream', hex: '#fffdd0', isMonochrome: false, labelTr: 'Krem', labelEn: 'Cream' },
   { id: 'gold', hex: '#d4af37', isMonochrome: false, labelTr: 'Altın', labelEn: 'Gold' },
 ] as const;
+
+/** Theme picker color presets: merges redundant Black + White into a single Monochrome ('black') preset. */
+export const THEME_COLOR_PRESETS: readonly ColorThemePreset[] = COLOR_THEME_PRESETS.filter(
+  (preset) => preset.id !== 'white',
+);
 
 export const GRADIENT_PRESETS: readonly GradientPreset[] = [
   // First 12 Core Gradients
@@ -673,11 +682,11 @@ export function ensureAccessibleAccent(
   const lum = relativeLuminance(norm);
   const neutral = isNeutralHex(norm);
 
-  if (mode === 'dark' && lum < 0.025 && neutral) {
-    return { accent: '#fafafa', accentFg: '#09090b', accentHover: '#ffffff' };
+  if (mode === 'dark' && (lum < 0.025 || lum > 0.9) && neutral) {
+    return { accent: '#d4d4dc', accentFg: '#09090b', accentHover: '#e4e4ec' };
   }
-  if (mode === 'light' && lum > 0.9 && neutral) {
-    return { accent: '#18181b', accentFg: '#ffffff', accentHover: '#09090b' };
+  if (mode === 'light' && (lum > 0.9 || lum < 0.025) && neutral) {
+    return { accent: '#27272c', accentFg: '#ffffff', accentHover: '#18181b' };
   }
 
   let accent = norm;
@@ -781,16 +790,16 @@ export function buildTintedPaletteTheme(
 
   if (mode === 'dark') {
     if (mono) {
-      bg = '#000000';
-      surface = '#0a0a0c';
-      surfaceMuted = '#141417';
-      surfaceHover = '#1c1c21';
-      border = '#27272a';
-      borderStrong = '#3f3f46';
-      accentSoft = '#27272a';
-      text = '#fafafa';
-      textSecondary = '#d4d4d8';
-      textMuted = '#a1a1aa';
+      bg = '#09090b';
+      surface = '#111114';
+      surfaceMuted = '#18181c';
+      surfaceHover = '#202026';
+      border = '#222228';
+      borderStrong = '#32323a';
+      accentSoft = '#1f1f26';
+      text = '#f4f4f6';
+      textSecondary = '#d4d4dc';
+      textMuted = '#9a9aa6';
     } else {
       // Scale dark surface tint slightly down for high-luminance hues (cream, yellow, pastel pink)
       // so surfaceMuted never lifts too bright and textMuted stays >= 4.5:1 across every color.
@@ -817,15 +826,15 @@ export function buildTintedPaletteTheme(
     }
   } else if (mono && options?.id !== 'palette-gray') {
     bg = '#ffffff';
-    surface = '#f8fafc';
-    surfaceMuted = '#f1f5f9';
-    surfaceHover = '#e8edf3';
-    border = '#e4e4e7';
-    borderStrong = '#d4d4d8';
-    accentSoft = '#f4f4f5';
-    text = '#09090b';
-    textSecondary = '#3f3f46';
-    textMuted = '#52525b';
+    surface = '#f7f7f9';
+    surfaceMuted = '#efeff3';
+    surfaceHover = '#e6e6ec';
+    border = '#e4e4e9';
+    borderStrong = '#cfcfd8';
+    accentSoft = '#ededf2';
+    text = '#111115';
+    textSecondary = '#3c3c44';
+    textMuted = '#5e5e68';
   } else {
     // Luminance-adaptive Light Mode surface engine:
     // - Vivid/deep colors produce a refined soft tinted canvas & layered cards (never stark #ffffff)
@@ -1619,4 +1628,96 @@ export function applyAccessibilityToDocument(options: {
   if (options.listDensity) {
     safeSetLocalStorage('agendamea-list-density', options.listDensity);
   }
+}
+
+export function sanitizeUiFontFamily(raw: unknown): UiFontFamily {
+  return raw === 'system' || raw === 'segoe' || raw === 'serif' || raw === 'mono' ? raw : 'default';
+}
+
+export function clampUiFontSize(raw: unknown): number {
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return 14;
+  return Math.max(12, Math.min(18, Math.round(num)));
+}
+
+export function sanitizeTaskTitleLines(raw: unknown): TaskTitleLinesOption {
+  const n = Number(raw);
+  return n === 1 || n === 2 || n === 3 ? n : 0;
+}
+
+export function sanitizeTaskNoteLines(raw: unknown): TaskNoteLinesOption {
+  const n = Number(raw);
+  return n === -1 || n === 0 || n === 1 || n === 2 || n === 3 ? n : 1;
+}
+
+export function sanitizeModeThemeProfile(
+  raw: Partial<ModeThemeProfile> | null | undefined,
+  fallback: ModeThemeProfile,
+): ModeThemeProfile {
+  if (!raw || typeof raw !== 'object') {
+    return {
+      ...fallback,
+      themeGradient: sanitizeGradientSpec(fallback.themeGradient),
+    };
+  }
+  const rawId = raw.themeId ? normalizeThemeId(raw.themeId) : fallback.themeId;
+  const cleanId: ThemeId =
+    rawId === 'backdrop-acrylic' || rawId === 'backdrop-mica' ? 'palette-black' : rawId;
+  return {
+    themeId: cleanId,
+    windowBackdrop:
+      raw.windowBackdrop !== undefined
+        ? sanitizeWindowBackdrop(raw.windowBackdrop)
+        : fallback.windowBackdrop,
+    customThemeColor: normalizeHexColor(raw.customThemeColor ?? '') ?? fallback.customThemeColor,
+    themeGradient: sanitizeGradientSpec(raw.themeGradient ?? fallback.themeGradient),
+    buttonTextColorMode:
+      raw.buttonTextColorMode !== undefined
+        ? sanitizeButtonTextColorMode(raw.buttonTextColorMode)
+        : fallback.buttonTextColorMode,
+    customButtonTextColor:
+      normalizeHexColor(raw.customButtonTextColor ?? '') ?? fallback.customButtonTextColor,
+  };
+}
+
+const UI_FONT_STACKS: Record<Exclude<UiFontFamily, 'default'>, string> = {
+  system:
+    'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Nirmala UI", "Malgun Gothic", "Yu Gothic UI", "Microsoft YaHei UI", sans-serif',
+  segoe:
+    '"Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, "Nirmala UI", "Malgun Gothic", "Yu Gothic UI", "Microsoft YaHei UI", sans-serif',
+  serif: 'Georgia, Cambria, "Times New Roman", Times, serif',
+  mono: '"JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Consolas, monospace',
+};
+
+export function applyUiStylePreferencesToDocument(options: {
+  uiFontFamily: UiFontFamily;
+  uiFontSize: number;
+  translucentSidebar: boolean;
+  usePointerCursors: boolean;
+}): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  const fontFamily = sanitizeUiFontFamily(options.uiFontFamily);
+  const fontSize = clampUiFontSize(options.uiFontSize);
+
+  if (fontFamily === 'default') {
+    root.style.removeProperty('--font-body');
+    root.style.removeProperty('--font-display');
+  } else {
+    const stack = UI_FONT_STACKS[fontFamily];
+    root.style.setProperty('--font-body', stack);
+    root.style.setProperty('--font-display', stack);
+  }
+
+  const rootPx = Math.round((fontSize / 14) * 16 * 100) / 100;
+  root.style.setProperty('--app-root-font-size', `${rootPx}px`);
+  root.dataset.uiFontFamily = fontFamily;
+  root.dataset.uiFontSize = String(fontSize);
+  root.dataset.translucentSidebar = options.translucentSidebar ? 'true' : 'false';
+  root.classList.toggle('no-pointer-cursors', !options.usePointerCursors);
+
+  safeSetLocalStorage('agendamea-ui-font-family', fontFamily);
+  safeSetLocalStorage('agendamea-ui-font-size', String(fontSize));
+  safeSetLocalStorage('agendamea-translucent-sidebar', String(Boolean(options.translucentSidebar)));
+  safeSetLocalStorage('agendamea-use-pointer-cursors', String(Boolean(options.usePointerCursors)));
 }

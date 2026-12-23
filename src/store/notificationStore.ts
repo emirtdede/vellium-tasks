@@ -75,6 +75,8 @@ export interface NotificationStore extends SelectorStore<NotificationStoreState>
   }) => void;
   removeInboxItemsForTodo: (todoId: string, eventType?: NotificationEventType) => void;
   markInboxRead: (id: string) => void;
+  markInboxUnread: (id: string) => void;
+  toggleInboxRead: (id: string) => void;
   markAllInboxRead: () => void;
   clearInbox: () => void;
 }
@@ -323,6 +325,38 @@ export function createNotificationStore(
     }
   };
 
+  const markInboxUnread = (id: string): void => {
+    const prev = base.getState().inbox;
+    let changed = false;
+    const next = prev.map((item) => {
+      if (item.id === id && item.read) {
+        changed = true;
+        return { ...item, read: false };
+      }
+      return item;
+    });
+    if (changed) {
+      base.patchState({ inbox: next });
+      persistInbox(next);
+    }
+  };
+
+  const toggleInboxRead = (id: string): void => {
+    const prev = base.getState().inbox;
+    let changed = false;
+    const next = prev.map((item) => {
+      if (item.id === id) {
+        changed = true;
+        return { ...item, read: !item.read };
+      }
+      return item;
+    });
+    if (changed) {
+      base.patchState({ inbox: next });
+      persistInbox(next);
+    }
+  };
+
   const markAllInboxRead = (): void => {
     const prev = base.getState().inbox;
     if (!prev.some((item) => !item.read)) return;
@@ -353,6 +387,8 @@ export function createNotificationStore(
     pushInboxItem,
     removeInboxItemsForTodo,
     markInboxRead,
+    markInboxUnread,
+    toggleInboxRead,
     markAllInboxRead,
     clearInbox,
   };

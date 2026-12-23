@@ -111,7 +111,11 @@ export const VirtualizedTodoList = React.memo(function VirtualizedTodoList({
   onContextMenu,
 }: VirtualizedTodoListProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const timeFormat = usePreferencesSelector((s) => s.timeFormat, Object.is);
+  const { timeFormat, taskTitleLines, taskNoteLines } = usePreferencesSelector((s) => ({
+    timeFormat: s.timeFormat,
+    taskTitleLines: s.taskTitleLines,
+    taskNoteLines: s.taskNoteLines,
+  }));
   const shouldVirtualize = todos.length >= TODO_VIRTUALIZATION_THRESHOLD;
   const [range, setRange] = useState<{ start: number; end: number }>({
     start: 0,
@@ -295,6 +299,8 @@ export const VirtualizedTodoList = React.memo(function VirtualizedTodoList({
               category={todo.categoryId ? categoryMap.get(todo.categoryId) : undefined}
               todayStr={todayStr}
               timeFormat={timeFormat}
+              taskTitleLines={taskTitleLines}
+              taskNoteLines={taskNoteLines}
               isSelected={selectedTodoId === todo.id}
               isMultiSelected={selectedTodoIds?.has(todo.id) ?? false}
               isCut={cutTodoIds?.has(todo.id) ?? false}
@@ -324,6 +330,8 @@ export const VirtualizedTodoList = React.memo(function VirtualizedTodoList({
             category={todo.categoryId ? categoryMap.get(todo.categoryId) : undefined}
             todayStr={todayStr}
             timeFormat={timeFormat}
+            taskTitleLines={taskTitleLines}
+            taskNoteLines={taskNoteLines}
             isSelected={selectedTodoId === todo.id}
             isMultiSelected={selectedTodoIds?.has(todo.id) ?? false}
             isCut={cutTodoIds?.has(todo.id) ?? false}

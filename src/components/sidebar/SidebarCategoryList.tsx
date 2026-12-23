@@ -157,7 +157,6 @@ export function SidebarCategoryList({
                 }}
                 aria-label={t.categoryNamePlaceholder}
                 placeholder={t.categoryNamePlaceholder}
-                maxLength={60}
                 className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
               />
               <CategoryColorPicker

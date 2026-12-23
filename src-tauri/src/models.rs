@@ -21,6 +21,17 @@ pub struct PriorityColors {
     pub low: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ModeThemeProfile {
+    pub theme_id: String,
+    pub window_backdrop: String,
+    pub custom_theme_color: String,
+    pub theme_gradient: GradientSpec,
+    pub button_text_color_mode: String,
+    pub custom_button_text_color: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Category {
@@ -107,6 +118,26 @@ pub struct AppSettings {
     pub button_text_color_mode: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub custom_button_text_color: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub separate_light_dark_themes: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub light_theme_profile: Option<ModeThemeProfile>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dark_theme_profile: Option<ModeThemeProfile>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ui_font_family: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ui_font_size: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub translucent_sidebar: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub use_pointer_cursors: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spellcheck_enabled: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub task_title_lines: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub task_note_lines: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub app_icon_mode: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

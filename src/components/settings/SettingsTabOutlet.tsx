@@ -89,6 +89,11 @@ const ConnectedAppearanceTab = React.memo(function ConnectedAppearanceTab() {
     themeGradient: s.themeGradient,
     buttonTextColorMode: s.buttonTextColorMode,
     customButtonTextColor: s.customButtonTextColor,
+    separateLightDarkThemes: s.separateLightDarkThemes,
+    uiFontFamily: s.uiFontFamily,
+    uiFontSize: s.uiFontSize,
+    translucentSidebar: s.translucentSidebar,
+    usePointerCursors: s.usePointerCursors,
     appIconMode: s.appIconMode,
     appIconPresetId: s.appIconPresetId,
     customIconColor: s.customIconColor,
@@ -104,6 +109,11 @@ const ConnectedAppearanceTab = React.memo(function ConnectedAppearanceTab() {
       onChangeThemeGradient={preferencesStore.setThemeGradient}
       onChangeButtonTextColorMode={preferencesStore.setButtonTextColorMode}
       onChangeCustomButtonTextColor={preferencesStore.setCustomButtonTextColor}
+      onToggleSeparateLightDarkThemes={preferencesStore.setSeparateLightDarkThemes}
+      onChangeUiFontFamily={preferencesStore.setUiFontFamily}
+      onChangeUiFontSize={preferencesStore.setUiFontSize}
+      onToggleTranslucentSidebar={preferencesStore.setTranslucentSidebar}
+      onToggleUsePointerCursors={preferencesStore.setUsePointerCursors}
       onResetAppearance={preferencesStore.resetAppearance}
     />
   );
@@ -164,6 +174,9 @@ const ConnectedGeneralTab = React.memo(function ConnectedGeneralTab() {
     defaultPriority: s.defaultPriority,
     priorityColors: s.priorityColors,
     completedTaskBehavior: s.completedTaskBehavior,
+    taskTitleLines: s.taskTitleLines,
+    taskNoteLines: s.taskNoteLines,
+    spellcheckEnabled: s.spellcheckEnabled,
   }));
   return (
     <GeneralSettingsTab
@@ -176,6 +189,9 @@ const ConnectedGeneralTab = React.memo(function ConnectedGeneralTab() {
       onChangePriorityColor={preferencesStore.setPriorityColor}
       onResetPriorityColors={preferencesStore.resetPriorityColors}
       onChangeCompletedTaskBehavior={preferencesStore.setCompletedTaskBehavior}
+      onChangeTaskTitleLines={preferencesStore.setTaskTitleLines}
+      onChangeTaskNoteLines={preferencesStore.setTaskNoteLines}
+      onToggleSpellcheckEnabled={preferencesStore.setSpellcheckEnabled}
       onResetWorkspace={preferencesStore.resetWorkspaceDefaults}
     />
   );

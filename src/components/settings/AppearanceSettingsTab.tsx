@@ -5,11 +5,14 @@ import {
   Copy,
   Droplets,
   Layers,
+  Minus,
   Monitor,
   Moon,
   Palette,
+  Plus,
   Square,
   Sun,
+  Type,
 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useI18n } from '../../i18n/I18nContext';
@@ -21,10 +24,10 @@ import type {
   GradientSpec,
   ThemeId,
   ThemeMode,
+  UiFontFamily,
   WindowBackdropKind,
 } from '../../types';
 import {
-  COLOR_THEME_PRESETS,
   computeButtonTextContrastInfo,
   getColorPreset,
   getDocumentBackdropApplied,
@@ -34,9 +37,12 @@ import {
   resolveTheme,
   subscribeDocumentBackdropApplied,
   subscribeDocumentThemeMode,
+  THEME_COLOR_PRESETS,
 } from '../../utils/themes';
 import { BrandMark } from '../BrandMark';
 import { ColorSpectrumPicker } from '../ColorSpectrumPicker';
+import { SelectField } from '../SelectField';
+import { ToggleSwitch } from '../ToggleSwitch';
 import { GradientStudio } from './GradientStudio';
 import { SettingsTabHeader } from './SettingsTabHeader';
 
@@ -49,6 +55,11 @@ interface AppearanceSettingsTabProps {
   themeGradient: GradientSpec;
   buttonTextColorMode?: ButtonTextColorMode;
   customButtonTextColor?: string;
+  separateLightDarkThemes?: boolean;
+  uiFontFamily?: UiFontFamily;
+  uiFontSize?: number;
+  translucentSidebar?: boolean;
+  usePointerCursors?: boolean;
   appIconMode: AppIconMode;
   appIconPresetId: ColorThemePresetId;
   customIconColor: string;
@@ -60,11 +71,16 @@ interface AppearanceSettingsTabProps {
   onChangeThemeGradient: (spec: GradientSpec, activate?: boolean) => void;
   onChangeButtonTextColorMode?: (mode: ButtonTextColorMode) => void;
   onChangeCustomButtonTextColor?: (hex: string) => void;
+  onToggleSeparateLightDarkThemes?: (enabled: boolean) => void;
+  onChangeUiFontFamily?: (font: UiFontFamily) => void;
+  onChangeUiFontSize?: (size: number) => void;
+  onToggleTranslucentSidebar?: (enabled: boolean) => void;
+  onToggleUsePointerCursors?: (enabled: boolean) => void;
   onResetAppearance: () => void;
 }
 
 const ACTIVE_BTN_CLS =
-  'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-text)]';
+  'border-[color-mix(in_srgb,var(--app-accent)_48%,var(--app-border))] bg-[var(--app-accent-soft)] text-[var(--app-text)]';
 const PASSIVE_BTN_CLS =
   'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow';
 const STD_TILE_CLS =
@@ -79,6 +95,11 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
   themeGradient,
   buttonTextColorMode = 'auto',
   customButtonTextColor = '#000000',
+  separateLightDarkThemes = false,
+  uiFontFamily = 'default',
+  uiFontSize = 14,
+  translucentSidebar = true,
+  usePointerCursors = true,
   appIconMode,
   appIconPresetId,
   customIconColor,
@@ -90,6 +111,11 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
   onChangeThemeGradient,
   onChangeButtonTextColorMode,
   onChangeCustomButtonTextColor,
+  onToggleSeparateLightDarkThemes,
+  onChangeUiFontFamily,
+  onChangeUiFontSize,
+  onToggleTranslucentSidebar,
+  onToggleUsePointerCursors,
   onResetAppearance,
 }: AppearanceSettingsTabProps) {
   const { t, getThemeDisplayName } = useI18n();
@@ -321,7 +347,7 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
                     : 'border-transparent bg-transparent text-[var(--app-text-muted)] ag-hover-surface'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <Icon className={`h-3.5 w-3.5 shrink-0 ${id === 'none' ? 'fill-current' : ''}`} />
                 <span>{label}</span>
               </button>
             );
@@ -460,11 +486,12 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
           </div>
         </div>
 
-        {/* 21-Slot Solid Color Grid (20 presets + 21st Custom Color slot) */}
+        {/* 19 Preset Colors (Merged Monochrome + 18 Palette Colors) + 2-Col Custom Color Slot */}
         <div className="grid grid-cols-2 gap-2 @[520px]:grid-cols-3">
-          {COLOR_THEME_PRESETS.map((preset) => {
+          {THEME_COLOR_PRESETS.map((preset) => {
             const tid = `palette-${preset.id}` as ThemeId;
-            const active = themeId === tid;
+            const isMono = preset.id === 'black';
+            const active = themeId === tid || (isMono && themeId === 'palette-white');
             return (
               <button
                 key={preset.id}
@@ -478,19 +505,32 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
                 className={`${STD_TILE_CLS} ${active ? ACTIVE_BTN_CLS : PASSIVE_BTN_CLS}`}
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/20 dark:ring-white/25"
-                    style={{ backgroundColor: preset.hex }}
-                  />
-                  <span className="truncate">{getColorLabel(preset.id)}</span>
+                  {isMono ? (
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-black/25 dark:ring-white/30"
+                    >
+                      <circle cx="8" cy="8" r="8" fill="#ffffff" />
+                      <path d="M13.66 2.34A8 8 0 0 1 2.34 13.66Z" fill="#000000" />
+                    </svg>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/20 dark:ring-white/25"
+                      style={{ backgroundColor: preset.hex }}
+                    />
+                  )}
+                  <span className="truncate">
+                    {isMono ? t.colorMonochrome : getColorLabel(preset.id)}
+                  </span>
                 </span>
                 {active && <Check className="h-3.5 w-3.5 shrink-0 text-[var(--app-accent-text)]" />}
               </button>
             );
           })}
 
-          {/* 21st Slot: Custom Color */}
+          {/* Final 2-col Slot: Custom Color (completes the 3-column grid evenly: 19 + 2 = 21) */}
           <button
             type="button"
             data-testid="theme-custom-btn"
@@ -499,7 +539,7 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
               onChangeThemeId('custom');
               setThemeGradientOpen(false);
             }}
-            className={`${STD_TILE_CLS} ${
+            className={`${STD_TILE_CLS} @[520px]:col-span-2 ${
               isCustomTheme
                 ? ACTIVE_BTN_CLS
                 : 'border-dashed border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)] ag-hover-card-glow'
@@ -758,6 +798,156 @@ export const AppearanceSettingsTab = React.memo(function AppearanceSettingsTab({
               />
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Card 5: Typography & Interface Preferences */}
+      <section
+        aria-label={t.appearanceTypographyTitle}
+        data-setting-id="appearance-typography"
+        data-testid="appearance-typography-card"
+        className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] divide-y divide-[var(--app-border)]"
+      >
+        <div className="flex items-center gap-2 px-4 py-3">
+          <Type className="h-4 w-4 shrink-0 text-[var(--app-accent-text)]" />
+          <h3 className="text-sm font-semibold text-[var(--app-text)]">
+            {t.appearanceTypographyTitle}
+          </h3>
+        </div>
+
+        {/* Separate Light & Dark Mode Profiles */}
+        <div
+          data-setting-id="appearance-separate-modes"
+          className="flex items-center justify-between gap-4 px-4 py-3.5"
+        >
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-[var(--app-text)]">
+              {t.appearanceSeparateModesTitle}
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">
+              {t.appearanceSeparateModesDesc}
+            </p>
+          </div>
+          <ToggleSwitch
+            checked={separateLightDarkThemes}
+            onChange={(next) => onToggleSeparateLightDarkThemes?.(next)}
+            label={t.appearanceSeparateModesTitle}
+            testId="appearance-separate-modes-toggle"
+          />
+        </div>
+
+        {/* UI Font Family */}
+        <div
+          data-setting-id="appearance-font"
+          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"
+        >
+          <div className="min-w-0 flex-1">
+            <label
+              htmlFor="appearance-font-family"
+              className="block text-sm font-medium text-[var(--app-text)]"
+            >
+              {t.appearanceFontLabel}
+            </label>
+          </div>
+          <SelectField
+            id="appearance-font-family"
+            data-testid="appearance-font-select"
+            value={uiFontFamily}
+            onChange={(e) => onChangeUiFontFamily?.(e.target.value as UiFontFamily)}
+            wrapperClassName="w-full @[440px]:w-52"
+          >
+            <option value="default">{t.appearanceFontDefault}</option>
+            <option value="system">{t.appearanceFontSystem}</option>
+            <option value="segoe">{t.appearanceFontSegoe}</option>
+            <option value="serif">{t.appearanceFontSerif}</option>
+            <option value="mono">{t.appearanceFontMono}</option>
+          </SelectField>
+        </div>
+
+        {/* UI Font Size Stepper (12px - 18px) */}
+        <div
+          data-setting-id="appearance-font-size"
+          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-[var(--app-text)]">
+              {t.appearanceFontSizeTitle}
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">
+              {t.appearanceFontSizeDesc}
+            </p>
+          </div>
+          <div className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] p-1">
+            <button
+              type="button"
+              data-testid="appearance-font-size-dec"
+              disabled={uiFontSize <= 12}
+              aria-label={t.accessibilityZoomDecrease}
+              onClick={() => onChangeUiFontSize?.(Math.max(12, uiFontSize - 1))}
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--app-text-muted)] ag-hover-crisp disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <span
+              data-testid="appearance-font-size-value"
+              className="min-w-[46px] text-center font-mono-tabular text-xs font-semibold text-[var(--app-text)]"
+            >
+              {uiFontSize} px
+            </span>
+            <button
+              type="button"
+              data-testid="appearance-font-size-inc"
+              disabled={uiFontSize >= 18}
+              aria-label={t.accessibilityZoomIncrease}
+              onClick={() => onChangeUiFontSize?.(Math.min(18, uiFontSize + 1))}
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--app-text-muted)] ag-hover-crisp disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Translucent Sidebar Toggle (Glass & Mica surfaces) */}
+        <div
+          data-setting-id="appearance-translucent-sidebar"
+          className="flex items-center justify-between gap-4 px-4 py-3.5"
+        >
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-[var(--app-text)]">
+              {t.appearanceTranslucentSidebarTitle}
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">
+              {t.appearanceTranslucentSidebarDesc}
+            </p>
+          </div>
+          <ToggleSwitch
+            checked={translucentSidebar}
+            disabled={highContrast || windowBackdrop === 'none'}
+            onChange={(next) => onToggleTranslucentSidebar?.(next)}
+            label={t.appearanceTranslucentSidebarTitle}
+            testId="appearance-translucent-sidebar-toggle"
+          />
+        </div>
+
+        {/* Use Pointer Cursors Toggle */}
+        <div
+          data-setting-id="appearance-pointer-cursors"
+          className="flex items-center justify-between gap-4 px-4 py-3.5"
+        >
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-[var(--app-text)]">
+              {t.appearancePointerCursorsTitle}
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--app-text-muted)]">
+              {t.appearancePointerCursorsDesc}
+            </p>
+          </div>
+          <ToggleSwitch
+            checked={usePointerCursors}
+            onChange={(next) => onToggleUsePointerCursors?.(next)}
+            label={t.appearancePointerCursorsTitle}
+            testId="appearance-pointer-cursors-toggle"
+          />
         </div>
       </section>
     </div>

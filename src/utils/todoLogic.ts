@@ -20,7 +20,7 @@ const PRIORITY_WEIGHT: Record<Priority, number> = {
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_24H_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MAX_TAGS_PER_TODO = 12;
-const MAX_TAG_LEN = 28;
+const MAX_TAG_LEN = 200;
 
 export function isValidTimeString(value: string): boolean {
   return TIME_24H_RE.test(value);

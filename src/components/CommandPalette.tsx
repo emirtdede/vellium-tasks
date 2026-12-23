@@ -43,7 +43,7 @@ import type {
   Todo,
 } from '../types';
 import { formatShortcutDisplay, matchesShortcutEvent } from '../utils/shortcuts';
-import { COLOR_THEME_PRESETS } from '../utils/themes';
+import { THEME_COLOR_PRESETS } from '../utils/themes';
 
 type CommandGroupKey = 'actions' | 'records' | 'navigation' | 'themes';
 
@@ -579,16 +579,19 @@ export function CommandPalette({
               onSelect: () => preferencesStore.setWindowBackdrop('mica'),
             },
           ]),
-      ...COLOR_THEME_PRESETS.map((preset) => {
+      ...THEME_COLOR_PRESETS.map((preset) => {
         const tid = `palette-${preset.id}` as ThemeId;
-        const isCurrent = prefs.themeId === tid;
-        const label = getThemeDisplayName(preset.id, preset.labelEn);
+        const isMono = preset.id === 'black';
+        const isCurrent = prefs.themeId === tid || (isMono && prefs.themeId === 'palette-white');
+        const label = isMono ? t.colorMonochrome : getThemeDisplayName(preset.id, preset.labelEn);
         return {
           id: `theme-color-${preset.id}`,
           group: 'themes' as const,
           title: label,
           subtitle: t.colorThemeTitle,
-          keywords: `theme color palette renk tema ${preset.id} ${label} ${preset.labelTr} ${preset.labelEn}`,
+          keywords: isMono
+            ? `theme color palette renk tema monochrome siyah beyaz black white ${label}`
+            : `theme color palette renk tema ${preset.id} ${label} ${preset.labelTr} ${preset.labelEn}`,
           badge: isCurrent ? t.cmdPaletteActiveBadge : undefined,
           icon: isCurrent ? (
             <Check className="h-[15px] w-[15px]" />

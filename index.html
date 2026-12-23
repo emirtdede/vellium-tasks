@@ -91,6 +91,29 @@
           if (savedDensity === 'compact' || savedDensity === 'comfortable' || savedDensity === 'spacious') {
             root.setAttribute('data-density', savedDensity);
           }
+          const savedFontFamily = localStorage.getItem('agendamea-ui-font-family');
+          const fontStacks = {
+            system: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+            segoe: '"Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif',
+            serif: 'Georgia, Cambria, "Times New Roman", Times, serif',
+            mono: '"JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Consolas, monospace',
+          };
+          if (savedFontFamily && fontStacks[savedFontFamily]) {
+            root.style.setProperty('--font-body', fontStacks[savedFontFamily]);
+            root.style.setProperty('--font-display', fontStacks[savedFontFamily]);
+          }
+          const savedFontSize = Number(localStorage.getItem('agendamea-ui-font-size'));
+          if (Number.isFinite(savedFontSize) && savedFontSize >= 12 && savedFontSize <= 18) {
+            root.style.setProperty('--app-root-font-size', `${Math.round((savedFontSize / 14) * 16 * 100) / 100}px`);
+          }
+          if (localStorage.getItem('agendamea-translucent-sidebar') === 'false') {
+            root.setAttribute('data-translucent-sidebar', 'false');
+          } else {
+            root.setAttribute('data-translucent-sidebar', 'true');
+          }
+          if (localStorage.getItem('agendamea-use-pointer-cursors') === 'false') {
+            root.classList.add('no-pointer-cursors');
+          }
           const effectiveModeStr = effectiveDark ? 'dark' : 'light';
           const cachedTokensMode = localStorage.getItem('agendamea-theme-tokens-mode');
           const rawTokens = localStorage.getItem('agendamea-theme-tokens');

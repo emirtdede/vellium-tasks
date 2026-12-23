@@ -50,6 +50,21 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
     keywords: 'button text foreground color contrast hex white black auto buton yazi metin renk',
   },
   {
+    id: 'appearance-typography',
+    tab: 'appearance',
+    settingId: 'appearance-typography',
+    labelKey: 'appearanceTypographyTitle',
+    descKeys: [
+      'appearanceSeparateModesTitle',
+      'appearanceFontLabel',
+      'appearanceFontSizeTitle',
+      'appearanceTranslucentSidebarTitle',
+      'appearancePointerCursorsTitle',
+    ],
+    keywords:
+      'font typography size cursor pointer sidebar translucent separate dark light yazi tipi boyut imlec kenar cubugu',
+  },
+  {
     id: 'appearance-icon',
     tab: 'appIcon',
     settingId: 'appearance-icon',
@@ -87,6 +102,19 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
     labelKey: 'showMenuCountsTitle',
     descKeys: ['showMenuCountsDesc'],
     keywords: 'menu count badge number sidebar counter sayi rozet menulerdeki sayilar',
+  },
+  {
+    id: 'general-text-display',
+    tab: 'general',
+    settingId: 'general-text-display',
+    labelKey: 'generalTextDisplayTitle',
+    descKeys: [
+      'generalTaskTitleLinesLabel',
+      'generalTaskNoteLinesLabel',
+      'generalSpellcheckTitle',
+      'generalSpellcheckDesc',
+    ],
+    keywords: 'lines truncate clamp notes preview title spellcheck yazim denetimi satir not baslik',
   },
   {
     id: 'general-defaults',

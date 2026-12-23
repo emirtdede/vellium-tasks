@@ -84,6 +84,7 @@ export const QuickAddBar = React.memo(function QuickAddBar({
   const { t, meta } = useI18n();
   const defaultPriority = usePreferencesSelector((s) => s.defaultPriority, Object.is);
   const timeFormat = usePreferencesSelector((s) => s.timeFormat, Object.is);
+  const spellcheckEnabled = usePreferencesSelector((s) => s.spellcheckEnabled, Object.is);
   const [title, setTitle] = useState('');
   const [caretPos, setCaretPos] = useState(0);
   const [atDismissedKey, setAtDismissedKey] = useState<string | null>(null);
@@ -735,7 +736,8 @@ export const QuickAddBar = React.memo(function QuickAddBar({
               void submitCurrentTask();
             }
           }}
-          maxLength={300}
+          spellCheck={spellcheckEnabled}
+          lang={meta.intlLocale}
           placeholder={t.addTaskPlaceholder}
           aria-label={t.addTaskPlaceholder}
           aria-autocomplete={categories.length > 0 ? 'list' : undefined}

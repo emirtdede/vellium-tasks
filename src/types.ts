@@ -38,6 +38,19 @@ export type WindowBackdropKind = 'none' | 'acrylic' | 'mica';
 
 export type ButtonTextColorMode = 'auto' | 'white' | 'black' | 'custom';
 
+export type UiFontFamily = 'default' | 'system' | 'segoe' | 'serif' | 'mono';
+export type TaskTitleLinesOption = 0 | 1 | 2 | 3;
+export type TaskNoteLinesOption = -1 | 0 | 1 | 2 | 3;
+
+export interface ModeThemeProfile {
+  themeId: ThemeId;
+  windowBackdrop: WindowBackdropKind;
+  customThemeColor: string;
+  themeGradient: GradientSpec;
+  buttonTextColorMode: ButtonTextColorMode;
+  customButtonTextColor: string;
+}
+
 export type ThemeId =
   | `palette-${ColorThemePresetId}`
   | 'match-icon'
@@ -172,6 +185,16 @@ export interface AppSettings {
   themeGradient?: GradientSpec;
   buttonTextColorMode?: ButtonTextColorMode;
   customButtonTextColor?: string;
+  separateLightDarkThemes?: boolean;
+  lightThemeProfile?: ModeThemeProfile;
+  darkThemeProfile?: ModeThemeProfile;
+  uiFontFamily?: UiFontFamily;
+  uiFontSize?: number;
+  translucentSidebar?: boolean;
+  usePointerCursors?: boolean;
+  spellcheckEnabled?: boolean;
+  taskTitleLines?: TaskTitleLinesOption;
+  taskNoteLines?: TaskNoteLinesOption;
   appIconMode?: AppIconMode;
   appIconPresetId?: ColorThemePresetId;
   customIconColor?: string;

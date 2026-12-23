@@ -62,7 +62,6 @@ export function TodoTagsSection({
           value={newTagInput}
           onChange={(e) => onChangeNewTagInput(e.target.value)}
           disabled={tags.length >= 12}
-          maxLength={40}
           aria-label={t.addTagPlaceholder}
           placeholder={t.addTagPlaceholder}
           className="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-3 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--border-strong)] focus:outline-none disabled:opacity-45"

@@ -8,7 +8,7 @@ use crate::error::{AppError, AppResult};
 use crate::models::{Category, CreateCategoryInput, UpdateCategoryInput};
 use crate::time_util::now_utc_iso_millis;
 
-pub const MAX_CATEGORY_NAME_LEN: usize = 60;
+pub const MAX_CATEGORY_NAME_LEN: usize = 10_000;
 pub const MAX_ID_LEN: usize = 128;
 pub const MAX_IMPORT_CATEGORIES: usize = 500;
 

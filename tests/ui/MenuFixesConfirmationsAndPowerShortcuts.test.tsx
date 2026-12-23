@@ -194,6 +194,24 @@ describe('Antigravity TopBar, Popups, Menus, Confirmations & Power Shortcuts', (
     });
 
     await user.click(screen.getByTestId('window-notifications-btn'));
+    // Opening notifications popover keeps item unread until explicitly marked read
+    const pushedItem = notificationStore.getState().inbox[0]!;
+    expect(pushedItem.read).toBe(false);
+    expect(screen.getByTestId('window-notifications-unread-badge')).toBeInTheDocument();
+
+    // Per-item envelope toggles read <-> unread without closing the popover
+    const envBtn = screen.getByTestId(`window-notif-toggle-read-${pushedItem.id}`);
+    expect(envBtn).toHaveAttribute('aria-pressed', 'false');
+    await user.click(envBtn);
+    expect(notificationStore.getState().inbox[0]?.read).toBe(true);
+    expect(envBtn).toHaveAttribute('aria-pressed', 'true');
+    await user.click(envBtn);
+    expect(notificationStore.getState().inbox[0]?.read).toBe(false);
+
+    // Header "Mark all as read" button marks every notification read
+    await user.click(screen.getByTestId('window-notifications-mark-all-read-btn'));
+    expect(notificationStore.getState().inbox[0]?.read).toBe(true);
+
     await user.click(screen.getByTestId('window-notifications-clear-btn'));
     expect(screen.getByTestId('window-notifications-clear-confirm')).toBeInTheDocument();
     expect(notificationStore.getState().inbox).toHaveLength(1);

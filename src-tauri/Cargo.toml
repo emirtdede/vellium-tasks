@@ -44,6 +44,7 @@ futures-util = "0.3"
 [target.'cfg(windows)'.dependencies]
 tauri-winrt-notification = "0.8"
 webview2-com = "0.39"
+windows-numerics = "0.3"
 windows = { version = "0.62", features = [
   "Win32_Foundation",
   "Win32_Graphics_Dwm",
@@ -63,8 +64,15 @@ windows = { version = "0.62", features = [
   "Win32_UI_WindowsAndMessaging",
   "Win32_Storage_EnhancedStorage",
   "Win32_System_Variant",
+  "Win32_System_WinRT",
+  "Win32_System_WinRT_Composition",
   "ApplicationModel",
   "Foundation",
+  "Foundation_Numerics",
+  "System",
+  "UI",
+  "UI_Composition",
+  "UI_Composition_Desktop",
 ] }
 
 [dev-dependencies]

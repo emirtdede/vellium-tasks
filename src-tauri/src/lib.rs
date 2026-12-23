@@ -925,6 +925,7 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .setup(move |app| {
+            shell_win::record_main_ui_thread_id();
             let handle = app.handle().clone();
 
             // Build system tray icon + cached localized menu (always active, even in lazy `--tray` mode)

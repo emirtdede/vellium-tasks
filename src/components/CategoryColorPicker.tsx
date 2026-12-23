@@ -1,13 +1,7 @@
-import { Check, Palette } from 'lucide-react';
+import { Palette } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { useI18n } from '../i18n/I18nContext';
-import {
-  CATEGORY_COLORS,
-  getContrastingForeground,
-  isValidHexColor,
-  normalizeHexColor,
-} from '../utils/themes';
+import { getContrastingForeground, isValidHexColor, normalizeHexColor } from '../utils/themes';
 import { ColorSpectrumPicker } from './ColorSpectrumPicker';
 
 interface CategoryColorPickerProps {
@@ -17,11 +11,9 @@ interface CategoryColorPickerProps {
 }
 
 export function CategoryColorPicker({ value, onChange, ariaLabel }: CategoryColorPickerProps) {
-  const { t, getCategoryColorDisplayName } = useI18n();
+  const { t } = useI18n();
   const [hexDraft, setHexDraft] = useState(value.toUpperCase());
   const [isEditingHex, setIsEditingHex] = useState(false);
-  const [showSpectrum, setShowSpectrum] = useState(false);
-  const spectrumPresence = useAnimatedPresence(showSpectrum, 220);
 
   useEffect(() => {
     if (!isEditingHex) {
@@ -63,103 +55,42 @@ export function CategoryColorPicker({ value, onChange, ariaLabel }: CategoryColo
   const paletteFg = getContrastingForeground(safePickerValue);
 
   return (
-    <div className="space-y-2.5">
-      {/* 8 Most-Used Primary, Secondary & White Swatches */}
-      <fieldset
-        className="m-0 flex items-center justify-between gap-1 border-0 py-0.5 px-0"
-        aria-label={ariaLabel}
-      >
-        {CATEGORY_COLORS.map(({ hex, name }) => {
-          const isSelected = value.toLowerCase() === hex.toLowerCase();
-          const localizedColorName = getCategoryColorDisplayName(hex, name);
-          const checkFg = getContrastingForeground(hex);
-          return (
-            <button
-              key={hex}
-              type="button"
-              aria-pressed={isSelected}
-              aria-label={`${t.selectColorLabel}: ${localizedColorName}`}
-              title={localizedColorName}
-              onClick={() => handleDirectSelect(hex)}
-              className={`flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/20 dark:border-white/25 transition-opacity duration-150 ${
-                isSelected
-                  ? 'ring-2 ring-[var(--app-text)]/85 shadow-xs'
-                  : 'opacity-85 hover:opacity-100'
-              }`}
-              style={{ backgroundColor: hex }}
-            >
-              {isSelected && (
-                <Check
-                  className="h-2.5 w-2.5 stroke-[3]"
-                  style={{ color: checkFg }}
-                  aria-hidden="true"
-                />
-              )}
-            </button>
-          );
-        })}
-      </fieldset>
-
-      {/* Custom In-App Visual Spectrum Toggle + Balanced Hex Input (Replaces misaligned native OS color popup) */}
-      <div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowSpectrum((prev) => !prev)}
-            aria-expanded={showSpectrum}
-            aria-label={t.customColorTitle}
-            title={t.customColorTitle}
-            data-testid="category-color-spectrum-toggle"
-            className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border transition-colors ${
-              showSpectrum
-                ? 'border-[var(--accent)] ring-2 ring-[var(--accent-ring)]'
-                : 'border-black/20 dark:border-white/25 hover:brightness-110'
-            }`}
-            style={{ backgroundColor: safePickerValue }}
-          >
-            <Palette className="h-3.5 w-3.5" style={{ color: paletteFg }} />
-          </button>
-          <input
-            type="text"
-            value={hexDraft}
-            onFocus={() => setIsEditingHex(true)}
-            onChange={(e) => handleHexInputChange(e.target.value)}
-            onBlur={handleHexBlur}
-            placeholder="#2563EB"
-            maxLength={7}
-            spellCheck={false}
-            lang="en"
-            dir="ltr"
-            aria-label={t.customColorHexLabel}
-            className="h-7 flex-1 min-w-0 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 font-mono-tabular text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--border-strong)] focus:outline-none"
-          />
-        </div>
-
-        <div
-          className="app-collapsible"
-          data-open={showSpectrum && !spectrumPresence.isClosing ? 'true' : 'false'}
+    <fieldset className="m-0 space-y-2.5 border-0 p-0" aria-label={ariaLabel}>
+      <div className="flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          data-testid="category-color-swatch"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-black/20 dark:border-white/25"
+          style={{ backgroundColor: safePickerValue }}
         >
-          <div className="app-collapsible-inner">
-            {spectrumPresence.shouldRender && (
-              <div className="pt-2.5">
-                <div
-                  className="ag-menu-panel p-2.5"
-                  data-testid={showSpectrum ? 'category-color-spectrum-panel' : undefined}
-                >
-                  <ColorSpectrumPicker
-                    value={safePickerValue}
-                    onChange={handleDirectSelect}
-                    hexInputLabel={t.customColorHexLabel}
-                    compact
-                    hideFooter
-                    paletteHeightClass="h-[88px]"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+          <Palette className="h-3.5 w-3.5" style={{ color: paletteFg }} />
+        </span>
+        <input
+          type="text"
+          value={hexDraft}
+          onFocus={() => setIsEditingHex(true)}
+          onChange={(e) => handleHexInputChange(e.target.value)}
+          onBlur={handleHexBlur}
+          placeholder="#2563EB"
+          maxLength={7}
+          spellCheck={false}
+          lang="en"
+          dir="ltr"
+          aria-label={t.customColorHexLabel}
+          className="h-7 flex-1 min-w-0 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 font-mono-tabular text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--border-strong)] focus:outline-none"
+        />
       </div>
-    </div>
+
+      <div className="ag-menu-panel p-2.5" data-testid="category-color-spectrum-panel">
+        <ColorSpectrumPicker
+          value={safePickerValue}
+          onChange={handleDirectSelect}
+          hexInputLabel={t.customColorHexLabel}
+          compact
+          hideFooter
+          paletteHeightClass="h-[92px]"
+        />
+      </div>
+    </fieldset>
   );
 }

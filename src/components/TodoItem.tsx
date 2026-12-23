@@ -1,7 +1,13 @@
 import { Check, Pin, Star, Trash2 } from 'lucide-react';
 import React, { useMemo } from 'react';
 import { useI18n } from '../i18n/I18nContext';
-import type { Category, TimeFormatPreference, Todo } from '../types';
+import type {
+  Category,
+  TaskNoteLinesOption,
+  TaskTitleLinesOption,
+  TimeFormatPreference,
+  Todo,
+} from '../types';
 import { formatTodoDateSchedule } from '../utils/todoLogic';
 import { ColorDot } from './ColorDot';
 
@@ -31,13 +37,31 @@ interface TodoItemProps {
 
 interface TodoItemViewProps extends TodoItemProps {
   timeFormat: TimeFormatPreference;
+  taskTitleLines?: TaskTitleLinesOption;
+  taskNoteLines?: TaskNoteLinesOption;
 }
+
+const TITLE_CLAMP_CLS: Record<TaskTitleLinesOption, string> = {
+  0: '',
+  1: 'line-clamp-1',
+  2: 'line-clamp-2',
+  3: 'line-clamp-3',
+};
+
+const NOTE_CLAMP_CLS: Record<Exclude<TaskNoteLinesOption, -1>, string> = {
+  0: 'whitespace-pre-line',
+  1: 'line-clamp-1',
+  2: 'whitespace-pre-line line-clamp-2',
+  3: 'whitespace-pre-line line-clamp-3',
+};
 
 export const TodoItemView = React.memo(function TodoItemView({
   todo,
   category,
   todayStr,
   timeFormat,
+  taskTitleLines = 0,
+  taskNoteLines = 1,
   isSelected,
   isMultiSelected = false,
   isCut = false,
@@ -264,7 +288,7 @@ export const TodoItemView = React.memo(function TodoItemView({
           className="block w-full text-start focus:outline-none"
         >
           <p
-            className={`text-[15px] leading-snug break-words transition-colors ${
+            className={`text-[15px] leading-snug break-words [overflow-wrap:anywhere] transition-colors ${TITLE_CLAMP_CLS[taskTitleLines]} ${
               todo.completed
                 ? 'line-through text-[var(--text-muted)]'
                 : 'text-[var(--text-primary)] font-medium'
@@ -283,8 +307,11 @@ export const TodoItemView = React.memo(function TodoItemView({
             </div>
           )}
 
-          {trimmedNotes.length > 0 && (
-            <p className="mt-1 truncate text-[12.5px] text-[var(--text-muted)]/85">
+          {trimmedNotes.length > 0 && taskNoteLines !== -1 && (
+            <p
+              data-testid="todo-item-notes"
+              className={`mt-1 break-words [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-muted)]/85 ${NOTE_CLAMP_CLS[taskNoteLines]}`}
+            >
               {trimmedNotes}
             </p>
           )}

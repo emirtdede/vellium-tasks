@@ -9,13 +9,13 @@ use crate::error::{AppError, AppResult};
 use crate::models::{CreateTodoInput, Subtask, Todo, UpdateSubtaskInput, UpdateTodoInput};
 use crate::time_util::{is_valid_iso_date, now_utc_iso_millis, utc_iso_millis_days_ago};
 
-pub const MAX_TODO_TITLE_LEN: usize = 300;
-pub const MAX_TODO_NOTES_LEN: usize = 10_000;
-pub const MAX_SUBTASK_TITLE_LEN: usize = 200;
+pub const MAX_TODO_TITLE_LEN: usize = 100_000;
+pub const MAX_TODO_NOTES_LEN: usize = 1_000_000;
+pub const MAX_SUBTASK_TITLE_LEN: usize = 100_000;
 pub const MAX_SUBTASKS_PER_TODO: usize = 200;
 pub const MAX_IMPORT_TODOS: usize = 10_000;
 pub const MAX_TAGS_PER_TODO: usize = 12;
-pub const MAX_TAG_LEN: usize = 28;
+pub const MAX_TAG_LEN: usize = 200;
 
 pub fn sanitize_priority(raw: Option<&str>, fallback: &str) -> String {
     match raw {

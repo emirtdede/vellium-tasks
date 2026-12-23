@@ -76,7 +76,6 @@ export function SidebarCategoryForm({
             disabled={isCreatingCategory}
             aria-label={t.categoryNamePlaceholder}
             placeholder={t.categoryNamePlaceholder}
-            maxLength={60}
             className="w-full rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1.5 text-sm text-[var(--app-text)] placeholder:text-[var(--app-text-muted)] disabled:opacity-60"
           />
           <CategoryColorPicker

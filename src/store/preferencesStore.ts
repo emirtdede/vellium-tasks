@@ -12,17 +12,22 @@ import type {
   GradientSpec,
   LayoutMode,
   ListDensity,
+  ModeThemeProfile,
   Priority,
   PriorityColors,
+  TaskNoteLinesOption,
+  TaskTitleLinesOption,
   ThemeId,
   ThemeMode,
   TimeFormatPreference,
   TrashAutoPurgeDays,
+  UiFontFamily,
   WeekStartDay,
   WindowBackdropKind,
 } from '../types';
 import { safeRemoveLocalStorage, safeSetLocalStorage } from '../utils/storage';
 import {
+  clampUiFontSize,
   clampZoomPercent,
   DEFAULT_GRADIENT,
   DEFAULT_PRIORITY_COLORS,
@@ -31,9 +36,14 @@ import {
   isValidColorPresetId,
   normalizeHexColor,
   normalizeThemeId,
+  resolveEffectiveThemeMode,
   sanitizeButtonTextColorMode,
   sanitizeGradientSpec,
+  sanitizeModeThemeProfile,
   sanitizePriorityColors,
+  sanitizeTaskNoteLines,
+  sanitizeTaskTitleLines,
+  sanitizeUiFontFamily,
   sanitizeWindowBackdrop,
 } from '../utils/themes';
 import {
@@ -54,6 +64,16 @@ export interface PreferencesStoreState {
   themeGradient: GradientSpec;
   buttonTextColorMode: ButtonTextColorMode;
   customButtonTextColor: string;
+  separateLightDarkThemes: boolean;
+  lightThemeProfile: ModeThemeProfile;
+  darkThemeProfile: ModeThemeProfile;
+  uiFontFamily: UiFontFamily;
+  uiFontSize: number;
+  translucentSidebar: boolean;
+  usePointerCursors: boolean;
+  spellcheckEnabled: boolean;
+  taskTitleLines: TaskTitleLinesOption;
+  taskNoteLines: TaskNoteLinesOption;
   appIconMode: AppIconMode;
   appIconPresetId: ColorThemePresetId;
   customIconColor: string;
@@ -89,6 +109,15 @@ export interface PreferencesStore extends SelectorStore<PreferencesStoreState> {
   setThemeGradient: (spec: GradientSpec, activate?: boolean) => void;
   setButtonTextColorMode: (mode: ButtonTextColorMode) => void;
   setCustomButtonTextColor: (rawHex: string) => void;
+  setSeparateLightDarkThemes: (enabled: boolean) => void;
+  applySystemModeProfileIfSeparate: () => void;
+  setUiFontFamily: (font: UiFontFamily) => void;
+  setUiFontSize: (size: number) => void;
+  setTranslucentSidebar: (enabled: boolean) => void;
+  setUsePointerCursors: (enabled: boolean) => void;
+  setSpellcheckEnabled: (enabled: boolean) => void;
+  setTaskTitleLines: (lines: TaskTitleLinesOption) => void;
+  setTaskNoteLines: (lines: TaskNoteLinesOption) => void;
   setAppIconMode: (mode: AppIconMode) => void;
   setAppIconPresetId: (presetId: ColorThemePresetId) => void;
   setCustomIconColor: (rawHex: string) => void;
@@ -279,11 +308,82 @@ function readInitialPriorityColors(): PriorityColors {
   return { ...DEFAULT_PRIORITY_COLORS };
 }
 
+function buildDefaultModeProfile(overrides?: Partial<ModeThemeProfile>): ModeThemeProfile {
+  return {
+    themeId: overrides?.themeId ?? 'gradient',
+    windowBackdrop: overrides?.windowBackdrop ?? 'acrylic',
+    customThemeColor: overrides?.customThemeColor ?? '#1d4ed8',
+    themeGradient: sanitizeGradientSpec(overrides?.themeGradient ?? DEFAULT_GRADIENT),
+    buttonTextColorMode: overrides?.buttonTextColorMode ?? 'auto',
+    customButtonTextColor: overrides?.customButtonTextColor ?? '#000000',
+  };
+}
+
+function readInitialUiStylePreferences(fallbackProfile: ModeThemeProfile): {
+  separateLightDarkThemes: boolean;
+  lightThemeProfile: ModeThemeProfile;
+  darkThemeProfile: ModeThemeProfile;
+  uiFontFamily: UiFontFamily;
+  uiFontSize: number;
+  translucentSidebar: boolean;
+  usePointerCursors: boolean;
+  spellcheckEnabled: boolean;
+  taskTitleLines: TaskTitleLinesOption;
+  taskNoteLines: TaskNoteLinesOption;
+} {
+  try {
+    const rawLight = localStorage.getItem('agendamea-light-theme-profile');
+    const rawDark = localStorage.getItem('agendamea-dark-theme-profile');
+    const translucentRaw = localStorage.getItem('agendamea-translucent-sidebar');
+    const cursorRaw = localStorage.getItem('agendamea-use-pointer-cursors');
+    const spellRaw = localStorage.getItem('agendamea-spellcheck-enabled');
+    return {
+      separateLightDarkThemes:
+        localStorage.getItem('agendamea-separate-light-dark-themes') === 'true',
+      lightThemeProfile: rawLight
+        ? sanitizeModeThemeProfile(JSON.parse(rawLight), fallbackProfile)
+        : buildDefaultModeProfile(fallbackProfile),
+      darkThemeProfile: rawDark
+        ? sanitizeModeThemeProfile(JSON.parse(rawDark), fallbackProfile)
+        : buildDefaultModeProfile(fallbackProfile),
+      uiFontFamily: sanitizeUiFontFamily(localStorage.getItem('agendamea-ui-font-family')),
+      uiFontSize: clampUiFontSize(localStorage.getItem('agendamea-ui-font-size') ?? 14),
+      translucentSidebar: translucentRaw !== 'false',
+      usePointerCursors: cursorRaw !== 'false',
+      spellcheckEnabled: spellRaw !== 'false',
+      taskTitleLines: sanitizeTaskTitleLines(localStorage.getItem('agendamea-task-title-lines')),
+      taskNoteLines: sanitizeTaskNoteLines(localStorage.getItem('agendamea-task-note-lines') ?? 1),
+    };
+  } catch {
+    return {
+      separateLightDarkThemes: false,
+      lightThemeProfile: buildDefaultModeProfile(fallbackProfile),
+      darkThemeProfile: buildDefaultModeProfile(fallbackProfile),
+      uiFontFamily: 'default',
+      uiFontSize: 14,
+      translucentSidebar: true,
+      usePointerCursors: true,
+      spellcheckEnabled: true,
+      taskTitleLines: 0,
+      taskNoteLines: 1,
+    };
+  }
+}
+
 function buildInitialPreferencesState(): PreferencesStoreState {
   const initialTheme = readInitialTheme();
   const initialAccessibility = readInitialAccessibility();
   const initialAppIcon = readInitialAppIcon();
   const initialLang = readInitialLanguage();
+  const baselineProfile = buildDefaultModeProfile({
+    themeId: initialTheme.themeId,
+    windowBackdrop: initialTheme.windowBackdrop,
+    customThemeColor: initialTheme.customThemeColor,
+    themeGradient: initialTheme.themeGradient,
+    buttonTextColorMode: initialTheme.buttonTextColorMode,
+    customButtonTextColor: initialTheme.customButtonTextColor,
+  });
+  const uiStyle = readInitialUiStylePreferences(baselineProfile);
   return {
     hydrated: false,
     themeMode: initialTheme.mode,
@@ -293,6 +393,16 @@ function buildInitialPreferencesState(): PreferencesStoreState {
     themeGradient: initialTheme.themeGradient,
     buttonTextColorMode: initialTheme.buttonTextColorMode,
     customButtonTextColor: initialTheme.customButtonTextColor,
+    separateLightDarkThemes: uiStyle.separateLightDarkThemes,
+    lightThemeProfile: uiStyle.lightThemeProfile,
+    darkThemeProfile: uiStyle.darkThemeProfile,
+    uiFontFamily: uiStyle.uiFontFamily,
+    uiFontSize: uiStyle.uiFontSize,
+    translucentSidebar: uiStyle.translucentSidebar,
+    usePointerCursors: uiStyle.usePointerCursors,
+    spellcheckEnabled: uiStyle.spellcheckEnabled,
+    taskTitleLines: uiStyle.taskTitleLines,
+    taskNoteLines: uiStyle.taskNoteLines,
     appIconMode: initialAppIcon.appIconMode,
     appIconPresetId: initialAppIcon.appIconPresetId,
     customIconColor: initialAppIcon.customIconColor,
@@ -383,11 +493,207 @@ export function createPreferencesStore(
     for (const k of keys) dirtyFields.add(k);
   };
 
+  const extractCurrentModeProfile = (s: PreferencesStoreState): ModeThemeProfile => ({
+    themeId: s.themeId,
+    windowBackdrop: s.windowBackdrop,
+    customThemeColor: s.customThemeColor,
+    themeGradient: sanitizeGradientSpec(s.themeGradient),
+    buttonTextColorMode: s.buttonTextColorMode,
+    customButtonTextColor: s.customButtonTextColor,
+  });
+
+  const buildActiveProfileMirror = (
+    nextFields: Partial<ModeThemeProfile>,
+  ): {
+    statePatch: Partial<PreferencesStoreState>;
+    persistPatch: Partial<AppSettings>;
+  } => {
+    const cur = base.getState();
+    if (!cur.separateLightDarkThemes) {
+      return { statePatch: {}, persistPatch: {} };
+    }
+    const eff = resolveEffectiveThemeMode(cur.themeMode);
+    const updatedProfile: ModeThemeProfile = {
+      ...extractCurrentModeProfile(cur),
+      ...nextFields,
+    };
+    if (eff === 'dark') {
+      markDirty('darkThemeProfile');
+      safeSetLocalStorage('agendamea-dark-theme-profile', JSON.stringify(updatedProfile));
+      return {
+        statePatch: { darkThemeProfile: updatedProfile },
+        persistPatch: { darkThemeProfile: updatedProfile },
+      };
+    }
+    markDirty('lightThemeProfile');
+    safeSetLocalStorage('agendamea-light-theme-profile', JSON.stringify(updatedProfile));
+    return {
+      statePatch: { lightThemeProfile: updatedProfile },
+      persistPatch: { lightThemeProfile: updatedProfile },
+    };
+  };
+
   const setThemeMode = (nextMode: ThemeMode): void => {
     themeDirty = true;
     markDirty('themeMode');
+    const prev = base.getState();
+    if (prev.separateLightDarkThemes) {
+      const prevEff = resolveEffectiveThemeMode(prev.themeMode);
+      const nextEff = resolveEffectiveThemeMode(nextMode);
+      const savedCurrent = extractCurrentModeProfile(prev);
+      const nextLightProfile = prevEff === 'light' ? savedCurrent : prev.lightThemeProfile;
+      const nextDarkProfile = prevEff === 'dark' ? savedCurrent : prev.darkThemeProfile;
+      safeSetLocalStorage('agendamea-light-theme-profile', JSON.stringify(nextLightProfile));
+      safeSetLocalStorage('agendamea-dark-theme-profile', JSON.stringify(nextDarkProfile));
+      if (nextEff !== prevEff) {
+        const target = nextEff === 'dark' ? nextDarkProfile : nextLightProfile;
+        clearThemeTimers();
+        markDirty(
+          'themeId',
+          'windowBackdrop',
+          'customThemeColor',
+          'themeGradient',
+          'buttonTextColorMode',
+          'customButtonTextColor',
+          'lightThemeProfile',
+          'darkThemeProfile',
+        );
+        safeSetLocalStorage('agendamea-window-backdrop', target.windowBackdrop);
+        safeSetLocalStorage('agendamea-custom-theme-color', target.customThemeColor);
+        safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(target.themeGradient));
+        safeSetLocalStorage('agendamea-button-text-color-mode', target.buttonTextColorMode);
+        safeSetLocalStorage('agendamea-custom-button-text-color', target.customButtonTextColor);
+        base.patchState({
+          themeMode: nextMode,
+          lightThemeProfile: nextLightProfile,
+          darkThemeProfile: nextDarkProfile,
+          themeId: target.themeId,
+          windowBackdrop: target.windowBackdrop,
+          customThemeColor: target.customThemeColor,
+          themeGradient: target.themeGradient,
+          buttonTextColorMode: target.buttonTextColorMode,
+          customButtonTextColor: target.customButtonTextColor,
+        });
+        void persistSettings({
+          themeMode: nextMode,
+          lightThemeProfile: nextLightProfile,
+          darkThemeProfile: nextDarkProfile,
+          themeId: target.themeId,
+          windowBackdrop: target.windowBackdrop,
+          customThemeColor: target.customThemeColor,
+          themeGradient: target.themeGradient,
+          buttonTextColorMode: target.buttonTextColorMode,
+          customButtonTextColor: target.customButtonTextColor,
+          themeCustomized: true,
+        }).catch(onError);
+        return;
+      }
+    }
     base.patchState({ themeMode: nextMode });
     void persistSettings({ themeMode: nextMode, themeCustomized: true }).catch(onError);
+  };
+
+  const applySystemModeProfileIfSeparate = (): void => {
+    const cur = base.getState();
+    if (!cur.separateLightDarkThemes || cur.themeMode !== 'system') return;
+    const eff = resolveEffectiveThemeMode('system');
+    const target = eff === 'dark' ? cur.darkThemeProfile : cur.lightThemeProfile;
+    clearThemeTimers();
+    base.patchState({
+      themeId: target.themeId,
+      windowBackdrop: target.windowBackdrop,
+      customThemeColor: target.customThemeColor,
+      themeGradient: target.themeGradient,
+      buttonTextColorMode: target.buttonTextColorMode,
+      customButtonTextColor: target.customButtonTextColor,
+    });
+    safeSetLocalStorage('agendamea-window-backdrop', target.windowBackdrop);
+    safeSetLocalStorage('agendamea-custom-theme-color', target.customThemeColor);
+    safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(target.themeGradient));
+    safeSetLocalStorage('agendamea-button-text-color-mode', target.buttonTextColorMode);
+    safeSetLocalStorage('agendamea-custom-button-text-color', target.customButtonTextColor);
+  };
+
+  const setSeparateLightDarkThemes = (enabled: boolean): void => {
+    markDirty('separateLightDarkThemes');
+    safeSetLocalStorage('agendamea-separate-light-dark-themes', String(enabled));
+    if (enabled) {
+      const cur = base.getState();
+      const snapshot = extractCurrentModeProfile(cur);
+      const eff = resolveEffectiveThemeMode(cur.themeMode);
+      const nextLight = eff === 'light' ? snapshot : cur.lightThemeProfile;
+      const nextDark = eff === 'dark' ? snapshot : cur.darkThemeProfile;
+      markDirty('lightThemeProfile', 'darkThemeProfile');
+      safeSetLocalStorage('agendamea-light-theme-profile', JSON.stringify(nextLight));
+      safeSetLocalStorage('agendamea-dark-theme-profile', JSON.stringify(nextDark));
+      base.patchState({
+        separateLightDarkThemes: true,
+        lightThemeProfile: nextLight,
+        darkThemeProfile: nextDark,
+      });
+      void persistSettings({
+        separateLightDarkThemes: true,
+        lightThemeProfile: nextLight,
+        darkThemeProfile: nextDark,
+        themeCustomized: true,
+      }).catch(onError);
+      return;
+    }
+    base.patchState({ separateLightDarkThemes: false });
+    void persistSettings({ separateLightDarkThemes: false }).catch(onError);
+  };
+
+  const setUiFontFamily = (rawFont: UiFontFamily): void => {
+    const font = sanitizeUiFontFamily(rawFont);
+    markDirty('uiFontFamily');
+    base.patchState({ uiFontFamily: font });
+    safeSetLocalStorage('agendamea-ui-font-family', font);
+    void persistSettings({ uiFontFamily: font }).catch(onError);
+  };
+
+  const setUiFontSize = (rawSize: number): void => {
+    const size = clampUiFontSize(rawSize);
+    markDirty('uiFontSize');
+    base.patchState({ uiFontSize: size });
+    safeSetLocalStorage('agendamea-ui-font-size', String(size));
+    void persistSettings({ uiFontSize: size }).catch(onError);
+  };
+
+  const setTranslucentSidebar = (enabled: boolean): void => {
+    markDirty('translucentSidebar');
+    base.patchState({ translucentSidebar: enabled });
+    safeSetLocalStorage('agendamea-translucent-sidebar', String(enabled));
+    void persistSettings({ translucentSidebar: enabled }).catch(onError);
+  };
+
+  const setUsePointerCursors = (enabled: boolean): void => {
+    markDirty('usePointerCursors');
+    base.patchState({ usePointerCursors: enabled });
+    safeSetLocalStorage('agendamea-use-pointer-cursors', String(enabled));
+    void persistSettings({ usePointerCursors: enabled }).catch(onError);
+  };
+
+  const setSpellcheckEnabled = (enabled: boolean): void => {
+    markDirty('spellcheckEnabled');
+    base.patchState({ spellcheckEnabled: enabled });
+    safeSetLocalStorage('agendamea-spellcheck-enabled', String(enabled));
+    void persistSettings({ spellcheckEnabled: enabled }).catch(onError);
+  };
+
+  const setTaskTitleLines = (rawLines: TaskTitleLinesOption): void => {
+    const lines = sanitizeTaskTitleLines(rawLines);
+    markDirty('taskTitleLines');
+    base.patchState({ taskTitleLines: lines });
+    safeSetLocalStorage('agendamea-task-title-lines', String(lines));
+    void persistSettings({ taskTitleLines: lines }).catch(onError);
+  };
+
+  const setTaskNoteLines = (rawLines: TaskNoteLinesOption): void => {
+    const lines = sanitizeTaskNoteLines(rawLines);
+    markDirty('taskNoteLines');
+    base.patchState({ taskNoteLines: lines });
+    safeSetLocalStorage('agendamea-task-note-lines', String(lines));
+    void persistSettings({ taskNoteLines: lines }).catch(onError);
   };
 
   const setWindowBackdrop = (rawBackdrop: WindowBackdropKind): void => {
@@ -398,9 +704,14 @@ export function createPreferencesStore(
     }
     themeDirty = true;
     markDirty('windowBackdrop');
-    base.patchState({ windowBackdrop: nextBackdrop });
+    const mirror = buildActiveProfileMirror({ windowBackdrop: nextBackdrop });
+    base.patchState({ windowBackdrop: nextBackdrop, ...mirror.statePatch });
     safeSetLocalStorage('agendamea-window-backdrop', nextBackdrop);
-    void persistSettings({ windowBackdrop: nextBackdrop, themeCustomized: true }).catch(onError);
+    void persistSettings({
+      windowBackdrop: nextBackdrop,
+      ...mirror.persistPatch,
+      themeCustomized: true,
+    }).catch(onError);
   };
 
   const setThemeId = (rawId: ThemeId): void => {
@@ -447,13 +758,17 @@ export function createPreferencesStore(
         safeSetLocalStorage('agendamea-app-icon-preset', preset.id);
       }
       safeSetLocalStorage('agendamea-theme-id', 'match-icon');
-      base.patchState({ ...iconPatch, themeId: 'match-icon' });
-      void persistSettings(persistPatch).catch(onError);
+      const mirror = buildActiveProfileMirror({ themeId: 'match-icon' });
+      base.patchState({ ...iconPatch, ...mirror.statePatch, themeId: 'match-icon' });
+      void persistSettings({ ...persistPatch, ...mirror.persistPatch }).catch(onError);
       return;
     }
 
-    base.patchState({ themeId: nextId });
-    void persistSettings({ themeId: nextId, themeCustomized: true }).catch(onError);
+    const mirror = buildActiveProfileMirror({ themeId: nextId });
+    base.patchState({ themeId: nextId, ...mirror.statePatch });
+    void persistSettings({ themeId: nextId, ...mirror.persistPatch, themeCustomized: true }).catch(
+      onError,
+    );
   };
 
   const setCustomThemeColor = (rawHex: string): void => {
@@ -461,7 +776,8 @@ export function createPreferencesStore(
     if (!norm) return;
     themeDirty = true;
     markDirty('customThemeColor', 'themeId');
-    base.patchState({ customThemeColor: norm, themeId: 'custom' });
+    const mirror = buildActiveProfileMirror({ customThemeColor: norm, themeId: 'custom' });
+    base.patchState({ customThemeColor: norm, themeId: 'custom', ...mirror.statePatch });
     safeSetLocalStorage('agendamea-custom-theme-color', norm);
     if (customThemeSaveTimer !== null) clearTimeout(customThemeSaveTimer);
     customThemeSaveTimer = setTimeout(() => {
@@ -469,6 +785,7 @@ export function createPreferencesStore(
       void persistSettings({
         themeId: 'custom',
         customThemeColor: norm,
+        ...mirror.persistPatch,
         themeCustomized: true,
       }).catch(onError);
     }, 220);
@@ -478,9 +795,14 @@ export function createPreferencesStore(
     const clean = sanitizeGradientSpec(spec);
     themeDirty = true;
     markDirty('themeGradient', ...(activate ? (['themeId'] as const) : []));
+    const mirror = buildActiveProfileMirror({
+      themeGradient: clean,
+      ...(activate ? { themeId: 'gradient' as ThemeId } : {}),
+    });
     base.patchState({
       themeGradient: clean,
       ...(activate ? { themeId: 'gradient' } : {}),
+      ...mirror.statePatch,
     });
     safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(clean));
     if (themeGradientSaveTimer !== null) clearTimeout(themeGradientSaveTimer);
@@ -489,6 +811,7 @@ export function createPreferencesStore(
       void persistSettings({
         themeGradient: clean,
         ...(activate ? { themeId: 'gradient' } : {}),
+        ...mirror.persistPatch,
         themeCustomized: true,
       }).catch(onError);
     }, 220);
@@ -502,9 +825,14 @@ export function createPreferencesStore(
     }
     themeDirty = true;
     markDirty('buttonTextColorMode');
-    base.patchState({ buttonTextColorMode: nextMode });
+    const mirror = buildActiveProfileMirror({ buttonTextColorMode: nextMode });
+    base.patchState({ buttonTextColorMode: nextMode, ...mirror.statePatch });
     safeSetLocalStorage('agendamea-button-text-color-mode', nextMode);
-    void persistSettings({ buttonTextColorMode: nextMode, themeCustomized: true }).catch(onError);
+    void persistSettings({
+      buttonTextColorMode: nextMode,
+      ...mirror.persistPatch,
+      themeCustomized: true,
+    }).catch(onError);
   };
 
   const setCustomButtonTextColor = (rawHex: string): void => {
@@ -512,7 +840,15 @@ export function createPreferencesStore(
     if (!norm) return;
     themeDirty = true;
     markDirty('buttonTextColorMode', 'customButtonTextColor');
-    base.patchState({ buttonTextColorMode: 'custom', customButtonTextColor: norm });
+    const mirror = buildActiveProfileMirror({
+      buttonTextColorMode: 'custom',
+      customButtonTextColor: norm,
+    });
+    base.patchState({
+      buttonTextColorMode: 'custom',
+      customButtonTextColor: norm,
+      ...mirror.statePatch,
+    });
     safeSetLocalStorage('agendamea-button-text-color-mode', 'custom');
     safeSetLocalStorage('agendamea-custom-button-text-color', norm);
     if (customButtonTextSaveTimer !== null) clearTimeout(customButtonTextSaveTimer);
@@ -521,6 +857,7 @@ export function createPreferencesStore(
       void persistSettings({
         buttonTextColorMode: 'custom',
         customButtonTextColor: norm,
+        ...mirror.persistPatch,
         themeCustomized: true,
       }).catch(onError);
     }, 220);
@@ -641,8 +978,16 @@ export function createPreferencesStore(
       'themeGradient',
       'buttonTextColorMode',
       'customButtonTextColor',
+      'separateLightDarkThemes',
+      'lightThemeProfile',
+      'darkThemeProfile',
+      'uiFontFamily',
+      'uiFontSize',
+      'translucentSidebar',
+      'usePointerCursors',
     );
     const defGrad = sanitizeGradientSpec(DEFAULT_GRADIENT);
+    const defProfile = buildDefaultModeProfile({ themeGradient: defGrad });
     base.patchState({
       themeMode: 'system',
       themeId: 'gradient',
@@ -651,12 +996,26 @@ export function createPreferencesStore(
       themeGradient: defGrad,
       buttonTextColorMode: 'auto',
       customButtonTextColor: '#000000',
+      separateLightDarkThemes: false,
+      lightThemeProfile: defProfile,
+      darkThemeProfile: defProfile,
+      uiFontFamily: 'default',
+      uiFontSize: 14,
+      translucentSidebar: true,
+      usePointerCursors: true,
     });
     safeSetLocalStorage('agendamea-window-backdrop', 'acrylic');
     safeSetLocalStorage('agendamea-custom-theme-color', '#1d4ed8');
     safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(defGrad));
     safeSetLocalStorage('agendamea-button-text-color-mode', 'auto');
     safeSetLocalStorage('agendamea-custom-button-text-color', '#000000');
+    safeSetLocalStorage('agendamea-separate-light-dark-themes', 'false');
+    safeSetLocalStorage('agendamea-light-theme-profile', JSON.stringify(defProfile));
+    safeSetLocalStorage('agendamea-dark-theme-profile', JSON.stringify(defProfile));
+    safeSetLocalStorage('agendamea-ui-font-family', 'default');
+    safeSetLocalStorage('agendamea-ui-font-size', '14');
+    safeSetLocalStorage('agendamea-translucent-sidebar', 'true');
+    safeSetLocalStorage('agendamea-use-pointer-cursors', 'true');
     void persistSettings({
       themeMode: 'system',
       themeId: 'gradient',
@@ -665,6 +1024,13 @@ export function createPreferencesStore(
       themeGradient: defGrad,
       buttonTextColorMode: 'auto',
       customButtonTextColor: '#000000',
+      separateLightDarkThemes: false,
+      lightThemeProfile: defProfile,
+      darkThemeProfile: defProfile,
+      uiFontFamily: 'default',
+      uiFontSize: 14,
+      translucentSidebar: true,
+      usePointerCursors: true,
     }).catch(onError);
   };
 
@@ -703,6 +1069,9 @@ export function createPreferencesStore(
       'defaultPriority',
       'priorityColors',
       'completedTaskBehavior',
+      'spellcheckEnabled',
+      'taskTitleLines',
+      'taskNoteLines',
     );
     const defaultColors = { ...DEFAULT_PRIORITY_COLORS };
     base.patchState({
@@ -713,8 +1082,14 @@ export function createPreferencesStore(
       defaultPriority: 'normal',
       priorityColors: defaultColors,
       completedTaskBehavior: 'bottom',
+      spellcheckEnabled: true,
+      taskTitleLines: 0,
+      taskNoteLines: 1,
     });
     safeSetLocalStorage('agendamea-priority-colors', JSON.stringify(defaultColors));
+    safeSetLocalStorage('agendamea-spellcheck-enabled', 'true');
+    safeSetLocalStorage('agendamea-task-title-lines', '0');
+    safeSetLocalStorage('agendamea-task-note-lines', '1');
     void persistSettings({
       listDensity: 'comfortable',
       showMenuCounts: true,
@@ -723,6 +1098,9 @@ export function createPreferencesStore(
       defaultPriority: 'normal',
       priorityColors: defaultColors,
       completedTaskBehavior: 'bottom',
+      spellcheckEnabled: true,
+      taskTitleLines: 0,
+      taskNoteLines: 1,
     }).catch(onError);
   };
 
@@ -1065,6 +1443,82 @@ export function createPreferencesStore(
       safeSetLocalStorage('agendamea-custom-button-text-color', nextCustomBtnText);
     }
 
+    const nextSeparateModes = Boolean(settings.separateLightDarkThemes);
+    patch.separateLightDarkThemes = nextSeparateModes;
+    if (!dirtyFields.has('separateLightDarkThemes')) {
+      safeSetLocalStorage('agendamea-separate-light-dark-themes', String(nextSeparateModes));
+    }
+
+    const fallbackBootProfile = buildDefaultModeProfile({
+      themeId: normalizeThemeId(settings.themeId ?? 'gradient'),
+      windowBackdrop:
+        settings.windowBackdrop !== undefined
+          ? sanitizeWindowBackdrop(settings.windowBackdrop)
+          : 'acrylic',
+      customThemeColor: nextCustomThemeColor,
+      themeGradient: nextThemeGradient,
+      buttonTextColorMode: cleanBtnMode,
+      customButtonTextColor: nextCustomBtnText,
+    });
+    const nextLightProfile = sanitizeModeThemeProfile(
+      settings.lightThemeProfile,
+      fallbackBootProfile,
+    );
+    const nextDarkProfile = sanitizeModeThemeProfile(
+      settings.darkThemeProfile,
+      fallbackBootProfile,
+    );
+    patch.lightThemeProfile = nextLightProfile;
+    patch.darkThemeProfile = nextDarkProfile;
+    if (!dirtyFields.has('lightThemeProfile')) {
+      safeSetLocalStorage('agendamea-light-theme-profile', JSON.stringify(nextLightProfile));
+    }
+    if (!dirtyFields.has('darkThemeProfile')) {
+      safeSetLocalStorage('agendamea-dark-theme-profile', JSON.stringify(nextDarkProfile));
+    }
+
+    const nextUiFontFamily = sanitizeUiFontFamily(settings.uiFontFamily);
+    patch.uiFontFamily = nextUiFontFamily;
+    if (!dirtyFields.has('uiFontFamily')) {
+      safeSetLocalStorage('agendamea-ui-font-family', nextUiFontFamily);
+    }
+
+    const nextUiFontSize = clampUiFontSize(settings.uiFontSize ?? 14);
+    patch.uiFontSize = nextUiFontSize;
+    if (!dirtyFields.has('uiFontSize')) {
+      safeSetLocalStorage('agendamea-ui-font-size', String(nextUiFontSize));
+    }
+
+    const nextTranslucentSidebar = settings.translucentSidebar !== false;
+    patch.translucentSidebar = nextTranslucentSidebar;
+    if (!dirtyFields.has('translucentSidebar')) {
+      safeSetLocalStorage('agendamea-translucent-sidebar', String(nextTranslucentSidebar));
+    }
+
+    const nextUsePointerCursors = settings.usePointerCursors !== false;
+    patch.usePointerCursors = nextUsePointerCursors;
+    if (!dirtyFields.has('usePointerCursors')) {
+      safeSetLocalStorage('agendamea-use-pointer-cursors', String(nextUsePointerCursors));
+    }
+
+    const nextSpellcheck = settings.spellcheckEnabled !== false;
+    patch.spellcheckEnabled = nextSpellcheck;
+    if (!dirtyFields.has('spellcheckEnabled')) {
+      safeSetLocalStorage('agendamea-spellcheck-enabled', String(nextSpellcheck));
+    }
+
+    const nextTitleLines = sanitizeTaskTitleLines(settings.taskTitleLines ?? 0);
+    patch.taskTitleLines = nextTitleLines;
+    if (!dirtyFields.has('taskTitleLines')) {
+      safeSetLocalStorage('agendamea-task-title-lines', String(nextTitleLines));
+    }
+
+    const nextNoteLines = sanitizeTaskNoteLines(settings.taskNoteLines ?? 1);
+    patch.taskNoteLines = nextNoteLines;
+    if (!dirtyFields.has('taskNoteLines')) {
+      safeSetLocalStorage('agendamea-task-note-lines', String(nextNoteLines));
+    }
+
     const nextAppIconMode: AppIconMode =
       settings.appIconMode && isValidAppIconMode(settings.appIconMode)
         ? settings.appIconMode
@@ -1348,6 +1802,30 @@ export function createPreferencesStore(
     const restoredZoom = clampZoomPercent(settings.zoomPercent ?? 100);
     const restoredHighContrast = Boolean(settings.highContrast);
     const restoredReducedMotion = Boolean(settings.reducedMotion);
+    const restoredSeparateModes = Boolean(settings.separateLightDarkThemes);
+    const restoredFallbackProfile = buildDefaultModeProfile({
+      themeId: restoredThemeId,
+      windowBackdrop: restoredBackdrop,
+      customThemeColor: restoredCustomThemeColor,
+      themeGradient: restoredThemeGradient,
+      buttonTextColorMode: restoredButtonTextColorMode,
+      customButtonTextColor: restoredCustomButtonTextColor,
+    });
+    const restoredLightProfile = sanitizeModeThemeProfile(
+      settings.lightThemeProfile,
+      restoredFallbackProfile,
+    );
+    const restoredDarkProfile = sanitizeModeThemeProfile(
+      settings.darkThemeProfile,
+      restoredFallbackProfile,
+    );
+    const restoredUiFontFamily = sanitizeUiFontFamily(settings.uiFontFamily);
+    const restoredUiFontSize = clampUiFontSize(settings.uiFontSize ?? 14);
+    const restoredTranslucentSidebar = settings.translucentSidebar !== false;
+    const restoredUsePointerCursors = settings.usePointerCursors !== false;
+    const restoredSpellcheck = settings.spellcheckEnabled !== false;
+    const restoredTaskTitleLines = sanitizeTaskTitleLines(settings.taskTitleLines ?? 0);
+    const restoredTaskNoteLines = sanitizeTaskNoteLines(settings.taskNoteLines ?? 1);
     safeSetLocalStorage('agendamea-theme-mode', restoredThemeMode);
     safeSetLocalStorage('agendamea-theme-id', restoredThemeId);
     safeSetLocalStorage('agendamea-zoom-percent', String(restoredZoom));
@@ -1358,6 +1836,16 @@ export function createPreferencesStore(
     safeSetLocalStorage('agendamea-theme-gradient', JSON.stringify(restoredThemeGradient));
     safeSetLocalStorage('agendamea-button-text-color-mode', restoredButtonTextColorMode);
     safeSetLocalStorage('agendamea-custom-button-text-color', restoredCustomButtonTextColor);
+    safeSetLocalStorage('agendamea-separate-light-dark-themes', String(restoredSeparateModes));
+    safeSetLocalStorage('agendamea-light-theme-profile', JSON.stringify(restoredLightProfile));
+    safeSetLocalStorage('agendamea-dark-theme-profile', JSON.stringify(restoredDarkProfile));
+    safeSetLocalStorage('agendamea-ui-font-family', restoredUiFontFamily);
+    safeSetLocalStorage('agendamea-ui-font-size', String(restoredUiFontSize));
+    safeSetLocalStorage('agendamea-translucent-sidebar', String(restoredTranslucentSidebar));
+    safeSetLocalStorage('agendamea-use-pointer-cursors', String(restoredUsePointerCursors));
+    safeSetLocalStorage('agendamea-spellcheck-enabled', String(restoredSpellcheck));
+    safeSetLocalStorage('agendamea-task-title-lines', String(restoredTaskTitleLines));
+    safeSetLocalStorage('agendamea-task-note-lines', String(restoredTaskNoteLines));
     safeSetLocalStorage('agendamea-app-icon-mode', restoredAppIconMode);
     safeSetLocalStorage('agendamea-app-icon-preset', restoredAppIconPresetId);
     safeSetLocalStorage('agendamea-custom-icon-color', restoredCustomIconColor);
@@ -1375,6 +1863,16 @@ export function createPreferencesStore(
       themeGradient: restoredThemeGradient,
       buttonTextColorMode: restoredButtonTextColorMode,
       customButtonTextColor: restoredCustomButtonTextColor,
+      separateLightDarkThemes: restoredSeparateModes,
+      lightThemeProfile: restoredLightProfile,
+      darkThemeProfile: restoredDarkProfile,
+      uiFontFamily: restoredUiFontFamily,
+      uiFontSize: restoredUiFontSize,
+      translucentSidebar: restoredTranslucentSidebar,
+      usePointerCursors: restoredUsePointerCursors,
+      spellcheckEnabled: restoredSpellcheck,
+      taskTitleLines: restoredTaskTitleLines,
+      taskNoteLines: restoredTaskNoteLines,
       appIconMode: restoredAppIconMode,
       appIconPresetId: restoredAppIconPresetId,
       customIconColor: restoredCustomIconColor,
@@ -1425,6 +1923,15 @@ export function createPreferencesStore(
     setThemeGradient,
     setButtonTextColorMode,
     setCustomButtonTextColor,
+    setSeparateLightDarkThemes,
+    applySystemModeProfileIfSeparate,
+    setUiFontFamily,
+    setUiFontSize,
+    setTranslucentSidebar,
+    setUsePointerCursors,
+    setSpellcheckEnabled,
+    setTaskTitleLines,
+    setTaskNoteLines,
     setAppIconMode,
     setAppIconPresetId,
     setCustomIconColor,

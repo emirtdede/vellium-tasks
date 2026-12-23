@@ -1420,4 +1420,77 @@ mod tests {
         let raw_lock = db.read_raw_setting("appLockEnabled").unwrap();
         assert_eq!(raw_lock.as_deref(), Some("true"));
     }
+
+    #[test]
+    fn ui_typography_separate_modes_and_unbounded_text_roundtrip() {
+        let db = AppDatabase::open_in_memory().unwrap();
+        db.update_settings(&json!({
+            "separateLightDarkThemes": true,
+            "lightThemeProfile": {
+                "themeId": "palette-blue",
+                "windowBackdrop": "none",
+                "customThemeColor": "#2563eb",
+                "themeGradient": { "from": "#3b82f6", "to": "#14b8a6", "stops": ["#3b82f6", "#14b8a6"], "angle": 135 },
+                "buttonTextColorMode": "white",
+                "customButtonTextColor": "#ffffff"
+            },
+            "darkThemeProfile": {
+                "themeId": "palette-purple",
+                "windowBackdrop": "acrylic",
+                "customThemeColor": "#9333ea",
+                "themeGradient": { "from": "#9333ea", "to": "#ec4899", "stops": ["#9333ea", "#ec4899"], "angle": 90 },
+                "buttonTextColorMode": "auto",
+                "customButtonTextColor": "#000000"
+            },
+            "uiFontFamily": "segoe",
+            "uiFontSize": 16,
+            "translucentSidebar": false,
+            "usePointerCursors": false,
+            "spellcheckEnabled": false,
+            "taskTitleLines": 2,
+            "taskNoteLines": -1
+        }))
+        .unwrap();
+
+        let s = db.get_settings().unwrap();
+        assert_eq!(s.separate_light_dark_themes, Some(true));
+        assert_eq!(
+            s.light_theme_profile.as_ref().map(|p| p.theme_id.as_str()),
+            Some("palette-blue")
+        );
+        assert_eq!(
+            s.dark_theme_profile.as_ref().map(|p| p.theme_id.as_str()),
+            Some("palette-purple")
+        );
+        assert_eq!(s.ui_font_family.as_deref(), Some("segoe"));
+        assert_eq!(s.ui_font_size, Some(16));
+        assert_eq!(s.translucent_sidebar, Some(false));
+        assert_eq!(s.use_pointer_cursors, Some(false));
+        assert_eq!(s.spellcheck_enabled, Some(false));
+        assert_eq!(s.task_title_lines, Some(2));
+        assert_eq!(s.task_note_lines, Some(-1));
+
+        // Verify lifted text limits (>300 chars title, >10000 chars notes) store cleanly
+        let long_title = "a".repeat(1200);
+        let long_notes = "b".repeat(15_000);
+        let created = db
+            .create_todo(crate::models::CreateTodoInput {
+                id: None,
+                title: long_title.clone(),
+                notes: Some(long_notes.clone()),
+                completed: None,
+                important: None,
+                pinned: None,
+                priority: None,
+                start_date: None,
+                due_date: None,
+                due_time: None,
+                tags: None,
+                category_id: None,
+                subtasks: None,
+            })
+            .unwrap();
+        assert_eq!(created.title.len(), 1200);
+        assert_eq!(created.notes.len(), 15_000);
+    }
 }

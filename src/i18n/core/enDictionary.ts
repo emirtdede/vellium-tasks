@@ -231,9 +231,9 @@ export const EN_DICTIONARY: UiDictionary = {
   welcomeStep1Title: 'Welcome to Vellium Tasks',
   welcomeStep1Desc:
     'Your fast, offline-first daily planner that saves every change instantly on your device. Take a quick tour of the core features below.',
-  welcomeStep2Title: 'Plan Your Day Across 4 Views',
+  welcomeStep2Title: 'Plan Your Day Across 3 Views',
   welcomeStep2Desc:
-    'Switch effortlessly between List, Kanban Board, Calendar Planner, and Eisenhower Matrix with smooth drag-and-drop organization.',
+    'Switch effortlessly between List, Kanban Board, and Calendar Planner with smooth drag-and-drop organization.',
   welcomeStep3Title: 'Smart Details & Keyboard Shortcuts',
   welcomeStep3Desc:
     'Organize tasks with date ranges, due times, subtasks, auto-saving notes, and #tags, and move faster with built-in keyboard shortcuts.',
@@ -1013,4 +1013,31 @@ export const EN_DICTIONARY: UiDictionary = {
     'Customize High, Normal, and Low priority colors across the task list, Kanban board, and detail panel.',
   nlpDismissChip: 'Remove suggestion',
   nlpImportantChip: 'Important',
+  colorMonochrome: 'Monochrome',
+  notificationsMarkAllRead: 'Mark all as read',
+  notificationsMarkRead: 'Mark as read',
+  notificationsMarkUnread: 'Mark as unread',
+  appearanceSeparateModesTitle: 'Separate light and dark modes',
+  appearanceSeparateModesDesc:
+    'Remember an independent theme, surface, and button color for light and dark mode.',
+  appearanceFontDefault: 'Default (DM Sans)',
+  appearanceFontSegoe: 'Segoe UI (Windows)',
+  appearanceFontSerif: 'Serif (Classic)',
+  appearanceFontSizeTitle: 'Interface font size',
+  appearanceFontSizeDesc: 'Adjust the base text size across menus, lists, and cards.',
+  appearanceTranslucentSidebarTitle: 'Translucent sidebar',
+  appearanceTranslucentSidebarDesc:
+    'Let the desktop backdrop show through the sidebar in Glass or Mica mode.',
+  appearancePointerCursorsTitle: 'Use pointer cursors',
+  appearancePointerCursorsDesc:
+    'Change the cursor to a pointing hand when hovering over interactive buttons.',
+  generalTextDisplayTitle: 'Task Text & Note Display',
+  generalTaskTitleLinesLabel: 'Task title preview lines',
+  generalTaskNoteLinesLabel: 'Task note preview lines',
+  generalLinesFull: 'Show full text',
+  generalLinesHidden: 'Hidden',
+  generalLinesOne: '1 line',
+  generalLinesCount: '{n} lines',
+  generalSpellcheckTitle: 'Spell check',
+  generalSpellcheckDesc: 'Underline misspelled words while typing task titles and notes.',
 };

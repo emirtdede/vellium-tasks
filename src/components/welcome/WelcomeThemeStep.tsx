@@ -8,11 +8,11 @@ import type {
   WindowBackdropKind,
 } from '../../types';
 import {
-  COLOR_THEME_PRESETS,
   DEFAULT_GRADIENT,
   getContrastingForeground,
   gradientToCss,
   pickGradientFgColor,
+  THEME_COLOR_PRESETS,
 } from '../../utils/themes';
 import { ColorSpectrumPicker } from '../ColorSpectrumPicker';
 
@@ -58,7 +58,7 @@ export function WelcomeThemeStep({
 }: WelcomeThemeStepProps) {
   const { t, getThemeDisplayName } = useI18n();
 
-  const featuredPresets = COLOR_THEME_PRESETS.filter((p) =>
+  const featuredPresets = THEME_COLOR_PRESETS.filter((p) =>
     (FEATURED_PRESET_IDS as readonly string[]).includes(p.id),
   );
   const gradientCss = gradientToCss(themeGradient);
@@ -139,7 +139,9 @@ export function WelcomeThemeStep({
                         : undefined
                     }
                   >
-                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <Icon
+                      className={`h-3.5 w-3.5 shrink-0 ${id === 'none' ? 'fill-current' : ''}`}
+                    />
                     <span>{label}</span>
                   </button>
                 );
@@ -174,10 +176,12 @@ export function WelcomeThemeStep({
           </button>
           {featuredPresets.map((preset) => {
             const presetThemeId: ThemeId = `palette-${preset.id}`;
-            const selected = themeId === presetThemeId;
-            const swatchHex =
-              preset.id === 'black' && effectiveMode === 'dark' ? '#18181b' : preset.hex;
-            const label = getThemeDisplayName(preset.id, preset.labelEn);
+            const isMono = preset.id === 'black';
+            const selected = themeId === presetThemeId || (isMono && themeId === 'palette-white');
+            const swatchHex = isMono && effectiveMode === 'dark' ? '#18181b' : preset.hex;
+            const label = isMono
+              ? t.colorMonochrome
+              : getThemeDisplayName(preset.id, preset.labelEn);
             return (
               <button
                 key={preset.id}
@@ -186,17 +190,27 @@ export function WelcomeThemeStep({
                 aria-label={label}
                 aria-pressed={selected}
                 onClick={() => onChangeTheme(presetThemeId)}
-                className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-colors ${
+                className={`relative flex h-7 w-7 cursor-pointer items-center justify-center overflow-hidden rounded-full border transition-colors ${
                   selected
                     ? 'border-[var(--app-text)] ring-2 ring-[var(--app-accent)] ring-offset-1 ring-offset-[var(--app-surface)]'
                     : 'border-[var(--app-border-strong)] hover:border-[var(--app-text)]'
                 }`}
-                style={{ backgroundColor: swatchHex }}
+                style={isMono ? undefined : { backgroundColor: swatchHex }}
               >
+                {isMono && (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    className="absolute inset-0 h-full w-full"
+                  >
+                    <circle cx="8" cy="8" r="8" fill="#ffffff" />
+                    <path d="M13.66 2.34A8 8 0 0 1 2.34 13.66Z" fill="#000000" />
+                  </svg>
+                )}
                 {selected && (
                   <Check
-                    className="h-3.5 w-3.5"
-                    style={{ color: getContrastingForeground(swatchHex) }}
+                    className="relative z-10 h-3.5 w-3.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]"
+                    style={{ color: isMono ? '#ffffff' : getContrastingForeground(swatchHex) }}
                   />
                 )}
               </button>

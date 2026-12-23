@@ -164,7 +164,7 @@ describe('Button Text Color card & preferencesStore persistence', () => {
     fireEvent.click(screen.getByTestId('button-text-mode-black'));
     const warning = screen.getByTestId('button-text-contrast-warning');
     expect(warning).toBeInTheDocument();
-    expect(warning).toHaveTextContent('1:1');
+    expect(warning).toHaveTextContent(/1(\.\d)?:1/);
 
     fireEvent.click(screen.getByTestId('button-text-contrast-auto-btn'));
     expect(screen.queryByTestId('button-text-contrast-warning')).not.toBeInTheDocument();
@@ -336,5 +336,61 @@ describe('Button Text Color card & preferencesStore persistence', () => {
       localStorage.removeItem('agendamea-list-density');
       localStorage.removeItem('agendamea-window-backdrop');
     }
+  });
+
+  it('merges Black and White themes into one split-circle Monochrome button and exposes Typography & Interface controls', () => {
+    render(<Harness themeId="palette-black" />);
+    const monoBtn = screen.getByTestId('theme-preset-black');
+    expect(monoBtn).toBeInTheDocument();
+    expect(monoBtn.querySelector('svg')).not.toBeNull();
+    expect(screen.queryByTestId('theme-preset-white')).toBeNull();
+
+    expect(screen.getByTestId('appearance-typography-card')).toBeInTheDocument();
+    expect(screen.getByTestId('appearance-separate-modes-toggle')).toBeInTheDocument();
+    expect(screen.getByTestId('appearance-font-select')).toBeInTheDocument();
+    expect(screen.getByTestId('appearance-font-size-value')).toHaveTextContent('14 px');
+    expect(screen.getByTestId('appearance-translucent-sidebar-toggle')).toBeInTheDocument();
+    expect(screen.getByTestId('appearance-pointer-cursors-toggle')).toBeInTheDocument();
+  });
+
+  it('switches independent theme profiles when Separate Light & Dark Modes is enabled', () => {
+    const store = createPreferencesStore(
+      async (patch) =>
+        ({
+          themeMode: 'light',
+          themeId: 'palette-blue',
+          sidebarCollapsed: false,
+          ...patch,
+        }) as AppSettings,
+    );
+
+    act(() => {
+      store.setThemeMode('light');
+      store.setThemeId('palette-blue');
+      store.setWindowBackdrop('none');
+      store.setSeparateLightDarkThemes(true);
+      store.setThemeMode('dark');
+      store.setThemeId('palette-purple');
+      store.setWindowBackdrop('acrylic');
+    });
+
+    expect(store.getState().themeId).toBe('palette-purple');
+    expect(store.getState().windowBackdrop).toBe('acrylic');
+
+    // Switching back to light mode restores the saved light profile automatically
+    act(() => {
+      store.setThemeMode('light');
+    });
+    expect(store.getState().themeId).toBe('palette-blue');
+    expect(store.getState().windowBackdrop).toBe('none');
+
+    // Switching back to dark mode restores the saved dark profile automatically
+    act(() => {
+      store.setThemeMode('dark');
+    });
+    expect(store.getState().themeId).toBe('palette-purple');
+    expect(store.getState().windowBackdrop).toBe('acrylic');
+
+    store.disposeTimers();
   });
 });

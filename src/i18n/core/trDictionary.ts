@@ -236,9 +236,9 @@ export const TR_DICTIONARY: UiDictionary = {
   welcomeStep1Title: "Vellium Tasks'a Hoş Geldiniz",
   welcomeStep1Desc:
     'İnternetsiz çalışan, her değişikliği anında cihazınıza kaydeden sade ve hızlı günlük planlayıcınız. Şimdi kısa bir turla temel özellikleri keşfedelim.',
-  welcomeStep2Title: 'Gününüzü 4 Farklı Görünümde Planlayın',
+  welcomeStep2Title: 'Gününüzü 3 Farklı Görünümde Planlayın',
   welcomeStep2Desc:
-    'Tek tıkla Düz Liste, Kanban Panosu, Takvim Planlayıcı ve Eisenhower Matrisi arasında geçiş yapın; görevlerinizi sürükleyip bırakarak düzenleyin.',
+    'Tek tıkla Düz Liste, Kanban Panosu ve Takvim Planlayıcı arasında geçiş yapın; görevlerinizi sürükleyip bırakarak düzenleyin.',
   welcomeStep3Title: 'Akıllı Detaylar ve Klavye Kısayolları',
   welcomeStep3Desc:
     'Başlangıç-bitiş tarihleri, saatler, alt görevler, otomatik kaydedilen notlar ve #etiketler ile her işi netleştirin; kısayollarla hız kazanın.',
@@ -1024,4 +1024,31 @@ export const TR_DICTIONARY: UiDictionary = {
     'Yüksek, normal ve düşük öncelik etiketlerinin liste, Kanban ve detay panelindeki renklerini özelleştirin.',
   nlpDismissChip: 'Öneriyi kaldır',
   nlpImportantChip: 'Önemli',
+  colorMonochrome: 'Siyah & Beyaz',
+  notificationsMarkAllRead: 'Tümünü okundu işaretle',
+  notificationsMarkRead: 'Okundu olarak işaretle',
+  notificationsMarkUnread: 'Okunmadı olarak işaretle',
+  appearanceSeparateModesTitle: 'Açık ve koyu modları ayır',
+  appearanceSeparateModesDesc:
+    'Açık ve koyu modun her biri için kendi tema, yüzey ve vurgu ayarını sakla.',
+  appearanceFontDefault: 'Varsayılan (DM Sans)',
+  appearanceFontSegoe: 'Segoe UI (Windows)',
+  appearanceFontSerif: 'Serif (Klasik)',
+  appearanceFontSizeTitle: 'Arayüz yazı tipi boyutu',
+  appearanceFontSizeDesc: 'Menüler, listeler ve kartlar için temel metin boyutunu ayarlayın.',
+  appearanceTranslucentSidebarTitle: 'Yarı saydam kenar çubuğu',
+  appearanceTranslucentSidebarDesc:
+    'Cam veya Mica yüzeyde arka planın kenar çubuğundan görünmesini sağlar.',
+  appearancePointerCursorsTitle: 'İşaretçi imleçleri kullan',
+  appearancePointerCursorsDesc:
+    'Etkileşimli düğmelerin üzerine gelindiğinde imleci el işaretçisine dönüştür.',
+  generalTextDisplayTitle: 'Görev Metni ve Not Görünümü',
+  generalTaskTitleLinesLabel: 'Liste başlık satır limiti',
+  generalTaskNoteLinesLabel: 'Liste not önizlemesi',
+  generalLinesFull: 'Tamamını göster',
+  generalLinesHidden: 'Gizle',
+  generalLinesOne: '1 satır',
+  generalLinesCount: '{n} satır',
+  generalSpellcheckTitle: 'Yazım denetimi',
+  generalSpellcheckDesc: 'Görev başlığı ve notları yazarken yanlış yazılan kelimelerin altını çiz.',
 };

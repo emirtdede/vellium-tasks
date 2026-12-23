@@ -16,8 +16,8 @@ interface WelcomeModalProps {
   isClosing?: boolean;
 }
 
-const TOTAL_STEPS = 10;
-const STEP_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+const TOTAL_STEPS = 7;
+const STEP_INDICES = [0, 1, 2, 3, 4, 5, 6] as const;
 
 export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProps) {
   const { t, meta } = useI18n();
@@ -97,10 +97,7 @@ export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProp
         { title: t.appIconSectionTitle, desc: t.appIconSectionDesc, optional: false },
         { title: t.welcomeStep1Title, desc: t.welcomeStep1Desc, optional: false },
         { title: t.welcomeStep2Title, desc: t.welcomeStep2Desc, optional: false },
-        { title: t.welcomeStep3Title, desc: t.welcomeStep3Desc, optional: false },
         { title: t.welcomeFocusTitle, desc: t.welcomeFocusDesc, optional: false },
-        { title: t.keyboardShortcutsTitle, desc: t.shortcutsSubtitle, optional: false },
-        { title: t.appLockTitle, desc: t.appLockDesc, optional: true },
         { title: t.welcomeStep4Title, desc: t.welcomeStep4Desc, optional: false },
       ][step] ?? { title: t.languageSectionTitle, desc: t.welcomeLanguageDesc, optional: false },
     [
@@ -115,14 +112,8 @@ export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProp
       t.welcomeStep1Desc,
       t.welcomeStep2Title,
       t.welcomeStep2Desc,
-      t.welcomeStep3Title,
-      t.welcomeStep3Desc,
       t.welcomeFocusTitle,
       t.welcomeFocusDesc,
-      t.keyboardShortcutsTitle,
-      t.shortcutsSubtitle,
-      t.appLockTitle,
-      t.appLockDesc,
       t.welcomeStep4Title,
       t.welcomeStep4Desc,
     ],
@@ -191,7 +182,7 @@ export function WelcomeModal({ onComplete, isClosing = false }: WelcomeModalProp
         </div>
 
         <div
-          className="grid h-4 shrink-0 grid-cols-10 items-center gap-1.5 px-6 pb-1"
+          className="grid h-4 shrink-0 grid-cols-7 items-center gap-1.5 px-6 pb-1"
           role="tablist"
           aria-label="Vellium Tasks"
         >

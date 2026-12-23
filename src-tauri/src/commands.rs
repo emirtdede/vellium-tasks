@@ -1259,10 +1259,20 @@ pub fn cmd_nlp_parse_task(
 ) -> AppResult<crate::nlp::ParsedTaskResult> {
     state.app_lock.ensure_unlocked()?;
     let trimmed = input.trim();
-    if trimmed.chars().count() > 600 {
-        return Err(AppError::Validation(
-            "Input exceeds 600 characters.".to_string(),
-        ));
+    if trimmed.chars().count() > 2000 {
+        return Ok(crate::nlp::ParsedTaskResult {
+            raw_input: trimmed.to_string(),
+            clean_title: trimmed.to_string(),
+            due_date: None,
+            due_time: None,
+            priority: None,
+            important: false,
+            tags: Vec::new(),
+            matched_date_phrase: None,
+            matched_time_phrase: None,
+            matched_priority_phrase: None,
+            latency_us: 0,
+        });
     }
     Ok(crate::nlp::parse_task_quick_syntax(
         trimmed,
