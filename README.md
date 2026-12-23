@@ -1,28 +1,26 @@
 <div align="center">
 
-<br />
-
 <img src="assets/vellium-tasks-logo.svg" alt="Vellium Tasks Logo" width="104" height="104" />
 
 # Vellium Tasks
 
-**Keep tasks, subtasks, and deadlines in one calm local window.**
-Switch between List, Kanban, and Calendar views with no account required.
-
-<br />
-
-<a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz"><img src="assets/badges/download-microsoft-store.svg" alt="Download from the Microsoft Store" height="62" /></a>&nbsp;&nbsp;<a href="https://github.com/emirtdede/vellium-tasks/releases/latest/download/VelliumTasks-Setup-2.0.0-win-x64.exe"><img src="assets/badges/download-github-windows.svg" alt="Download for Windows from GitHub" height="62" /></a>
-
-<br /><br />
-
-![Windows 10 / 11](https://img.shields.io/badge/Windows-10_%2F_11-000000?style=flat-square&logo=windows11&logoColor=white)
-![100% Local](https://img.shields.io/badge/Privacy-100%25_Local-000000?style=flat-square&logo=letsencrypt&logoColor=white)
-![Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-000000?style=flat-square&logo=opensourceinitiative&logoColor=white)
+<p>
+  <strong>Keep tasks, subtasks, and deadlines in one calm local window.</strong><br />
+  Switch between List, Kanban, and Calendar views with no account required.
+</p>
 
 <p>
-  <a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz">Microsoft Store</a>
-  &nbsp;&middot;&nbsp;
+  <a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz"><img src="assets/badges/download-microsoft-store.svg" alt="Download from the Microsoft Store" height="62" /></a>&nbsp;&nbsp;<a href="https://github.com/emirtdede/vellium-tasks/releases/latest/download/VelliumTasks-Setup-2.0.0-win-x64.exe"><img src="assets/badges/download-github-windows.svg" alt="Download for Windows from GitHub" height="62" /></a>
+</p>
+
+<p>
+  <img src="assets/badges/badge-windows.svg" alt="Windows 10 / 11" height="24" />&nbsp;&nbsp;<img src="assets/badges/badge-privacy.svg" alt="Privacy 100% Local" height="24" />&nbsp;&nbsp;<img src="assets/badges/badge-license.svg" alt="License Apache 2.0" height="24" />
+</p>
+
+<p>
   <a href="https://github.com/emirtdede/vellium-tasks/releases/latest">All Downloads &amp; Portable</a>
+  &nbsp;&middot;&nbsp;
+  <a href="CHANGELOG.md">Changelog</a>
   &nbsp;&middot;&nbsp;
   <a href="https://vellium.dev">vellium.dev</a>
   &nbsp;&middot;&nbsp;
@@ -40,7 +38,6 @@ Every day, tasks scatter across sticky notes, browser tabs, and cloud apps that 
 **Vellium Tasks** puts your day back in one calm window. Type a task with its date, time, priority, or tag, and your schedule organizes itself right on your PC. Ideal for students, writers, developers, freelancers, and anyone who wants a quiet, dependable daily planner without clutter.
 
 <div align="center">
-  <br />
   <img src="assets/screenshots/vellium-tasks-trailer.gif" alt="Vellium Tasks interactive walkthrough" width="96%" />
 </div>
 
@@ -54,7 +51,6 @@ Add tasks in plain text and let Vellium Tasks pick up your date, time, priority,
 - Stay on track with calm desktop reminders, quiet hours, daily summaries, and a Trash bin with quick undo.
 
 <div align="center">
-  <br />
   <img src="assets/screenshots/smart-capture.png" alt="Quick task entry with live date, time, priority, and tag parsing" width="96%" />
   <p><em>Type naturally and see dates, times, priorities, and tags parsed live right on your PC.</em></p>
 </div>
@@ -66,17 +62,13 @@ Add tasks in plain text and let Vellium Tasks pick up your date, time, priority,
 What makes Vellium Tasks different is that the workspace adapts to how you think. View the exact same tasks as a clean **List**, a **Kanban board** grouped by priority or status, or an interactive monthly **Calendar**, and drag tasks to reorder or reschedule in one click.
 
 <div align="center">
-  <br />
   <img src="assets/screenshots/kanban-board.png" alt="Kanban board view grouped by priority or status" width="96%" />
   <p><em>Organize your workload visually by priority or status with smooth drag and drop.</em></p>
 </div>
 
-<br />
-
 When you want the big picture across the whole month, switch straight to the interactive **Calendar** with quick month and year jumping. And whenever your hands are on the keyboard, press **`Ctrl+K`** to open the **Command Palette** to search tasks, jump between views, or run actions in seconds.
 
 <div align="center">
-  <br />
   <img src="assets/screenshots/calendar-planner.png" alt="Interactive monthly calendar planner for scheduled deadlines" width="96%" />
   <p><em>See every scheduled deadline across the month at a glance.</em></p>
 </div>
@@ -88,27 +80,20 @@ When you want the big picture across the whole month, switch straight to the int
 Choose translucent **Windows glass**, **Mica**, or solid surfaces in light or dark mode. Every theme keeps text sharp and comfortable to read, whether your desktop is bright or dim.
 
 <div align="center">
-  <br />
   <img src="assets/screenshots/light-glass.png" alt="Light glass mode with automatic contrast for bright desktops" width="96%" />
   <p><em>Light glass mode adapts automatically for bright Windows desktops.</em></p>
 </div>
 
-<br />
-
 Keep the layout as minimal as you want. Place smart views or categories in the sidebar or move them straight to the **top bar**, hide sections you do not use, and switch to **pure black** whenever you want zero visual noise.
 
 <div align="center">
-  <br />
   <img src="assets/screenshots/pure-black-topbar.png" alt="Pure black surface and flexible top bar navigation tabs" width="96%" />
   <p><em>Pure black surface paired with clean top bar navigation tabs.</em></p>
 </div>
 
-<br />
-
 Personalize accent colors, multi-stop gradients, button text contrast, list density, and your app icon live without leaving your tasks. Built-in zoom levels, high contrast mode, reduced motion, and customizable keyboard shortcuts are ready whenever you need them.
 
 <div align="center">
-  <br />
   <img src="assets/screenshots/settings-appearance.png" alt="Live theme, surface, and multi-stop gradient customization" width="96%" />
   <p><em>Tailor surfaces, colors, gradients, and layout live from one clean studio.</em></p>
 </div>
@@ -132,8 +117,6 @@ Install **Vellium Tasks**, add what is on your mind today, and see how much calm
 - **License:** [Apache License 2.0](LICENSE) &middot; [NOTICE](NOTICE) &middot; Published by **Vellium Teknoloji Anonim Şirketi** ([vellium.dev](https://vellium.dev))
 - **Legal & Support:** `support@vellium.dev` &middot; [Privacy Policy](https://vellium.dev/en/legal/privacy) &middot; [Terms of Service](https://vellium.dev/en/legal/terms)
 - **For Developers:** [Technical Architecture](docs/architecture/ARCHITECTURE.md) &middot; [Contributing](CONTRIBUTING.md) &middot; [Changelog](CHANGELOG.md)
-
-<br />
 
 <div align="center">
   <a href="https://vellium.dev"><img src="assets/vellium-banner.svg" alt="Vellium - Intelligent · Reliable · Enduring" width="100%" /></a>
