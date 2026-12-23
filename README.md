@@ -123,17 +123,7 @@ Personalize accent colors, multi-stop gradients, button text contrast, list dens
 - **Optional Cloud Folder Sync:** If you choose to turn it on, Vellium Tasks simply saves a backup file inside the local folder you pick, such as **OneDrive**, **Google Drive**, **iCloud Drive**, or **Dropbox**, and that service handles syncing with your own storage.
 - **Optional Local App Lock:** Protect your workspace on shared computers with a PIN or password lock and a local recovery code.
 
----
-
-## <img src="assets/icons/package.svg" width="20" height="20" align="absmiddle" alt="" /> Get Vellium Tasks
-
 Install **Vellium Tasks**, add what is on your mind today, and see how much calmer your workday can feel.
-
-<div align="center">
-  <br />
-  <a href="https://apps.microsoft.com/detail/9mt5x1ngzjxz"><img src="assets/badges/download-microsoft-store.svg" alt="Download from the Microsoft Store" height="62" /></a>&nbsp;&nbsp;<a href="https://github.com/emirtdede/vellium-tasks/releases/latest/download/VelliumTasks-Setup-2.0.0-win-x64.exe"><img src="assets/badges/download-github-windows.svg" alt="Download for Windows from GitHub" height="62" /></a>
-  <p><sub>Looking for the portable archive or SHA-256 checksums? See <a href="https://github.com/emirtdede/vellium-tasks/releases/latest">GitHub Releases</a>.</sub></p>
-</div>
 
 ---
 
